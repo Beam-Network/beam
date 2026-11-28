@@ -55,6 +55,7 @@ type hostCertificate struct {
 type Certificates struct {
 	workerID string
 	dir      string
+	edge     bool
 	send     func(string, json.RawMessage) error
 
 	mu      sync.Mutex
@@ -62,9 +63,9 @@ type Certificates struct {
 	stopped bool
 }
 
-func newCertificates(workerID, stateDir string, send func(string, json.RawMessage) error) (*Certificates, error) {
-	certificates := &Certificates{workerID: workerID, send: send, hosts: map[string]*hostCertificate{}}
-	if stateDir == "" {
+func newCertificates(workerID, stateDir string, edge bool, send func(string, json.RawMessage) error) (*Certificates, error) {
+	certificates := &Certificates{workerID: workerID, edge: edge, send: send, hosts: map[string]*hostCertificate{}}
+	if stateDir == "" || !edge {
 		return certificates, nil
 	}
 	certificates.dir = filepath.Join(stateDir, "media-certs")
@@ -143,6 +144,9 @@ func ingestHostname(hostname string) bool {
 }
 
 func (c *Certificates) Ensure(hostname string) error {
+	if !c.edge {
+		return nil
+	}
 	if !mediacontracts.ValidHostname(hostname) {
 		return fmt.Errorf("invalid media host name %q", hostname)
 	}

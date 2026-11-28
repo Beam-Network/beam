@@ -100,7 +100,7 @@ func New(ctx context.Context, config Config) (*Fleet, error) {
 	if config.Has(mediacontracts.RoleTranscode) && fleet.EncoderSessions() == 0 {
 		log.Printf("media.transcode without NVENC: this Worker reports gpu: null and serves source and audio-only ladders only (no GPU encoding)")
 	}
-	certs, err := newCertificates(config.WorkerID, config.StateDir, fleet.send)
+	certs, err := newCertificates(config.WorkerID, config.StateDir, config.BrowserFacing(), fleet.send)
 	if err != nil {
 		return nil, err
 	}

@@ -70,6 +70,11 @@ func (c Config) Has(nodeRole string) bool {
 	return slices.Contains(c.Roles, mediacontracts.WorkerRoles[nodeRole])
 }
 
+func (c Config) BrowserFacing() bool {
+	return slices.ContainsFunc([]string{mediacontracts.RoleSFU, mediacontracts.RoleRelay, mediacontracts.RoleIngest,
+		mediacontracts.RolePackage, mediacontracts.RoleShield, mediacontracts.RoleEdge}, c.Has)
+}
+
 func (c Config) Capabilities() []string {
 	if !c.Enabled() {
 		return nil
