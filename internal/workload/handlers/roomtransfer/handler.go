@@ -396,19 +396,19 @@ func (s *sharedServer) failure() error {
 func (s *sharedServer) ServeHTTP(response http.ResponseWriter, request *http.Request) {
 	parts := strings.Split(strings.Trim(request.URL.Path, "/"), "/")
 	if len(parts) < 4 || parts[0] != "v1" || parts[1] != "room-transfers" {
-		http.NotFound(response, request)
+		refuseUnauthenticated(response, "404 page not found", http.StatusNotFound)
 		return
 	}
 	sessionID, err := url.PathUnescape(parts[2])
 	if err != nil {
-		http.NotFound(response, request)
+		refuseUnauthenticated(response, "404 page not found", http.StatusNotFound)
 		return
 	}
 	s.mu.RLock()
 	active := s.sessions[sessionID]
 	s.mu.RUnlock()
 	if active == nil {
-		http.NotFound(response, request)
+		refuseUnauthenticated(response, "404 page not found", http.StatusNotFound)
 		return
 	}
 	active.ServeHTTP(response, request, parts[3:])
@@ -416,7 +416,7 @@ func (s *sharedServer) ServeHTTP(response http.ResponseWriter, request *http.Req
 
 func (s *session) ServeHTTP(response http.ResponseWriter, request *http.Request, parts []string) {
 	if !secureEqual(bearer(request), s.token) {
-		http.Error(response, "unauthorized", http.StatusUnauthorized)
+		refuseUnauthenticated(response, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 	if len(parts) == 3 && parts[0] == "source" && parts[1] == "chunks" && request.Method == http.MethodPost {
@@ -544,6 +544,11 @@ func refuseUnreadBody(response http.ResponseWriter, message string, status int) 
 		return
 	}
 	http.Error(response, message, status)
+}
+
+func refuseUnauthenticated(response http.ResponseWriter, message string, status int) {
+	_ = http.NewResponseController(response).SetReadDeadline(time.Now())
+	refuseUnreadBody(response, message, status)
 }
 
 func publicKeyFingerprint(value string) string {
@@ -796,14 +801,20 @@ func (h *Handler) ExtendLease(spec domain.Spec, extension domain.Extension) (dom
 
 func (h *Handler) session(id string) *session {
 	h.serverMu.Lock()
-	server := h.server
+	servers := []*sharedServer{h.server, h.storageServer}
 	h.serverMu.Unlock()
-	if server == nil {
-		return nil
+	for _, server := range servers {
+		if server == nil {
+			continue
+		}
+		server.mu.RLock()
+		live := server.sessions[id]
+		server.mu.RUnlock()
+		if live != nil {
+			return live
+		}
 	}
-	server.mu.RLock()
-	defer server.mu.RUnlock()
-	return server.sessions[id]
+	return nil
 }
 
 func (s *session) waitForSource(ctx context.Context, index int64) (*chunk, error) {
