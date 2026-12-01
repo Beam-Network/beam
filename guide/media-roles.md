@@ -120,6 +120,8 @@ publishes the DNS record. Ingest Workers also receive the certificate of each
 session's stable ingest name while they hold it. Certificates are renewed
 automatically and stop being renewed when a Worker leaves. The Worker never
 holds a wildcard certificate, and it must not set cookies.
+A Worker that serves only `media.transcode` has no host name and requests no
+certificate.
 
 ---
 
@@ -199,6 +201,9 @@ The inputs, per role:
 - **Transcode rendition-minutes**, counting the renditions the node encodes
   (on NVENC for video, on the CPU for audio): a source-only broadcast counts
   its audio rendition only, since its video is copied;
+- **Bytes delivered to another operator's node**, such as a transcoder's
+  renditions to the packager, once the receiving node confirms them, up to what
+  the sending node verifiably carried;
 - **Penalties** for dropped sessions and failed audits.
 
 Customers may be billed per minute, per GB or per peak of the same session, and
