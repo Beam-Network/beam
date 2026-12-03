@@ -212,7 +212,7 @@ a price may depend on the class of the media (`audio`, `sd`, `hd`, `fhd`,
 a person or a bot, and on the transport. The GB of a customer are the media
 bytes your nodes exchanged with its clients: retransmissions, padding and the
 traffic between nodes are never billed. Media work's share of emission is its
-share of the list-price credits billed for counted work; see [Weights](./weights).
+share of the credits charged for the workloads; see [Weights](./weights).
 
 Each role has its own weight, and quality weighs on the delivered volume. Weight
 values are published separately and may change; see [PRISM Scoring](./prism)

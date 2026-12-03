@@ -182,6 +182,31 @@ async def _set_weights(validator, subnet_core_available: bool) -> None:
     except Exception as e:
         logger.error(f"Error setting weights: {e}", exc_info=True)
 
+def _workload_scoring_problem(scoring) -> Optional[str]:
+    if not isinstance(scoring, list):
+        return "workload_scoring is not a list"
+    for item in scoring:
+        if not isinstance(item, dict) or not isinstance(item.get("profiles"), list):
+            return "workload_scoring entry has no profiles list"
+        if item.get("performance_model") != "assignment_wave_duels_v1":
+            continue
+        uid = item.get("uid")
+        for profile in item["profiles"]:
+            if not isinstance(profile, dict):
+                return f"uid {uid} has a profile that is not an object"
+            workload = profile.get("workload")
+            if not isinstance(workload, str) or not workload:
+                return f"uid {uid} has a profile without a workload name"
+            if profile.get("pool") != "qualified":
+                return f"uid {uid} {workload} profile is outside the qualified pool"
+        try:
+            aggregate = float(item.get("emission_prism_tiebreak_score"))
+        except (TypeError, ValueError):
+            return f"uid {uid} tiebreak score is not a number"
+        if not math.isfinite(aggregate) or not 0 <= aggregate <= 1:
+            return f"uid {uid} tiebreak score is outside [0, 1]"
+    return None
+
 async def _get_persisted_weight_snapshot(
     validator,
 ) -> Optional[Tuple[List[int], List[float], str, Optional[str], int, bool, str,
@@ -193,6 +218,9 @@ async def _get_persisted_weight_snapshot(
         snapshot = await validator.subnet_core_client.get_latest_epoch_summary()
     except Exception as exc:
         logger.warning("BeamCore epoch summary unavailable: %s", exc)
+        return None
+    if not isinstance(snapshot, dict):
+        logger.warning("BeamCore epoch summary is not an object")
         return None
 
     uids = snapshot.get("uids") or []
@@ -211,23 +239,10 @@ async def _get_persisted_weight_snapshot(
         logger.warning("BeamCore epoch summary has invalid weights")
         return None
     scoring = snapshot.get("workload_scoring", [])
-    if not isinstance(scoring, list):
-        logger.warning("BeamCore epoch summary has invalid workload evidence")
+    problem = _workload_scoring_problem(scoring)
+    if problem:
+        logger.warning("BeamCore epoch summary has invalid workload evidence: %s", problem)
         return None
-    for item in scoring:
-        if not isinstance(item, dict) or not isinstance(item.get("profiles"), list):
-            return None
-        if item.get("performance_model") == "assignment_wave_duels_v1":
-            if any(not isinstance(p, dict) or p.get("workload") not in ("standard_transfers", "room_transfers")
-                   or p.get("pool") != "qualified" for p in item["profiles"]):
-                return None
-            aggregate = item.get("emission_prism_tiebreak_score")
-            try:
-                valid = 0 <= float(aggregate) <= 1 and math.isfinite(float(aggregate))
-            except (TypeError, ValueError):
-                valid = False
-            if not valid:
-                return None
     validator.workload_scoring_snapshot = scoring
     ph = snapshot.get("params_hash")
     if isinstance(ph, str):

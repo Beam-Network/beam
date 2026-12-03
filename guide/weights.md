@@ -13,10 +13,10 @@ BeamCore first computes a base raw score for every qualified orchestrator with a
 
 ```text
 raw_weight_i          = SUM over workloads w (verified_mib_i,w x workload_multiplier_w)
-workload_multiplier_w = billed_share_w / mib_share_w
+workload_multiplier_w = charged_share_w / mib_share_w
 ```
 
-`verified_mib_i,w` is the orchestrator's verified MiB of workload `w` in the PRISM evidence window. `billed_share_w` is the workload's share of the list-price credits billed for counted work in that window, and `mib_share_w` is its share of all verified MiB. Each workload's share of the total raw weight is its share of billed credits. Without billed credits, every multiplier is 1.
+`verified_mib_i,w` is the orchestrator's verified MiB of workload `w` in the PRISM evidence window. `charged_share_w` is the workload's share of the credits charged for the workloads in that window, and `mib_share_w` is its share of all verified MiB. Each workload's share of the total raw weight is its share of charged credits. Without charged credits, every multiplier is 1.
 
 It then ranks qualified orchestrators by `raw_weight` and places them in five fixed-rank tiers, each with a multiplier:
 
