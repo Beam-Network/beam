@@ -22,8 +22,11 @@ const (
 	videoStallMS     = 2000
 	keyRequestMS     = 1000
 	videoQueueFrames = 256
+	videoQueueBytes  = 8 << 20
 	videoGOPFrames   = 300
+	videoGOPBytes    = 8 << 20
 	gopRefreshFrames = 240
+	gopRefreshBytes  = 6 << 20
 )
 
 type videoSlot struct {
@@ -53,12 +56,14 @@ type videoFrame struct {
 }
 
 type videoFeed struct {
-	trackID   string
-	active    *videoSlot
-	queue     []videoFrame
-	gop       []videoFrame
-	config    videoFrame
-	lastFrame int64
+	trackID    string
+	active     *videoSlot
+	queue      []videoFrame
+	queueBytes int
+	gop        []videoFrame
+	gopBytes   int
+	config     videoFrame
+	lastFrame  int64
 }
 
 func (f *videoFeed) ready(now int64) bool {
@@ -97,6 +102,7 @@ func (f *videoFeed) play(limit int64) []videoFrame {
 	}
 	played := f.queue[:n]
 	for _, frame := range played {
+		f.queueBytes -= len(frame.data)
 		f.played(frame)
 	}
 	f.queue = f.queue[n:]
@@ -106,12 +112,12 @@ func (f *videoFeed) play(limit int64) []videoFrame {
 func (f *videoFeed) played(frame videoFrame) {
 	switch {
 	case frame.key:
-		f.gop = append(f.gop[:0:0], frame)
+		f.gop, f.gopBytes = append(f.gop[:0:0], frame), len(frame.data)
 	case f.gop == nil:
-	case len(f.gop) >= videoGOPFrames:
-		f.gop = nil
+	case len(f.gop) >= videoGOPFrames || f.gopBytes+len(frame.data) > videoGOPBytes:
+		f.gop, f.gopBytes = nil, 0
 	default:
-		f.gop = append(f.gop, frame)
+		f.gop, f.gopBytes = append(f.gop, frame), f.gopBytes+len(frame.data)
 	}
 }
 
@@ -234,8 +240,9 @@ func (c *composer) onVideoFrame(slot *videoSlot, frame videoFrame, arrival int64
 	if frame.key {
 		feed.config = frame
 	}
-	feed.queue = append(feed.queue, frame)
-	if len(feed.queue) > videoQueueFrames {
+	feed.queue, feed.queueBytes = append(feed.queue, frame), feed.queueBytes+len(frame.data)
+	for len(feed.queue) > videoQueueFrames || len(feed.queue) > 1 && feed.queueBytes > videoQueueBytes {
+		feed.queueBytes -= len(feed.queue[0].data)
 		feed.played(feed.queue[0])
 		feed.queue = feed.queue[1:]
 	}
@@ -260,7 +267,7 @@ func (c *composer) maintainVideo(now int64, run *programRun) {
 		if best := c.bestLayer(feed, now); best != nil && best != feed.active && feed.better(best, now) {
 			ask(best)
 		}
-		if len(feed.gop) >= gopRefreshFrames {
+		if len(feed.gop) >= gopRefreshFrames || feed.gopBytes >= gopRefreshBytes {
 			ask(keyLayer(feed))
 		}
 	}

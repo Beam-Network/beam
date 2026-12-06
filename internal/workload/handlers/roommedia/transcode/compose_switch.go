@@ -6,7 +6,10 @@ import (
 	"strconv"
 )
 
-const keyWaitMS = 1000
+const (
+	keyWaitMS     = 1000
+	layoutDwellMS = 5000
+)
 
 type layoutSwitch struct {
 	layout layout
@@ -28,7 +31,7 @@ func (c *composer) plan(run *programRun, horizon, now int64) (int64, *layoutSwit
 		return horizon, nil
 	}
 	target := c.targetLayout(now)
-	if run != nil && target.equal(run.layout) {
+	if run != nil && (target.equal(run.layout) || now-run.start < layoutDwellMS && !c.leaves(run.layout, now)) {
 		c.pending = nil
 		return horizon, nil
 	}
@@ -71,6 +74,17 @@ func (c *composer) plan(run *programRun, horizon, now int64) (int64, *layoutSwit
 	}
 	c.pending = nil
 	return pending.at - 1, &layoutSwitch{layout: target, at: pending.at}
+}
+
+func (c *composer) leaves(run layout, now int64) bool {
+	for _, id := range run.videos() {
+		track, ok := c.tracks[id]
+		feed := c.feeds[id]
+		if !ok || !showable(track) || feed == nil || !feed.ready(now) {
+			return true
+		}
+	}
+	return false
 }
 
 func (l layout) describe() string {
