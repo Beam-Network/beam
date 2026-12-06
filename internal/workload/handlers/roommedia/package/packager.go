@@ -39,6 +39,9 @@ type Role struct {
 func Run(ctx context.Context, env *broadcast.Env) error {
 	topology := env.Node.Topology()
 	if topology.DeliveryProfile == mc.DeliveryVOD {
+		if broadcast.ServesRecording(topology) {
+			return runRecordVOD(ctx, env)
+		}
 		return runVOD(ctx, env)
 	}
 	role := &Role{env: env, node: env.Node, ladder: topology.Ladder, packaging: *topology.Packaging, renditions: map[string]*rendition{},
@@ -80,7 +83,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 	sequences, err := openMSNStore(env)
 	if err != nil {
 		if role.recorder != nil {
-			role.recorder.index.close()
+			role.recorder.index.Close()
 		}
 		return err
 	}
@@ -171,7 +174,7 @@ func (r *Role) stop() {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		defer cancel()
 		r.recorder.finish(ctx, r.master)
-		r.recorder.index.close()
+		r.recorder.index.Close()
 	}
 }
 

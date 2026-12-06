@@ -17,6 +17,7 @@ const (
 	UsageReportSchema     = "beam-media-usage/v1"
 	UsageReportV2Schema   = "beam-media-usage/v2"
 	SegmentManifestSchema = "beam-segment-manifest/v1"
+	RecordIndexSchema     = "beam-media-record-index/v1"
 )
 
 var ErrEnvelope = errors.New("mediacontracts: invalid signed envelope")

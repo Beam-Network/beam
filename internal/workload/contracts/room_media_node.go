@@ -25,11 +25,12 @@ const (
 var RoomMediaNodeProfiles = []string{
 	mediacontracts.ProfileInteractiveSFUV2, mediacontracts.ProfileRelayV1, mediacontracts.ProfileIngestV1,
 	mediacontracts.ProfileTranscodeV1, mediacontracts.ProfilePackageLLHLSV1, mediacontracts.ProfileEdgeHTTPV1,
+	mediacontracts.ProfileRecordSFrameV1,
 }
 
 var RoomMediaNodeRoles = []string{
 	mediacontracts.RoleSFU, mediacontracts.RoleRelay, mediacontracts.RoleIngest, mediacontracts.RoleTranscode,
-	mediacontracts.RolePackage, mediacontracts.RoleShield, mediacontracts.RoleEdge,
+	mediacontracts.RolePackage, mediacontracts.RoleShield, mediacontracts.RoleEdge, mediacontracts.RoleRecord,
 }
 
 func IsRoomMediaNodeProfile(profile string) bool {
@@ -273,11 +274,12 @@ func ValidateMediaNodeDetailsJSON(raw json.RawMessage, offer bool) (*mediacontra
 		return nil, nodeIssue("details.content_keys", "only a protected package node carries content keys")
 	}
 	vodPackage := role == mediacontracts.RolePackage && topology.DeliveryProfile == mediacontracts.DeliveryVOD
-	recordingPackage := role == mediacontracts.RolePackage && topology.Packaging != nil && topology.Packaging.Recording && !vodPackage
-	if (recordingPackage || vodPackage) != (recording != nil) {
-		return nil, nodeIssue("details.recording", "only a recording package node and a vod package node carry the recording")
+	recordingWriter := role == mediacontracts.RolePackage && topology.Packaging != nil && topology.Packaging.Recording && !vodPackage ||
+		role == mediacontracts.RoleRecord
+	if (recordingWriter || vodPackage) != (recording != nil) {
+		return nil, nodeIssue("details.recording", "only a recording package node, a record node and a vod package node carry the recording")
 	}
-	if recording != nil && recordingPackage {
+	if recording != nil && recordingWriter {
 		if recording.Generations != nil {
 			return nil, nodeIssue("details.recording.generations", "a recording writer names its generation, not a count")
 		}

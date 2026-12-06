@@ -28,9 +28,11 @@ type MediaPolicy struct {
 func DefaultMediaPolicy() MediaPolicy {
 	return MediaPolicy{
 		MaxNodesPerRole: map[string]int{mediacontracts.RoleSFU: 16, mediacontracts.RoleRelay: 32, mediacontracts.RoleIngest: 8,
-			mediacontracts.RoleTranscode: 4, mediacontracts.RolePackage: 8, mediacontracts.RoleShield: 64, mediacontracts.RoleEdge: 64},
+			mediacontracts.RoleTranscode: 4, mediacontracts.RolePackage: 8, mediacontracts.RoleShield: 64, mediacontracts.RoleEdge: 64,
+			mediacontracts.RoleRecord: 8},
 		NominalEgressMbps: map[string]int64{mediacontracts.RoleSFU: 50, mediacontracts.RoleRelay: 50, mediacontracts.RoleIngest: 20,
-			mediacontracts.RoleTranscode: 15, mediacontracts.RolePackage: 30, mediacontracts.RoleShield: 100, mediacontracts.RoleEdge: 100},
+			mediacontracts.RoleTranscode: 15, mediacontracts.RolePackage: 30, mediacontracts.RoleShield: 100, mediacontracts.RoleEdge: 100,
+			mediacontracts.RoleRecord: 20},
 		HeadroomRatio: scheduling.DefaultMediaHeadroomRatio,
 		MaxCPURatio:   scheduling.DefaultMediaMaxCPURatio,
 	}

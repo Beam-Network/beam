@@ -446,6 +446,7 @@ var usageRoleTransports = map[string][]string{
 	RolePackage:   {"hls", "child", "upstream"},
 	RoleShield:    {"hls", "child", "upstream"},
 	RoleEdge:      {"hls", "child", "upstream"},
+	RoleRecord:    {"upstream"},
 }
 
 func inSafeRange(values ...int64) bool {

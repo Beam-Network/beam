@@ -18,6 +18,7 @@ import (
 
 var broadcastProfiles = map[string]bool{
 	mc.ProfileIngestV1: true, mc.ProfileTranscodeV1: true, mc.ProfilePackageLLHLSV1: true, mc.ProfileEdgeHTTPV1: true,
+	mc.ProfileRecordSFrameV1: true,
 }
 
 func IsBroadcastProfile(profile string) bool { return broadcastProfiles[profile] }
@@ -164,9 +165,10 @@ func checkDetails(details Details, topology *mc.Topology) error {
 		}
 	}
 	vodPackage := details.Role == mc.RolePackage && vod
-	wantRecording := details.Role == mc.RolePackage && !vod && topology.Packaging != nil && topology.Packaging.Recording
+	wantRecording := details.Role == mc.RolePackage && !vod && topology.Packaging != nil && topology.Packaging.Recording ||
+		details.Role == mc.RoleRecord
 	if (wantRecording || vodPackage) != (details.Recording != nil) {
-		return errors.New("recording is set exactly for a recording package node and a vod package node")
+		return errors.New("recording is set exactly for a recording package node, a record node and a vod package node")
 	}
 	if details.Recording != nil {
 		if err := mc.ValidateNodeRecording(*details.Recording, vodPackage); err != nil {
@@ -199,13 +201,14 @@ func checkDetails(details Details, topology *mc.Topology) error {
 			return errors.New("playback_secret must be 32 bytes of hex")
 		}
 	}
+	sframeVOD := ServesRecording(topology)
 	switch details.Role {
 	case mc.RoleTranscode, mc.RolePackage:
-		if topology.Ladder == nil {
+		if topology.Ladder == nil && !sframeVOD {
 			return errors.New("transcode and package nodes require a ladder")
 		}
 	}
-	if details.Role == mc.RolePackage && topology.Packaging == nil {
+	if details.Role == mc.RolePackage && topology.Packaging == nil && !sframeVOD {
 		return errors.New("a package node requires packaging")
 	}
 	if details.Role == mc.RoleIngest && topology.Ingest == nil {

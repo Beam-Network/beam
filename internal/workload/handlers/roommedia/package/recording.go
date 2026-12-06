@@ -1,25 +1,18 @@
 package packager
 
 import (
-	"bufio"
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
-	"os"
-	"path/filepath"
 	"sort"
-	"strings"
 	"sync"
 	"time"
 
 	mc "github.com/Beam-Network/beam/internal/workload/contracts/mediacontracts"
 	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/broadcast"
 )
-
-var ErrRecordingStateLost = errors.New("recording_state_lost: the restarted packager lost its local recording index")
 
 type recordedSegment struct {
 	msn           int64
@@ -59,7 +52,7 @@ type recorder struct {
 	prefix      string
 	every       time.Duration
 	order       []string
-	index       *recordingIndex
+	index       *broadcast.RecordingIndex
 	key         string
 	master      func() ([]byte, error)
 
@@ -101,9 +94,8 @@ func (r *recorder) open(ctx context.Context, env *broadcast.Env) error {
 			r.recordingID, r.generation)
 		return nil
 	}
-	index, err := openRecordingIndex(filepath.Join(env.StateDir, fmt.Sprintf("recording-index-g%d.jsonl", r.generation)),
-		env.Resumed)
-	if errors.Is(err, ErrRecordingStateLost) {
+	index, err := broadcast.OpenRecordingIndex(env.StateDir, r.generation, env.Resumed)
+	if errors.Is(err, broadcast.ErrRecordingStateLost) {
 		log.Printf("media recording %s g%d: the local index is lost: the generation ends here", r.recordingID, r.generation)
 		r.emitter.FinalEvent(ctx, mc.RecordingFailedBody{Kind: "recording_failed", RecordingID: r.recordingID, Reason: "recording_state_lost"})
 	}
@@ -111,8 +103,8 @@ func (r *recorder) open(ctx context.Context, env *broadcast.Env) error {
 		return err
 	}
 	r.index = index
-	if index.resumed {
-		r.restore(index.entries)
+	if index.Resumed() {
+		r.restore(index.Lines())
 	}
 	return nil
 }
@@ -124,7 +116,7 @@ func (r *recorder) start(ctx context.Context) bool {
 		close(r.done)
 		return false
 	}
-	if r.index == nil || !r.index.resumed {
+	if !r.index.Resumed() {
 		r.emitter.Event(mc.RecordingStartedBody{Kind: "recording_started", RecordingID: r.recordingID})
 	}
 	go r.run(ctx)
@@ -134,10 +126,14 @@ func (r *recorder) start(ctx context.Context) bool {
 	return true
 }
 
-func (r *recorder) restore(entries []indexEntry) {
+func (r *recorder) restore(lines [][]byte) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for _, entry := range entries {
+	for _, line := range lines {
+		var entry indexEntry
+		if json.Unmarshal(line, &entry) != nil || entry.Kind != "init" && entry.Kind != "segment" {
+			continue
+		}
 		switch entry.Kind {
 		case "init":
 			r.inits[entry.Rendition+"/"+entry.URI] = true
@@ -218,7 +214,7 @@ func (r *recorder) run(ctx context.Context) {
 			entry.Kind, entry.URI, entry.SHA256 = "init", item.init.uri, item.init.sha
 		}
 		if r.index != nil {
-			if err := r.index.append(entry); err != nil {
+			if err := r.index.Append(entry); err != nil {
 				log.Printf("media recording %s g%d: local index: %v", r.recordingID, r.generation, err)
 			}
 		}
@@ -232,30 +228,7 @@ func (r *recorder) run(ctx context.Context) {
 }
 
 func (r *recorder) put(ctx context.Context, key string, body []byte) error {
-	contentType := broadcast.ContentTypeMP4
-	switch {
-	case strings.HasSuffix(key, ".m3u8"):
-		contentType = broadcast.ContentTypePlaylist
-	case strings.HasSuffix(key, ".json"):
-		contentType = broadcast.ContentTypeJSON
-	}
-	var err error
-	for attempt := range 4 {
-		if attempt > 0 {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-time.After(time.Duration(1<<attempt) * time.Second):
-			}
-		}
-		putCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
-		err = r.bucket.Put(putCtx, key, body, contentType)
-		cancel()
-		if err == nil {
-			return nil
-		}
-	}
-	return err
+	return broadcast.PutRecordingObject(ctx, r.bucket, key, body)
 }
 
 func (r *recorder) checkpoints(ctx context.Context) {
@@ -277,7 +250,7 @@ func (r *recorder) checkpoints(ctx context.Context) {
 func (r *recorder) checkpoint(ctx context.Context, complete bool, master func() ([]byte, error)) (int64, int64, []string, error) {
 	r.checkpointMu.Lock()
 	defer r.checkpointMu.Unlock()
-	if err := r.index.sync(); err != nil {
+	if err := r.index.Sync(); err != nil {
 		log.Printf("media recording %s g%d: sync the local index: %v", r.recordingID, r.generation, err)
 	}
 	r.mu.Lock()
@@ -459,76 +432,4 @@ type indexEntry struct {
 	InitSHA256    string  `json:"init_sha256,omitempty"`
 	Bytes         int64   `json:"bytes"`
 	Discontinuity bool    `json:"discontinuity,omitempty"`
-}
-
-type recordingIndex struct {
-	mu      sync.Mutex
-	file    *os.File
-	entries []indexEntry
-	resumed bool
-}
-
-func openRecordingIndex(path string, mustExist bool) (*recordingIndex, error) {
-	index := &recordingIndex{resumed: mustExist}
-	if mustExist {
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return nil, ErrRecordingStateLost
-		}
-		scanner := bufio.NewScanner(bytes.NewReader(data))
-		scanner.Buffer(make([]byte, 64<<10), 1<<20)
-		for scanner.Scan() {
-			var entry indexEntry
-			if json.Unmarshal(scanner.Bytes(), &entry) == nil && (entry.Kind == "init" || entry.Kind == "segment") {
-				index.entries = append(index.entries, entry)
-			}
-		}
-		file, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0o600)
-		if err != nil {
-			return nil, fmt.Errorf("recording index: %w", err)
-		}
-		if len(data) > 0 && data[len(data)-1] != '\n' {
-			if _, err := file.Write([]byte{'\n'}); err != nil {
-				_ = file.Close()
-				return nil, fmt.Errorf("recording index: %w", err)
-			}
-		}
-		index.file = file
-		return index, nil
-	}
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND|os.O_TRUNC, 0o600)
-	if err != nil {
-		return nil, fmt.Errorf("recording index: %w", err)
-	}
-	index.file = file
-	return index, nil
-}
-
-func (i *recordingIndex) append(entry indexEntry) error {
-	encoded, err := json.Marshal(entry)
-	if err != nil {
-		return err
-	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	_, err = i.file.Write(append(encoded, '\n'))
-	return err
-}
-
-func (i *recordingIndex) sync() error {
-	if i == nil {
-		return nil
-	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	return i.file.Sync()
-}
-
-func (i *recordingIndex) close() {
-	if i == nil {
-		return
-	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	_ = i.file.Close()
 }

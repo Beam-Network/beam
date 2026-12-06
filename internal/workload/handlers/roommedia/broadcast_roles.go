@@ -15,11 +15,13 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/edge"
 	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/ingest"
 	packager "github.com/Beam-Network/beam/internal/workload/handlers/roommedia/package"
+	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/record"
 	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/transcode"
 )
 
 func init() {
-	for _, profile := range []string{mc.ProfileIngestV1, mc.ProfileTranscodeV1, mc.ProfilePackageLLHLSV1, mc.ProfileEdgeHTTPV1} {
+	for _, profile := range []string{mc.ProfileIngestV1, mc.ProfileTranscodeV1, mc.ProfilePackageLLHLSV1, mc.ProfileEdgeHTTPV1,
+		mc.ProfileRecordSFrameV1} {
 		RegisterNodeRole(profile, runBroadcastNode)
 		RegisterNodeValidator(profile, validateBroadcastNode)
 	}
@@ -29,6 +31,9 @@ func validateBroadcastNode(spec domain.Spec) error {
 	decoded, err := broadcast.DecodeSpec(spec, time.Now().UTC())
 	if err != nil {
 		return err
+	}
+	if decoded.Details.Role == mc.RoleRecord {
+		return record.Validate(decoded.Topology)
 	}
 	if decoded.Details.Role == mc.RoleTranscode {
 		if err := transcode.Validate(decoded.Topology); err != nil {
@@ -45,7 +50,7 @@ var broadcastRouter = &broadcast.Router{}
 
 var broadcastMounts sync.Map
 
-var broadcastFamilies = []string{"/v1/ingest/", "/v1/pull/", "/v1/hls/"}
+var broadcastFamilies = []string{"/v1/ingest/", "/v1/pull/", "/v1/hls/", "/v1/rec/"}
 
 func mountBroadcastRouter(listener *MediaListener) error {
 	value, _ := broadcastMounts.LoadOrStore(listener.server, &sync.Once{})
@@ -176,7 +181,7 @@ func runBroadcastNode(ctx context.Context, runtime *Node) (string, error) {
 	if state := runtime.AttemptState(); state != nil {
 		env.StateDir, env.Resumed, env.Redelivery = state.Dir, state.Resumed, state.Redelivery
 	}
-	if recording := decoded.Details.Recording; node.Role == mc.RolePackage && recording != nil {
+	if recording := decoded.Details.Recording; (node.Role == mc.RolePackage || node.Role == mc.RoleRecord) && recording != nil {
 		env.Bucket, env.BucketErr = broadcast.OpenRecordingBucket(decoded.Details.BucketAccess, *recording,
 			decoded.Details.VODPackage(decoded.Topology), config.Bucket, decoded.Identity.ExpiresAt)
 		if env.BucketErr != nil {
@@ -192,6 +197,8 @@ func runBroadcastNode(ctx context.Context, runtime *Node) (string, error) {
 		err = packager.Run(runCtx, env)
 	case mc.RoleShield, mc.RoleEdge:
 		err = edge.Run(runCtx, env)
+	case mc.RoleRecord:
+		err = record.Run(runCtx, env)
 	default:
 		err = errors.New("unsupported broadcast role")
 	}
@@ -199,7 +206,7 @@ func runBroadcastNode(ctx context.Context, runtime *Node) (string, error) {
 		switch {
 		case errors.Is(err, packager.ErrPackagerStateLost):
 			return "packager_state_lost", err
-		case errors.Is(err, packager.ErrRecordingStateLost):
+		case errors.Is(err, broadcast.ErrRecordingStateLost):
 			return "recording_state_lost", err
 		}
 		return "worker_failed", err

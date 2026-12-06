@@ -143,13 +143,15 @@ networks, optionally list STUN/TURN URLs in `--media-ice-servers`
 `--media-roles` (`BEAM_MEDIA_ROLES`) enables the media roles a worker serves:
 `media.sfu`, `media.relay`, `media.ingest`, `media.transcode`, `media.package`,
 `media.shield` and `media.edge`. Each role adds `room.media` and the role's
-capability to `--capabilities`. A media worker needs a public IP
+capability to `--capabilities`; `media.package` also adds `room.media.record.v1`,
+the record nodes of end-to-end encrypted sessions. A media worker needs a public IP
 (`--media-public-ip`), a region claim (`--media-region`) and its declared egress
 (`--media-egress-mbps`); `beam-worker serve -h` lists every `--media-*` flag.
 Startup fails closed when a role misses what it needs.
 
 Each media node reserves worker memory: 128 MiB for an SFU, relay or ingest
-node, 256 MiB for a packager, shield or edge node, and 512 MiB for a transcoder.
+node, 256 MiB for a packager, record, shield or edge node, and 512 MiB for a
+transcoder.
 Raise `--memory-bytes` to fit the nodes the worker holds at once.
 
 `media.transcode` runs ffmpeg in a sandbox container with Docker, and with the

@@ -21,15 +21,6 @@ const MediaCapacityReportIntervalMS = 30_000
 
 const MediaCapacityStaleMS = 90_000
 
-func NodeRoleOfWorkerRole(workerRole string) string {
-	for role, candidate := range mediacontracts.WorkerRoles {
-		if candidate == workerRole {
-			return role
-		}
-	}
-	return ""
-}
-
 func ValidateWorkerMediaCapacity(value mediacontracts.WorkerCapacity) error {
 	if !printableText(value.WorkerID, 256) {
 		return errors.New("media capacity worker_id is invalid")

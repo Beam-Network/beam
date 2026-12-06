@@ -50,6 +50,8 @@ const (
 
 const WorkerFeatureNodeIncarnation = "node_incarnation"
 
+const WorkerFeatureMediaRecord = "media_record"
+
 func OpusFmtpFor(source string) string {
 	if source == TrackSourceMusic {
 		return OpusFmtpMusic
@@ -177,6 +179,8 @@ type JoinResponse struct {
 	HLS             *JoinHLS           `json:"hls"`
 	Beacon          JoinBeacon         `json:"beacon"`
 	Receipts        *JoinReceipts      `json:"receipts,omitempty"`
+	RecordingKey    *JoinRecordingKey  `json:"recording_key,omitempty"`
+	Record          *JoinRecord        `json:"record,omitempty"`
 }
 
 type JoinReceipts struct {
@@ -1068,7 +1072,7 @@ var sessionEventBodies = map[string]func() any{
 	"recording_failed": func() any { return &RecordingFailedBody{} }, "node_started": func() any { return &NodeStartedBody{} },
 }
 
-var recordingManifestPathPattern = regexp.MustCompile(`^media/[A-Za-z0-9_/-]{1,512}/g([1-9]|[1-5][0-9]|6[0-4])/master\.m3u8$`)
+var RecordingManifestPathPattern = regexp.MustCompile(`^media/[A-Za-z0-9_/-]{1,512}/g([1-9]|[1-5][0-9]|6[0-4])/(master\.m3u8|recording\.json)$`)
 
 func ValidateSessionEvent(event SessionEvent) error {
 	if event.Type != SessionEventType || event.SchemaVersion != SessionEventSchema || len(event.EventID) > 64 ||
@@ -1079,7 +1083,7 @@ func ValidateSessionEvent(event SessionEvent) error {
 	if err != nil {
 		return err
 	}
-	if ready, ok := body.(*RecordingReadyBody); ok && !recordingManifestPathPattern.MatchString(ready.ManifestPath) {
+	if ready, ok := body.(*RecordingReadyBody); ok && !RecordingManifestPathPattern.MatchString(ready.ManifestPath) {
 		return ErrStrictJSON
 	}
 	if disconnected, ok := body.(*IngestDisconnectedBody); ok && !contains(IngestDisconnectReasons, disconnected.Reason) {
@@ -1293,27 +1297,120 @@ type RecordingSettings struct {
 	DVRWindowS int64 `json:"dvr_window_s"`
 }
 
+type SessionRecordingSettings struct {
+	Enabled        bool    `json:"enabled"`
+	DVRWindowS     int64   `json:"dvr_window_s"`
+	PublicKey      *string `json:"public_key,omitempty"`
+	RecordingKeyID *string `json:"recording_key_id,omitempty"`
+}
+
+type SessionRecordingRequest struct {
+	Enabled    bool    `json:"enabled"`
+	DVRWindowS *int64  `json:"dvr_window_s,omitempty"`
+	PublicKey  *string `json:"public_key,omitempty"`
+}
+
+type SessionProtectionRequest struct {
+	Mode        string  `json:"mode"`
+	KeyProvider *string `json:"key_provider,omitempty"`
+}
+
+const SessionFreeWindowMaxS = 86_400
+
+type SessionBillingRequest struct {
+	FreeWindowS int64 `json:"free_window_s"`
+}
+
+type CreateSessionRequest struct {
+	ProjectID       string                    `json:"project_id"`
+	DeliveryProfile string                    `json:"delivery_profile"`
+	Name            *string                   `json:"name,omitempty"`
+	Protection      *SessionProtectionRequest `json:"protection,omitempty"`
+	HLSOutput       *bool                     `json:"hls_output,omitempty"`
+	Ladder          *LadderRequest            `json:"ladder,omitempty"`
+	Recording       *SessionRecordingRequest  `json:"recording,omitempty"`
+	Regions         []string                  `json:"regions,omitempty"`
+	MaxParticipants *int64                    `json:"max_participants,omitempty"`
+	Metadata        *string                   `json:"metadata,omitempty"`
+	StartGraceS     *int64                    `json:"start_grace_s,omitempty"`
+	IdleEndS        *int64                    `json:"idle_end_s,omitempty"`
+	Billing         *SessionBillingRequest    `json:"billing,omitempty"`
+}
+
+var ErrCreateSessionRequest = errors.New("mediacontracts: invalid create-session request")
+
+func ValidateCreateSessionRequest(request CreateSessionRequest) error {
+	if !mediaProjectIDPattern.MatchString(request.ProjectID) ||
+		!contains([]string{DeliveryInteractive, DeliveryStage, DeliveryBroadcast, DeliveryVOD}, request.DeliveryProfile) ||
+		request.Name != nil && (*request.Name == "" || utf16Length(*request.Name) > 128) {
+		return ErrCreateSessionRequest
+	}
+	if protection := request.Protection; protection != nil {
+		if !contains([]string{"e2ee", "public", "protected"}, protection.Mode) ||
+			protection.KeyProvider != nil && *protection.KeyProvider != "mls" && *protection.KeyProvider != "customer" {
+			return ErrCreateSessionRequest
+		}
+	}
+	if recording := request.Recording; recording != nil {
+		if recording.DVRWindowS != nil && (*recording.DVRWindowS < 0 || *recording.DVRWindowS > 43_200) ||
+			recording.PublicKey != nil && !ValidX25519Key(*recording.PublicKey) {
+			return ErrCreateSessionRequest
+		}
+	}
+	if request.Regions != nil && !validRegions(request.Regions) ||
+		request.MaxParticipants != nil && (*request.MaxParticipants < 1 || *request.MaxParticipants > 100_000) ||
+		request.Metadata != nil && utf16Length(*request.Metadata) > 2_048 {
+		return ErrCreateSessionRequest
+	}
+	if request.StartGraceS != nil && (request.DeliveryProfile != DeliveryBroadcast || *request.StartGraceS < SessionStartGraceMinS || *request.StartGraceS > SessionStartGraceMaxS) ||
+		request.IdleEndS != nil && (request.DeliveryProfile != DeliveryBroadcast || *request.IdleEndS < SessionIdleEndMinS || *request.IdleEndS > SessionIdleEndMaxS) {
+		return ErrCreateSessionRequest
+	}
+	if request.Billing != nil && (request.Billing.FreeWindowS < 60 || request.Billing.FreeWindowS > SessionFreeWindowMaxS) {
+		return ErrCreateSessionRequest
+	}
+	if request.Ladder != nil {
+		return ValidateLadderRequest(*request.Ladder)
+	}
+	return nil
+}
+
 type MediaSession struct {
-	ID              string            `json:"id"`
-	ProjectID       *string           `json:"project_id"`
-	Room            *TopologyRoom     `json:"room"`
-	DeliveryProfile string            `json:"delivery_profile"`
-	Name            *string           `json:"name"`
-	Status          string            `json:"status"`
-	Protection      SessionProtection `json:"protection"`
-	HLSOutput       bool              `json:"hls_output"`
-	Ladder          *TranscodeLadder  `json:"ladder"`
-	Recording       RecordingSettings `json:"recording"`
-	Regions         *[]string         `json:"regions"`
-	MaxParticipants *int64            `json:"max_participants"`
-	Metadata        *string           `json:"metadata"`
-	TopologyEpoch   *int64            `json:"topology_epoch"`
-	StartGraceS     *int64            `json:"start_grace_s"`
-	IdleEndS        *int64            `json:"idle_end_s"`
-	ChannelID       *string           `json:"channel_id,omitempty"`
-	CreatedAt       string            `json:"created_at"`
-	StartedAt       *string           `json:"started_at"`
-	EndedAt         *string           `json:"ended_at"`
+	ID              string                   `json:"id"`
+	ProjectID       *string                  `json:"project_id"`
+	Room            *TopologyRoom            `json:"room"`
+	DeliveryProfile string                   `json:"delivery_profile"`
+	Name            *string                  `json:"name"`
+	Status          string                   `json:"status"`
+	Protection      SessionProtection        `json:"protection"`
+	HLSOutput       bool                     `json:"hls_output"`
+	Ladder          *TranscodeLadder         `json:"ladder"`
+	Recording       SessionRecordingSettings `json:"recording"`
+	Regions         *[]string                `json:"regions"`
+	MaxParticipants *int64                   `json:"max_participants"`
+	Metadata        *string                  `json:"metadata"`
+	TopologyEpoch   *int64                   `json:"topology_epoch"`
+	StartGraceS     *int64                   `json:"start_grace_s"`
+	IdleEndS        *int64                   `json:"idle_end_s"`
+	ChannelID       *string                  `json:"channel_id,omitempty"`
+	CreatedAt       string                   `json:"created_at"`
+	StartedAt       *string                  `json:"started_at"`
+	EndedAt         *string                  `json:"ended_at"`
+}
+
+var ErrMediaSession = errors.New("mediacontracts: invalid media session resource")
+
+func ValidateMediaSession(session MediaSession) error {
+	recording := session.Recording
+	if session.StartGraceS != nil && (*session.StartGraceS < SessionStartGraceMinS || *session.StartGraceS > SessionStartGraceMaxS) ||
+		session.IdleEndS != nil && (*session.IdleEndS < SessionIdleEndMinS || *session.IdleEndS > SessionIdleEndMaxS) ||
+		session.ChannelID != nil && !ChannelIDPattern.MatchString(*session.ChannelID) ||
+		recording.DVRWindowS < 0 || recording.DVRWindowS > 43_200 ||
+		recording.PublicKey != nil && !ValidX25519Key(*recording.PublicKey) ||
+		recording.RecordingKeyID != nil && !RecordingKeyIDPattern.MatchString(*recording.RecordingKeyID) {
+		return ErrMediaSession
+	}
+	return nil
 }
 
 type MediaSessionBilling struct {
@@ -1350,15 +1447,18 @@ type StreamKey struct {
 }
 
 type Recording struct {
-	ID         string  `json:"id"`
-	SessionID  string  `json:"session_id"`
-	Status     string  `json:"status"`
-	StartedAt  string  `json:"started_at"`
-	EndedAt    *string `json:"ended_at"`
-	DurationMS *int64  `json:"duration_ms"`
-	Bytes      *int64  `json:"bytes"`
-	CreatedAt  string  `json:"created_at"`
-	PurgedAt   *string `json:"purged_at"`
+	ID             string  `json:"id"`
+	SessionID      string  `json:"session_id"`
+	Status         string  `json:"status"`
+	Format         string  `json:"format"`
+	PublicKey      *string `json:"public_key,omitempty"`
+	RecordingKeyID *string `json:"recording_key_id,omitempty"`
+	StartedAt      string  `json:"started_at"`
+	EndedAt        *string `json:"ended_at"`
+	DurationMS     *int64  `json:"duration_ms"`
+	Bytes          *int64  `json:"bytes"`
+	CreatedAt      string  `json:"created_at"`
+	PurgedAt       *string `json:"purged_at"`
 }
 
 type WebhookEndpoint struct {
