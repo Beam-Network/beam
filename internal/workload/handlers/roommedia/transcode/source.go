@@ -331,7 +331,7 @@ func (v *sourceVideo) write(rawPTS, rawDTS int64, au [][]byte) {
 			return
 		}
 		v.sps, v.pps = v.paramSPS, v.paramPPS
-		v.out.reinit(init)
+		v.out.setInit(init)
 		v.accepted = true
 	}
 	if !v.accepted {

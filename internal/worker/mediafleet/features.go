@@ -10,7 +10,8 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/contracts/mediacontracts"
 )
 
-var workerUsageFeatures = []string{mediacontracts.WorkerFeatureUsageV2, mediacontracts.WorkerFeatureMediaReceipts}
+var workerFeatures = []string{mediacontracts.WorkerFeatureUsageV2, mediacontracts.WorkerFeatureMediaReceipts,
+	mediacontracts.WorkerFeatureNodeIncarnation}
 
 const featuresFile = "media-features"
 
@@ -26,7 +27,15 @@ func (f *Fleet) UsageFeatures() (usageV2, receipts bool) {
 	return usageV2, usageV2 && slices.Contains(*announced, mediacontracts.WorkerFeatureMediaReceipts)
 }
 
-func (f *Fleet) usageFeatures() []string {
+func (f *Fleet) NodeIncarnation() bool {
+	if f == nil {
+		return false
+	}
+	announced := f.announced.Load()
+	return announced != nil && slices.Contains(*announced, mediacontracts.WorkerFeatureNodeIncarnation)
+}
+
+func (f *Fleet) listedFeatures() []string {
 	var listed []string
 	usageV2, receipts := f.UsageFeatures()
 	if usageV2 {
@@ -34,6 +43,9 @@ func (f *Fleet) usageFeatures() []string {
 	}
 	if receipts {
 		listed = append(listed, mediacontracts.WorkerFeatureMediaReceipts)
+	}
+	if f.NodeIncarnation() {
+		listed = append(listed, mediacontracts.WorkerFeatureNodeIncarnation)
 	}
 	return listed
 }
@@ -44,13 +56,13 @@ func (f *Fleet) announce(features []string) {
 	if previous != nil && slices.Equal(*previous, carried) || previous == nil && len(carried) == 0 {
 		return
 	}
-	log.Printf("media usage features announced by Core: %q", strings.Join(carried, ","))
+	log.Printf("media features announced by Core: %q", strings.Join(carried, ","))
 	saveFeatures(f.config.StateDir, carried)
 }
 
 func carriedFeatures(features []string) []string {
 	carried := []string{}
-	for _, feature := range workerUsageFeatures {
+	for _, feature := range workerFeatures {
 		if slices.Contains(features, feature) {
 			carried = append(carried, feature)
 		}

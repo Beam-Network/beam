@@ -21,17 +21,24 @@ media nodes on it according to its measured capacity, region and audit history.
 | `media.sfu` | The origin of a call or stage: receives every publisher over WebRTC (WHIP) and forwards to each subscriber (WHEP), adapting layers per subscriber | Public IP, open UDP range, CPU, 1 Gbit/s or more | No for end-to-end encrypted sessions; yes for public ones |
 | `media.relay` | Re-serves a stage's tracks to listeners in its region, pulling from the SFU or another relay | Public IP, open UDP range, 1 Gbit/s or more | As the SFU |
 | `media.ingest` | Receives a broadcast from an encoder over WHIP, RTMP(S) or SRT | Public IP, TCP 443, 1935, 1936 and UDP 9000 open | Yes |
-| `media.transcode` | Encodes the source into the session's renditions, or for a source-only broadcast copies the publisher's H.264 as one rendition and encodes only the audio | NVIDIA GPU with NVENC (CPU for audio and low renditions); none for source-only broadcasts | Yes |
+| `media.transcode` | Encodes the source into the session's renditions, or for a source-only broadcast copies the publisher's H.264 as one rendition and encodes only the audio. For a stage it composes the program from the SFU (every speaker in a grid with name tags, or the screen share) | NVIDIA GPU with NVENC for larger ladders; CPU for CPU ladders, audio and source-only broadcasts | Yes |
 | `media.package` | Packages renditions as LL-HLS, signs segment hashes, writes recordings to the Worker's bucket | CPU, disk, bucket access | Yes, or ciphertext output in protected mode |
 | `media.shield` | Regional cache between the packager and the edges | Public IP, TCP 443, 1 Gbit/s or more, cache disk | Public or ciphertext |
 | `media.edge` | Serves HLS to players, caching in memory and on disk | Public IP, TCP 443, 1 Gbit/s or more, cache disk | Public or ciphertext |
 
 A Worker can enable `media.transcode` **without a GPU**. It then reports no
-NVENC session (`gpu: null` in its capacity report) and Beam gives it only
-source-only broadcasts (`ladder: "source"`): the video is copied without
-decoding and only the audio is encoded to AAC on the CPU, so a few CPU cores
-serve such a broadcast. Broadcasts with an encoded ladder still go only to
-Workers with free NVENC sessions. A GPU Worker takes both kinds.
+NVENC session (`gpu: null` in its capacity report) and Beam gives it two kinds
+of transcode nodes:
+
+- Source-only broadcasts (`ladder: "source"`): the video is copied without
+  decoding and only the audio is encoded to AAC on the CPU, so a few CPU cores
+  serve such a broadcast.
+- CPU ladders: at most two H.264 video renditions of up to 1280×720 at 30 fps,
+  encoded on the CPU with OpenH264. A CPU ladder never holds an NVENC session,
+  even on a GPU Worker.
+
+Larger encoded ladders go only to Workers with free NVENC sessions. A GPU
+Worker takes every kind.
 
 Every media role needs a **public IP address** today: Workers behind home NAT
 cannot take media roles yet. Transcode and package nodes go only to Workers with

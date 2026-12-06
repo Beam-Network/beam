@@ -32,6 +32,7 @@ type Role struct {
 	composeSlots int
 	source       bool
 	segmentMS    int64
+	targetMS     int64
 
 	timeline timeline
 }
@@ -106,6 +107,11 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		role.segmentMS = topology.Ladder.GOPMS
 	}
 	role.timeline.alignment = role.segmentMS * 90
+	packaging := mc.TopologyPackaging{SegmentMS: role.segmentMS}
+	if topology.Packaging != nil {
+		packaging = *topology.Packaging
+	}
+	role.targetMS = mc.HLSTargetDurationS(role.ladder, packaging) * 1000
 	for _, rendition := range role.ladder.Video {
 		out := newOutput(rendition.RenditionID, true)
 		if !rendition.Passthrough {
@@ -301,6 +307,11 @@ func (r *Role) encode(ctx context.Context, input io.Reader, plan inputPlan) erro
 	return stopErr
 }
 
+type runFragmenter interface {
+	end() int64
+	finish(end int64)
+}
+
 func (r *Role) demux(stdout io.Reader, offset int64) error {
 	reader := &mpegts.Reader{R: bufio.NewReaderSize(stdout, 1<<20)}
 	if err := reader.Initialize(); err != nil {
@@ -311,7 +322,7 @@ func (r *Role) demux(stdout io.Reader, offset int64) error {
 	for i := range r.order {
 		index[pidOf(i)] = i
 	}
-	var flushers []func()
+	var fragmenters []runFragmenter
 	for _, track := range reader.Tracks() {
 		position, known := index[track.PID]
 		if !known {
@@ -321,7 +332,8 @@ func (r *Role) demux(stdout io.Reader, offset int64) error {
 		switch codec := track.Codec.(type) {
 		case *tscodecs.H264, *tscodecs.H265:
 			_, isH265 := codec.(*tscodecs.H265)
-			fragmenter := &videoFragmenter{out: out, h265: isH265, partTicks: r.partMS * 90}
+			fragmenter := &videoFragmenter{out: out, h265: isH265, partTicks: r.partMS * 90,
+				segmentTicks: r.segmentMS * 90, targetTicks: r.targetMS * 90}
 			onAU := func(pts, dts int64, au [][]byte) error {
 				fragmenter.write(pts+offset, dts+offset, au)
 				r.timeline.observe(dts + offset)
@@ -332,16 +344,17 @@ func (r *Role) demux(stdout io.Reader, offset int64) error {
 			} else {
 				reader.OnDataH264(track, onAU)
 			}
-			flushers = append(flushers, fragmenter.flush)
+			fragmenters = append(fragmenters, fragmenter)
 		case *tscodecs.MPEG4Audio:
 			fragmenter := &audioFragmenter{out: out, partMS: r.partMS}
 			config := codec.Config
 			fragmenter.initAAC(&config)
 			reader.OnDataMPEG4Audio(track, func(pts int64, aus [][]byte) error {
 				fragmenter.write(pts+offset, aus)
+				r.timeline.observe(pts + offset)
 				return nil
 			})
-			flushers = append(flushers, fragmenter.flush)
+			fragmenters = append(fragmenters, fragmenter)
 		case *tscodecs.Opus:
 			fragmenter := &audioFragmenter{out: out, opus: true, partMS: r.partMS}
 			channels := 2
@@ -351,15 +364,21 @@ func (r *Role) demux(stdout io.Reader, offset int64) error {
 			fragmenter.initOpus(channels)
 			reader.OnDataOpus(track, func(pts int64, packets [][]byte) error {
 				fragmenter.write(pts+offset, packets)
+				r.timeline.observe(pts + offset)
 				return nil
 			})
-			flushers = append(flushers, fragmenter.flush)
+			fragmenters = append(fragmenters, fragmenter)
 		}
 	}
 	defer func() {
-		for _, flush := range flushers {
-			flush()
+		end := int64(0)
+		for _, fragmenter := range fragmenters {
+			end = max(end, fragmenter.end())
 		}
+		for _, fragmenter := range fragmenters {
+			fragmenter.finish(end)
+		}
+		r.timeline.observe(end)
 	}()
 	for {
 		if err := reader.Read(); err != nil {

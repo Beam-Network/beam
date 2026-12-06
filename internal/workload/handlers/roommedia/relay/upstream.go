@@ -711,7 +711,9 @@ func (u *upstream) onTrack(remote *webrtc.TrackRemote, receiver *webrtc.RTPRecei
 		if err != nil {
 			return
 		}
-		u.usage.Received(&stream, packet, attributes)
+		if u.usage.Received(&stream, packet, attributes) {
+			continue
+		}
 		var value *binding
 		u.locked(func() { value = u.bindings[mid] })
 		if value == nil {

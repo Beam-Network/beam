@@ -308,9 +308,7 @@ func (c *publisherConn) onTrack(remote *webrtc.TrackRemote, receiver *webrtc.RTP
 			if c.closed.Load() {
 				return
 			}
-			c.usage.Received(&stream, packet, attributes)
-			session.packets.Add(1)
-			layer.Feed(source, packet, ids, mime)
+			c.receive(&stream, layer, source, packet, attributes, ids, mime)
 		}
 	}()
 	go func() {

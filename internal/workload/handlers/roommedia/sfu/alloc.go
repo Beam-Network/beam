@@ -42,6 +42,7 @@ func (c *subscriberConn) allocate() {
 
 type slotAllocation struct {
 	decided       bool
+	decidedAt     time.Time
 	spatial       int
 	half          bool
 	reason        string
@@ -91,6 +92,7 @@ type videoCandidate struct {
 	reason       string
 	previous     int
 	layered      []bool
+	starting     []bool
 	temporal     int
 	capped       bool
 	priority     int
@@ -276,6 +278,7 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 		for _, spatial := range options {
 			layer := track.layerAt(spatial)
 			candidate.layered = append(candidate.layered, layer != nil && layer.temporal.Load())
+			candidate.starting = append(candidate.starting, state.decided && layer != nil && layer.startedWithin(state.decidedAt, now, upgradeAfter))
 		}
 		candidate.previous = -1
 		if state.decided {
@@ -358,20 +361,26 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 			continue
 		}
 		state.missedSince = time.Time{}
-		if state.upSince.IsZero() {
-			state.upSince = now
-		}
-		dwell := state.upgradeDwell()
 		sameLayer := want/2 == previous/2
-		if sameLayer {
-			dwell = upgradeAfter
-		}
-		if now.Sub(state.upSince) < dwell {
-			candidate.setLevel(previous)
-			continue
+		starting := !sameLayer && candidate.starting[want/2] && state.upgradeDwell() == upgradeAfter
+		if !starting {
+			if state.upSince.IsZero() {
+				state.upSince = now
+			}
+			dwell := state.upgradeDwell()
+			if sameLayer {
+				dwell = upgradeAfter
+			}
+			if now.Sub(state.upSince) < dwell {
+				candidate.setLevel(previous)
+				continue
+			}
 		}
 		state.upSince = time.Time{}
 		candidate.reason = "upgrade"
+		if starting {
+			candidate.reason = "starting"
+		}
 		if !sameLayer {
 			state.upgradedAt = now
 		}
@@ -461,6 +470,9 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 			state.downgraded(now)
 		}
 		media += candidate.rateAt(final)
+		if !decided {
+			state.decidedAt = now
+		}
 		state.spatial, state.half, state.decided = spatial, half, true
 		if candidate.choice < 0 {
 			candidate.slot.setTarget(-1, 0, "bandwidth")

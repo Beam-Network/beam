@@ -11,7 +11,6 @@ import (
 	"github.com/pion/ice/v4"
 	"github.com/pion/interceptor"
 	"github.com/pion/interceptor/pkg/cc"
-	"github.com/pion/interceptor/pkg/gcc"
 	"github.com/pion/interceptor/pkg/nack"
 	"github.com/pion/logging"
 	"github.com/pion/rtp"
@@ -19,6 +18,7 @@ import (
 	"github.com/pion/webrtc/v4"
 
 	"github.com/Beam-Network/beam/internal/worker/planeapi/shared"
+	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/sfu/gcc"
 )
 
 type Network struct {
@@ -389,8 +389,8 @@ func subscriberInterceptors(engine *webrtc.MediaEngine) (*interceptor.Registry, 
 		result.mu.Lock()
 		result.pacer = pacer
 		result.mu.Unlock()
-		return gcc.NewSendSideBWE(gcc.SendSideBWEInitialBitrate(gccInitialBitrate), gcc.SendSideBWEMinBitrate(gccMinBitrate),
-			gcc.SendSideBWEMaxBitrate(gccMaxBitrate), gcc.SendSideBWEPacer(pacer))
+		return gcc.NewSendSideBWE(pacer, gcc.SendSideBWEInitialBitrate(gccInitialBitrate),
+			gcc.SendSideBWEMinBitrate(gccMinBitrate), gcc.SendSideBWEMaxBitrate(gccMaxBitrate))
 	})
 	if err != nil {
 		return nil, nil, err

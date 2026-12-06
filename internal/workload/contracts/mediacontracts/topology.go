@@ -1189,16 +1189,50 @@ func IsSourceLadder(ladder *TranscodeLadder) bool {
 	return false
 }
 
-func LadderNeedsEncoder(ladder *TranscodeLadder) bool {
+const (
+	CPULadderMaxLongSide        = 1280
+	CPULadderMaxShortSide       = 720
+	CPULadderMaxFPS             = 30
+	CPULadderMaxVideoRenditions = 2
+)
+
+func encodedVideo(ladder *TranscodeLadder) []VideoRendition {
 	if ladder == nil {
-		return false
+		return nil
 	}
+	var encoded []VideoRendition
 	for _, rendition := range ladder.Video {
 		if !rendition.Passthrough {
-			return true
+			encoded = append(encoded, rendition)
 		}
 	}
-	return false
+	return encoded
+}
+
+func IsCPULadder(ladder *TranscodeLadder) bool {
+	encoded := encodedVideo(ladder)
+	if len(encoded) == 0 || len(encoded) > CPULadderMaxVideoRenditions {
+		return false
+	}
+	for _, rendition := range encoded {
+		long, short := max(rendition.Width, rendition.Height), min(rendition.Width, rendition.Height)
+		if rendition.Codec != "h264" || long > CPULadderMaxLongSide || short > CPULadderMaxShortSide ||
+			rendition.FPSMax > CPULadderMaxFPS {
+			return false
+		}
+	}
+	return true
+}
+
+func LadderNeedsEncoder(ladder *TranscodeLadder) bool {
+	return len(encodedVideo(ladder)) > 0 && !IsCPULadder(ladder)
+}
+
+func LadderEncoderSessions(ladder *TranscodeLadder) int {
+	if !LadderNeedsEncoder(ladder) {
+		return 0
+	}
+	return len(encodedVideo(ladder))
 }
 
 func EncodedRenditions(ladder *TranscodeLadder) int {

@@ -290,19 +290,19 @@ func (n *Node) removeState() {
 	n.state.Remove()
 }
 
-func (n *Node) EmitSessionEvent(body any) { n.emitSessionEvent(context.Background(), body, false) }
+func (n *Node) EmitSessionEvent(body any) { n.emitSessionEvent(context.Background(), body, 0) }
 
 const finalEventWait = 30 * time.Second
 
 func (n *Node) EmitFinalSessionEvent(ctx context.Context, body any) {
-	n.emitSessionEvent(ctx, body, true)
+	n.emitSessionEvent(ctx, body, finalEventWait)
 }
 
 type reliableFleet interface {
 	SendSessionEventWait(ctx context.Context, event mediacontracts.SessionEvent, timeout time.Duration) error
 }
 
-func (n *Node) emitSessionEvent(ctx context.Context, body any, final bool) {
+func (n *Node) emitSessionEvent(ctx context.Context, body any, wait time.Duration) {
 	encoded, err := mediacontracts.MarshalWire(body)
 	if err != nil {
 		return
@@ -314,8 +314,8 @@ func (n *Node) emitSessionEvent(ctx context.Context, body any, final bool) {
 	if fleet == nil {
 		return
 	}
-	if reliable, ok := fleet.(reliableFleet); ok && final {
-		err = reliable.SendSessionEventWait(ctx, event, finalEventWait)
+	if reliable, ok := fleet.(reliableFleet); ok && wait > 0 {
+		err = reliable.SendSessionEventWait(ctx, event, wait)
 	} else {
 		err = fleet.SendSessionEvent(event)
 	}
@@ -570,6 +570,7 @@ func (h *Handler) runNode(ctx context.Context, spec domain.Spec) (domain.Result,
 			}
 		}
 	}()
+	node.announceIncarnation(ctx)
 	started = true
 	terminal, runErr := runner(runContext, node)
 	cancel()

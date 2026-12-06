@@ -64,21 +64,22 @@ func (s *Stream) first(sequence uint16) bool {
 
 func (s *Stream) set(sequence uint16) { s.seen[sequence%streamWindow/64] |= 1 << (sequence % 64) }
 
-func (s *Stream) PacketBytes(packet *rtp.Packet, attributes interceptor.Attributes) (media, overhead int) {
+func (s *Stream) PacketBytes(packet *rtp.Packet, attributes interceptor.Attributes) (media, overhead int, repeat bool) {
 	size := packet.MarshalSize()
-	first := s.first(packet.SequenceNumber)
+	repeat = !s.first(packet.SequenceNumber)
 	original := 0
 	if attributes.Get(webrtc.AttributeRtxSsrc) != nil {
 		original = rtxHeaderBytes
 	}
-	if !first || len(packet.Payload) == 0 {
-		return 0, size + original
+	if repeat || len(packet.Payload) == 0 {
+		return 0, size + original, repeat
 	}
 	padding := size - packet.Header.MarshalSize() - len(packet.Payload)
-	return size - padding, padding + original
+	return size - padding, padding + original, false
 }
 
-func (c *Connection) Received(stream *Stream, packet *rtp.Packet, attributes interceptor.Attributes) {
-	media, overhead := stream.PacketBytes(packet, attributes)
+func (c *Connection) Received(stream *Stream, packet *rtp.Packet, attributes interceptor.Attributes) (repeat bool) {
+	media, overhead, repeat := stream.PacketBytes(packet, attributes)
 	c.AddRTP(packet.MarshalSize(), media, overhead)
+	return repeat
 }
