@@ -2,7 +2,6 @@ package transcode
 
 import (
 	"bytes"
-	"log"
 	"sync"
 	"time"
 
@@ -59,22 +58,7 @@ func newOutput(id string, video bool) *output {
 	return &output{id: id, video: video, ready: make(chan struct{}), subs: map[*outputSub]struct{}{}}
 }
 
-func (o *output) setInit(init []byte) bool {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	if o.init == nil {
-		o.init = init
-		close(o.ready)
-		return true
-	}
-	if !bytes.Equal(o.init, init) {
-		log.Printf("ERROR media transcode rendition %s: the encoder produced other parameter sets than the session's init segment; its fragments are dropped", o.id)
-		return false
-	}
-	return true
-}
-
-func (o *output) reinit(init []byte) {
+func (o *output) setInit(init []byte) {
 	o.mu.Lock()
 	if o.init == nil {
 		o.init = init
@@ -194,12 +178,16 @@ func marshalPart(sequence uint32, baseTime uint64, samples []*fmp4.Sample) ([]by
 }
 
 type videoFragmenter struct {
-	out       *output
-	h265      bool
-	partTicks int64
+	out          *output
+	h265         bool
+	partTicks    int64
+	segmentTicks int64
+	targetTicks  int64
+	segmentStart int64
+	segmentIndex int64
+	segmented    bool
 
 	inited   bool
-	accepted bool
 	sequence uint32
 	pending  *pendingSample
 	samples  []*fmp4.Sample
@@ -279,12 +267,17 @@ func (f *videoFragmenter) write(pts, dts int64, au [][]byte) {
 		if err != nil {
 			return
 		}
-		f.accepted = f.out.setInit(init)
+		f.out.setInit(init)
 		f.inited = true
 	}
 	payload, err := h264.AVCC(filtered).Marshal()
 	if err != nil {
 		return
+	}
+	if key && f.segmentTicks > 0 {
+		if index := (dts + f.segmentTicks/4) / f.segmentTicks; !f.segmented || index > f.segmentIndex {
+			f.segmentStart, f.segmentIndex, f.segmented = dts, index, true
+		}
 	}
 	sample := &fmp4.Sample{PTSOffset: int32(pts - dts), IsNonSyncSample: !key, Payload: payload}
 	next := &pendingSample{dts: dts, key: key, sample: sample}
@@ -307,6 +300,29 @@ func (f *videoFragmenter) write(pts, dts int64, au [][]byte) {
 	f.pending = next
 }
 
+func (f *videoFragmenter) end() int64 {
+	if f.pending == nil {
+		return 0
+	}
+	return f.pending.dts + max(f.lastDur, 1)
+}
+
+func (f *videoFragmenter) finish(end int64) {
+	if last := f.pending; last != nil {
+		duration := max(f.lastDur, 1)
+		if f.segmented {
+			duration = max(duration, min(end, f.segmentStart+f.targetTicks-90)-last.dts)
+		}
+		last.sample.Duration = uint32(duration)
+		if len(f.samples) == 0 {
+			f.base = last.dts
+		}
+		f.samples = append(f.samples, last.sample)
+		f.pending = nil
+	}
+	f.flush()
+}
+
 func (f *videoFragmenter) flush() {
 	if len(f.samples) == 0 {
 		return
@@ -315,7 +331,7 @@ func (f *videoFragmenter) flush() {
 	data, err := marshalPart(f.sequence, uint64(max(f.base, 0)), f.samples)
 	independent, duration := !f.samples[0].IsNonSyncSample, samplesDuration(f.samples, 90_000)
 	f.samples, f.duration = nil, 0
-	if err == nil && f.accepted {
+	if err == nil {
 		f.out.push(Fragment{Data: data, Independent: independent, Duration: duration})
 	}
 }
@@ -327,7 +343,6 @@ type audioFragmenter struct {
 
 	rate     int64
 	inited   bool
-	accepted bool
 	sequence uint32
 	samples  []*fmp4.Sample
 	base     int64
@@ -345,7 +360,7 @@ func (f *audioFragmenter) initAAC(config *mpeg4audio.AudioSpecificConfig) {
 		return
 	}
 	f.rate = int64(config.SampleRate)
-	f.accepted = f.out.setInit(init)
+	f.out.setInit(init)
 	f.inited = true
 }
 
@@ -358,7 +373,7 @@ func (f *audioFragmenter) initOpus(channels int) {
 		return
 	}
 	f.rate = 48000
-	f.accepted = f.out.setInit(init)
+	f.out.setInit(init)
 	f.inited = true
 }
 
@@ -395,6 +410,15 @@ func (f *audioFragmenter) write(pts int64, frames [][]byte) {
 	}
 }
 
+func (f *audioFragmenter) end() int64 {
+	if !f.haveNext || f.rate == 0 {
+		return 0
+	}
+	return f.next * 90000 / f.rate
+}
+
+func (f *audioFragmenter) finish(int64) { f.flush() }
+
 func (f *audioFragmenter) flush() {
 	if len(f.samples) == 0 {
 		return
@@ -403,7 +427,7 @@ func (f *audioFragmenter) flush() {
 	data, err := marshalPart(f.sequence, uint64(max(f.base, 0)), f.samples)
 	duration := samplesDuration(f.samples, f.rate)
 	f.samples, f.duration = nil, 0
-	if err == nil && f.accepted {
+	if err == nil {
 		f.out.push(Fragment{Data: data, Independent: true, Duration: duration})
 	}
 }

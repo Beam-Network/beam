@@ -84,7 +84,8 @@ func capacityAck(encoded json.RawMessage) (mediacontracts.MediaAck, bool) {
 	return ack, true
 }
 
-var carriedAckFeatures = []string{mediacontracts.WorkerFeatureUsageV2, mediacontracts.WorkerFeatureMediaReceipts}
+var carriedAckFeatures = []string{mediacontracts.WorkerFeatureUsageV2, mediacontracts.WorkerFeatureMediaReceipts,
+	mediacontracts.WorkerFeatureNodeIncarnation}
 
 func carriedFeatures(announced []string) []string {
 	var carried []string

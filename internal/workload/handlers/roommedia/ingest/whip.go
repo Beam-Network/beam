@@ -609,8 +609,11 @@ func (s *whipServer) readVideo(publisher *Publisher, remote *webrtc.TrackRemote,
 		if err != nil {
 			return
 		}
-		media, overhead := stream.PacketBytes(packet, attributes)
+		media, overhead, repeat := stream.PacketBytes(packet, attributes)
 		publisher.meter.AddRTP(0, media, overhead)
+		if repeat {
+			continue
+		}
 		builder.Push(packet)
 		for sample := builder.Pop(); sample != nil; sample = builder.Pop() {
 			var au h264.AnnexB
@@ -631,9 +634,9 @@ func (s *whipServer) readAudio(publisher *Publisher, remote *webrtc.TrackRemote,
 		if err != nil {
 			return
 		}
-		media, overhead := stream.PacketBytes(packet, attributes)
+		media, overhead, repeat := stream.PacketBytes(packet, attributes)
 		publisher.meter.AddRTP(0, media, overhead)
-		if len(packet.Payload) == 0 {
+		if repeat || len(packet.Payload) == 0 {
 			continue
 		}
 		at := timeline.at(packet.Timestamp, started)

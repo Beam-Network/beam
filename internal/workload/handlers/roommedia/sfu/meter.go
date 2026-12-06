@@ -5,10 +5,20 @@ import (
 	"time"
 
 	"github.com/Beam-Network/beam/internal/workload/contracts/mediacontracts"
+	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/usage"
 	"github.com/pion/interceptor"
 	"github.com/pion/rtp"
 	"github.com/pion/webrtc/v4"
 )
+
+func (c *publisherConn) receive(stream *usage.Stream, layer *Layer, source *Source, packet *rtp.Packet,
+	attributes interceptor.Attributes, ids ExtensionIDs, mime string) {
+	repeat := c.usage.Received(stream, packet, attributes)
+	c.session.packets.Add(1)
+	if !repeat {
+		layer.Feed(source, packet, ids, mime)
+	}
+}
 
 type wireCounter struct {
 	interceptor.NoOp

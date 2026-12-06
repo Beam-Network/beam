@@ -265,6 +265,7 @@ type Layer struct {
 	templates atomic.Pointer[ddTemplates]
 
 	lastPacket                  atomic.Int64
+	started                     atomic.Int64
 	lastKeyframe                atomic.Int64
 	lastPLI                     atomic.Int64
 	pliPending                  atomic.Bool
@@ -282,6 +283,17 @@ func (l *Layer) Spatial() int { return l.spatial }
 func (l *Layer) active(now time.Time) bool {
 	last := l.lastPacket.Load()
 	return last != 0 && now.UnixNano()-last < int64(2*time.Second)
+}
+
+func (l *Layer) received(nanos int64) {
+	if l.lastPacket.Swap(nanos) == 0 {
+		l.started.Store(nanos)
+	}
+}
+
+func (l *Layer) startedWithin(since, now time.Time, d time.Duration) bool {
+	started := l.started.Load()
+	return started > since.UnixNano() && now.UnixNano()-started < int64(d)
 }
 
 func (l *Layer) addSink(sink *DownTrack) {
@@ -362,7 +374,7 @@ func (l *Layer) Feed(source *Source, packet *rtp.Packet, ids ExtensionIDs, mime 
 		l.templates.Store(nil)
 	}
 	now := time.Now()
-	l.lastPacket.Store(now.UnixNano())
+	l.received(now.UnixNano())
 	size := packet.MarshalSize()
 	l.rate.add(now, size)
 	l.track.session.ingress.add(now, size)

@@ -20,6 +20,7 @@ type inputPlan struct {
 	format      string
 	hasVideo    bool
 	audioInputs int
+	compose     *composePlan
 }
 
 type encoderPlan struct {
@@ -28,6 +29,7 @@ type encoderPlan struct {
 }
 
 func planEncoders(ladder *mc.TranscodeLadder, config broadcast.TranscodeConfig, gpu bool) encoderPlan {
+	gpu = gpu && mc.LadderNeedsEncoder(ladder)
 	plan := encoderPlan{gpu: make([]bool, len(ladder.Video))}
 	for i, rendition := range ladder.Video {
 		useGPU := gpu && rendition.Height > config.CPUMaxHeight
@@ -48,8 +50,11 @@ func pidOf(index int) uint16 { return uint16(0x100 + index) }
 
 func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) []string {
 	args := []string{"-hide_banner", "-nostats", "-loglevel", "error",
-		"-fflags", "+genpts+discardcorrupt", "-analyzeduration", "3000000", "-probesize", "5000000",
-		"-f", input.format, "-i", "pipe:0"}
+		"-fflags", "+genpts+discardcorrupt", "-analyzeduration", "3000000", "-probesize", "5000000"}
+	if input.compose != nil {
+		args = append(args, "-reinit_filter", "0")
+	}
+	args = append(args, "-f", input.format, "-i", "pipe:0")
 	nextInput := 1
 	videoSource := "[0:v:0]"
 	maxWidth, maxHeight := int64(1280), int64(720)
@@ -57,16 +62,21 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 		maxWidth, maxHeight = max(maxWidth, rendition.Width), max(maxHeight, rendition.Height)
 	}
 	if !input.hasVideo && len(ladder.Video) > 0 {
-		args = append(args, "-f", "lavfi", "-i", fmt.Sprintf("color=c=black:s=%dx%d:r=30", maxWidth, maxHeight))
+		args = append(args, "-re", "-f", "lavfi", "-i", fmt.Sprintf("color=c=black:s=%dx%d:r=30", maxWidth, maxHeight))
 		videoSource = fmt.Sprintf("[%d:v:0]", nextInput)
 		nextInput++
 	}
 	audioSource := "[0:a:0]"
 	if input.audioInputs == 0 && len(ladder.Audio) > 0 {
-		args = append(args, "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000")
+		args = append(args, "-re", "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000")
 		audioSource = fmt.Sprintf("[%d:a:0]", nextInput)
 	}
 	var graph []string
+	if input.compose != nil {
+		var program string
+		graph, program = composeGraph(*input.compose)
+		videoSource = program
+	}
 	if len(ladder.Video) > 0 {
 		labels := make([]string, len(ladder.Video))
 		for i := range labels {
@@ -83,7 +93,14 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 				i, constantRate, rendition.Width, rendition.Height, rendition.Width, rendition.Height, i))
 		}
 	}
-	if len(ladder.Audio) > 0 {
+	var audioLabels []string
+	for i := range ladder.Audio {
+		audioLabels = append(audioLabels, fmt.Sprintf("[a%d]", i))
+	}
+	if input.compose != nil {
+		audioLabels = append(audioLabels, "[aclock]")
+	}
+	if len(audioLabels) > 0 {
 		source := audioSource
 		if input.audioInputs > 1 {
 			var inputs strings.Builder
@@ -93,11 +110,7 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 			graph = append(graph, fmt.Sprintf("%samix=inputs=%d:normalize=0:dropout_transition=0[amixed]", inputs.String(), input.audioInputs))
 			source = "[amixed]"
 		}
-		labels := make([]string, len(ladder.Audio))
-		for i := range labels {
-			labels[i] = fmt.Sprintf("[a%d]", i)
-		}
-		graph = append(graph, fmt.Sprintf("%saresample=async=1000:first_pts=0,asplit=%d%s", source, len(labels), strings.Join(labels, "")))
+		graph = append(graph, fmt.Sprintf("%saresample=async=1000:first_pts=0,asplit=%d%s", source, len(audioLabels), strings.Join(audioLabels, "")))
 	}
 	args = append(args, "-filter_complex", strings.Join(graph, ";"))
 	gopSeconds := strconv.FormatFloat(float64(ladder.GOPMS)/1000, 'f', -1, 64)
@@ -148,6 +161,53 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 	}
 	args = append(args, "-muxdelay", "0", "-muxpreload", "0", "-flush_packets", "1", "-f", "mpegts", "pipe:1")
 	return args
+}
+
+const composeFPS = 30
+
+func composeGraph(compose composePlan) ([]string, string) {
+	still := func(input, crop, output string) string {
+		return fmt.Sprintf("%s%sloop=loop=-1:size=1:start=0,setpts=N/(%d*TB),setsar=1,format=yuv420p%s", input, crop, composeFPS, output)
+	}
+	graph := []string{fmt.Sprintf("[aclock]showwaves=s=160x90:r=%d,setpts=N/(%d*TB),scale=w=%d:h=%d:flags=neighbor,setsar=1,format=yuv420p[canvas]",
+		composeFPS, composeFPS, compose.width, compose.height)}
+	var cuts []string
+	for _, video := range compose.videos {
+		if video.tag != nil {
+			cuts = append(cuts, fmt.Sprintf("[cut%d]", len(cuts)))
+		}
+	}
+	if len(cuts) == 0 {
+		graph = append(graph, still("[0:v:0]", "", "[tiles]"))
+	} else {
+		graph = append(graph, fmt.Sprintf("[0:v:0]split=%d[frame]%s", len(cuts)+1, strings.Join(cuts, "")),
+			still("[frame]", fmt.Sprintf("crop=w=%d:h=%d:x=0:y=0,", compose.width, compose.height), "[tiles]"))
+	}
+	graph = append(graph, "[canvas][tiles]overlay=shortest=1[p0]")
+	cut := 0
+	for i, video := range compose.videos {
+		hidden := ""
+		if video.hidden > 0 {
+			hidden = fmt.Sprintf("trim=start_frame=%d,", video.hidden)
+		}
+		place := video.place
+		shown := fmt.Sprintf("[p%d]", i+1)
+		if video.tag != nil {
+			shown = fmt.Sprintf("[c%d]", i)
+		}
+		graph = append(graph,
+			fmt.Sprintf("[0:v:%d]%sscale=w=%d:h=%d:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1[f%d]",
+				i+1, hidden, place.w, place.h, i),
+			fmt.Sprintf("[p%d][f%d]overlay=x=%d+(%d-w)/2:y=%d+(%d-h)/2%s", i, i, place.x, place.w, place.y, place.h, shown))
+		if tag := video.tag; tag != nil {
+			from := tag.from
+			graph = append(graph,
+				still(cuts[cut], fmt.Sprintf("crop=w=%d:h=%d:x=%d:y=%d,", from.w, from.h, from.x, from.y), fmt.Sprintf("[t%d]", cut)),
+				fmt.Sprintf("%s[t%d]overlay=x=%d:y=%d:shortest=1[p%d]", shown, cut, tag.x, tag.y, i+1))
+			cut++
+		}
+	}
+	return graph, fmt.Sprintf("[p%d]", len(compose.videos))
 }
 
 type process struct {

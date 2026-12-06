@@ -48,6 +48,8 @@ const (
 	WorkerFeatureMediaReceipts = "media_receipts"
 )
 
+const WorkerFeatureNodeIncarnation = "node_incarnation"
+
 func OpusFmtpFor(source string) string {
 	if source == TrackSourceMusic {
 		return OpusFmtpMusic
@@ -1050,13 +1052,20 @@ type RecordingFailedBody struct {
 	Reason      string `json:"reason"`
 }
 
+type NodeStartedBody struct {
+	Kind          string `json:"kind"`
+	IncarnationID string `json:"incarnation_id"`
+}
+
+var NodeIncarnationIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{22,64}$`)
+
 var sessionEventBodies = map[string]func() any{
 	"participant_joined": func() any { return &ParticipantJoinedBody{} }, "participant_left": func() any { return &ParticipantLeftBody{} },
 	"participant_updated": func() any { return &ParticipantUpdatedBody{} }, "track_published": func() any { return &TrackPublishedBody{} },
 	"track_unpublished": func() any { return &TrackUnpublishedBody{} }, "kick": func() any { return &KickBody{} },
 	"ingest_connected": func() any { return &IngestConnectedBody{} }, "ingest_disconnected": func() any { return &IngestDisconnectedBody{} },
 	"recording_started": func() any { return &RecordingStartedBody{} }, "recording_ready": func() any { return &RecordingReadyBody{} },
-	"recording_failed": func() any { return &RecordingFailedBody{} },
+	"recording_failed": func() any { return &RecordingFailedBody{} }, "node_started": func() any { return &NodeStartedBody{} },
 }
 
 var recordingManifestPathPattern = regexp.MustCompile(`^media/[A-Za-z0-9_/-]{1,512}/g([1-9]|[1-5][0-9]|6[0-4])/master\.m3u8$`)
@@ -1074,6 +1083,9 @@ func ValidateSessionEvent(event SessionEvent) error {
 		return ErrStrictJSON
 	}
 	if disconnected, ok := body.(*IngestDisconnectedBody); ok && !contains(IngestDisconnectReasons, disconnected.Reason) {
+		return ErrStrictJSON
+	}
+	if started, ok := body.(*NodeStartedBody); ok && !NodeIncarnationIDPattern.MatchString(started.IncarnationID) {
 		return ErrStrictJSON
 	}
 	if joined, ok := body.(*ParticipantJoinedBody); ok && !validParticipantKind(joined.ParticipantKind) {
@@ -1237,6 +1249,10 @@ type RecordingFailedData struct {
 	RecordingID string `json:"recording_id"`
 	Reason      string `json:"reason"`
 }
+type RecordingDeletedData struct {
+	SessionID   string `json:"session_id"`
+	RecordingID string `json:"recording_id"`
+}
 
 var WebhookDataTypes = map[string]func() any{
 	"session.started": func() any { return &SessionStartedData{} }, "session.ended": func() any { return &SessionEndedData{} },
@@ -1245,7 +1261,7 @@ var WebhookDataTypes = map[string]func() any{
 	"track.published":     func() any { return &TrackPublishedData{} }, "track.unpublished": func() any { return &TrackUnpublishedData{} },
 	"ingest.connected": func() any { return &IngestConnectedData{} }, "ingest.disconnected": func() any { return &IngestDisconnectedData{} },
 	"recording.started": func() any { return &RecordingStartedData{} }, "recording.ready": func() any { return &RecordingReadyData{} },
-	"recording.failed": func() any { return &RecordingFailedData{} },
+	"recording.failed": func() any { return &RecordingFailedData{} }, "recording.deleted": func() any { return &RecordingDeletedData{} },
 }
 
 type MediaProject struct {
@@ -1300,6 +1316,11 @@ type MediaSession struct {
 	EndedAt         *string           `json:"ended_at"`
 }
 
+type MediaSessionBilling struct {
+	SessionID string  `json:"session_id"`
+	FreeUntil *string `json:"free_until"`
+}
+
 const CertificatesRequiredMax = 64
 
 var CertRefusalReasons = []string{"hostname_not_assigned", "csr_invalid", "worker_evicted", "ca_unavailable", "rate_limited", "busy"}
@@ -1337,6 +1358,7 @@ type Recording struct {
 	DurationMS *int64  `json:"duration_ms"`
 	Bytes      *int64  `json:"bytes"`
 	CreatedAt  string  `json:"created_at"`
+	PurgedAt   *string `json:"purged_at"`
 }
 
 type WebhookEndpoint struct {
@@ -1357,6 +1379,66 @@ type UsageRow struct {
 	Quantity    float64 `json:"quantity"`
 	PeriodStart string  `json:"period_start"`
 	PeriodEnd   string  `json:"period_end"`
+}
+
+var EvidenceLevels = []string{"receipt", "admission", "legacy", "none"}
+
+const UsageDetailLedger = "ledger"
+
+type DetailedUsageRow struct {
+	UsageRow
+	SettledFrom string             `json:"settled_from"`
+	Attributes  map[string]string  `json:"attributes"`
+	Evidence    map[string]float64 `json:"evidence"`
+	Unbilled    map[string]float64 `json:"unbilled"`
+}
+
+const UsageAnswerMaxRows = 10_000
+
+type UsageAnswer struct {
+	Usage []UsageRow `json:"usage"`
+}
+
+type DetailedUsageAnswer struct {
+	Usage      []DetailedUsageRow `json:"usage"`
+	Truncated  bool               `json:"truncated"`
+	NextCursor *string            `json:"next_cursor"`
+}
+
+func ValidateDetailedUsageAnswer(answer DetailedUsageAnswer) error {
+	if len(answer.Usage) > UsageAnswerMaxRows || answer.Truncated != (answer.NextCursor != nil) ||
+		(answer.NextCursor != nil && (*answer.NextCursor == "" || len(*answer.NextCursor) > 1024)) {
+		return ErrStrictJSON
+	}
+	for _, row := range answer.Usage {
+		if err := ValidateDetailedUsageRow(row); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+var usageAttributePattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}$`)
+
+func ValidateDetailedUsageRow(row DetailedUsageRow) error {
+	ledger := row.SettledFrom == "ledger"
+	if (!ledger && row.SettledFrom != "crosscheck") || row.Attributes == nil || ledger != (row.Evidence != nil) || ledger != (row.Unbilled != nil) ||
+		(!ledger && len(row.Attributes) > 0) || row.Quantity < 0 {
+		return ErrStrictJSON
+	}
+	for name, value := range row.Attributes {
+		if !usageAttributePattern.MatchString(name) || value == "" || len([]rune(value)) > 64 {
+			return ErrStrictJSON
+		}
+	}
+	for _, split := range []map[string]float64{row.Evidence, row.Unbilled} {
+		for level, quantity := range split {
+			if !contains(EvidenceLevels, level) || quantity < 0 {
+				return ErrStrictJSON
+			}
+		}
+	}
+	return nil
 }
 
 type TokenAudience struct {

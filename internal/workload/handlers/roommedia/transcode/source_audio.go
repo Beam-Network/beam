@@ -39,7 +39,7 @@ func newSourceAudio(out *output, rendition mc.AudioRendition, partMS int64) (*so
 	if err != nil {
 		return nil, err
 	}
-	out.reinit(init)
+	out.setInit(init)
 	return &sourceAudio{out: out, rate: rendition.SampleRate, silent: silentAACFrame(rendition.Channels),
 		partSamples: max(partMS*rendition.SampleRate/1000, aacFrameSamples)}, nil
 }

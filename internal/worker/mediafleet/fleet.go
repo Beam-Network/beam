@@ -338,7 +338,7 @@ func (f *Fleet) Capacity() *mediacontracts.WorkerCapacity {
 	if config.Has(mediacontracts.RoleSFU) || config.Has(mediacontracts.RoleRelay) || config.Has(mediacontracts.RoleTranscode) {
 		capacity.Features = append(capacity.Features, mediacontracts.WorkerFeatureMediaBots)
 	}
-	capacity.Features = append(capacity.Features, f.usageFeatures()...)
+	capacity.Features = append(capacity.Features, f.listedFeatures()...)
 	capacity.Egress = mediacontracts.Bandwidth{DeclaredMbps: config.EgressMbps}
 	capacity.Ingress = mediacontracts.Bandwidth{DeclaredMbps: config.IngressMbps}
 	cpu, egress, ingress := f.host.values()

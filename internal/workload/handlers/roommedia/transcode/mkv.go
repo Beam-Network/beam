@@ -11,6 +11,7 @@ type mkvWriter struct {
 	w           io.Writer
 	cluster     int64
 	haveCluster bool
+	video       map[uint64]bool
 }
 
 type mkvTrack struct {
@@ -106,7 +107,9 @@ func (m *mkvWriter) writeHeader(tracks []mkvTrack) error {
 	info := element(idInfo, uintElement(idTimestampScale, 1_000_000), element(idMuxingApp, []byte("beam-media")),
 		element(idWritingApp, []byte("beam-media")))
 	var entries [][]byte
+	m.video = map[uint64]bool{}
 	for _, track := range tracks {
+		m.video[track.number] = track.video
 		fields := [][]byte{uintElement(idTrackNumber, track.number), uintElement(idTrackUID, track.number),
 			uintElement(idFlagLacing, 0), element(idCodecID, []byte(track.codecID))}
 		if track.video {
@@ -131,7 +134,7 @@ func (m *mkvWriter) writeHeader(tracks []mkvTrack) error {
 
 func (m *mkvWriter) writeBlock(track uint64, ms int64, key bool, data []byte) error {
 	var out []byte
-	if !m.haveCluster || ms-m.cluster > 30_000 || ms < m.cluster || (key && track == 1) {
+	if !m.haveCluster || ms-m.cluster > 30_000 || ms < m.cluster || (key && m.video[track]) {
 		m.cluster, m.haveCluster = ms, true
 		out = append(out, idCluster...)
 		out = append(out, unknownSize...)

@@ -215,11 +215,7 @@ func nominalNeed(policy MediaPolicy, role, nodeID string, topology *mediacontrac
 		}
 		egress = max(egress, ladderMbps)
 		if role == mediacontracts.RoleTranscode {
-			for _, rendition := range topology.Ladder.Video {
-				if !rendition.Passthrough {
-					encoders++
-				}
-			}
+			encoders = int64(mediacontracts.LadderEncoderSessions(topology.Ladder))
 		}
 	}
 	if role == mediacontracts.RoleTranscode && (topology == nil || topology.Ladder == nil) {
