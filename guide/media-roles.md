@@ -60,10 +60,12 @@ docker build -f actors/worker/media-transcoder.Dockerfile -t media-transcoder:la
 
 An end-to-end encrypted call or stage is recorded by a **record node** (role
 `record`, profile `record-sframe-v1`) on a `media.package` Worker: operators
-enable no new role. A Worker with `media.package`, `media.shield` or
-`media.edge` lists the `media_record` feature in its capacity report, and Beam
-places record nodes, and the nodes that play encrypted recordings back, only on
-Workers listing it.
+enable no new role. Every Worker with a media role lists the `media_record`
+feature in its capacity report: its media code understands record nodes, so
+any of its nodes accepts a session layout that holds one (the SFU's layout
+holds its record node). Beam places record nodes, and the nodes that play
+encrypted recordings back, only on Workers listing it, and record nodes only on
+`media.package` Workers.
 
 The record node subscribes to the session's SFU as a relay does. It serves no
 client, needs no inbound port and never decrypts: it writes each track's
