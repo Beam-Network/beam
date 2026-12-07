@@ -236,7 +236,7 @@ func mediaResources(unit contracts.RoomWorkloadDefinition[contracts.MediaUnitDet
 	}
 	memory := map[string]int64{mediacontracts.RoleSFU: 128 << 20, mediacontracts.RoleRelay: 128 << 20, mediacontracts.RoleIngest: 128 << 20,
 		mediacontracts.RoleTranscode: 512 << 20, mediacontracts.RolePackage: 256 << 20, mediacontracts.RoleShield: 256 << 20,
-		mediacontracts.RoleEdge: 256 << 20}[unit.Details.Role]
+		mediacontracts.RoleEdge: 256 << 20, mediacontracts.RoleRecord: 256 << 20}[unit.Details.Role]
 	resources.MemoryBytes = max(resources.MemoryBytes, memory)
 	resources.Connections = max(resources.Connections, 16)
 	resources.Streams = max(resources.Streams, 16)

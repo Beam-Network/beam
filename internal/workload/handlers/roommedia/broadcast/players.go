@@ -381,6 +381,29 @@ func (p *Players) Object(request *http.Request, access HLSAccess, renditionID st
 	return answer
 }
 
+func (p *Players) Record(access HLSAccess, class string, media bool, at int64) *Answer {
+	token := access.Token
+	if access.Child != "" {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		return p.link(access.Child, DirectionEgress, TransportChild, at)
+	}
+	id := usage.NewConnectionID()
+	var proof *mc.UsageProof
+	if p.opens(access.Nonce, at) {
+		proof = p.reporter.TokenProof(token, p.node.Topology().Usage, id, access.Nonce, at)
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	viewer := p.learn(access.Nonce, access.Identity, access.Kind, at)
+	viewer.tokenIAT = max(viewer.tokenIAT, access.TokenIAT)
+	target := viewer.player("")
+	if p.live(target, at) == nil {
+		p.open(target, id, proof)
+	}
+	return p.request(target, at, class, media)
+}
+
 func (p *Players) anonymous(class string) *Answer {
 	if p.noViewer == nil {
 		p.noViewer = p.reporter.OpenAnonymous()

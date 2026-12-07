@@ -80,8 +80,10 @@ func (c Config) Capabilities() []string {
 		return nil
 	}
 	capabilities := []string{"room.media"}
-	for _, role := range c.Roles {
-		capabilities = append(capabilities, mediacontracts.RoleCapabilities[contracts.NodeRoleOfWorkerRole(role)])
+	for _, role := range contracts.RoomMediaNodeRoles {
+		if c.Has(role) {
+			capabilities = append(capabilities, mediacontracts.RoleCapabilities[role])
+		}
 	}
 	return capabilities
 }

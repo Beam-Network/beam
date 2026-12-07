@@ -153,7 +153,7 @@ func mediaRejection(observation orchestratordomain.WorkerObservation, media Medi
 	if (media.Role == mediacontracts.RoleSFU || media.Role == mediacontracts.RoleRelay) && capacity.UDPPortRange == nil {
 		return MediaHeadroom{}, "no media UDP port range"
 	}
-	if media.Role != mediacontracts.RoleTranscode && media.Role != mediacontracts.RolePackage &&
+	if media.Role != mediacontracts.RoleTranscode && media.Role != mediacontracts.RolePackage && media.Role != mediacontracts.RoleRecord &&
 		capacity.PublicIPv4 == nil && capacity.PublicIPv6 == nil {
 		return MediaHeadroom{}, "no public IP"
 	}

@@ -21,6 +21,7 @@ const (
 	RouteIngest = "ingest"
 	RoutePull   = "pull"
 	RouteHLS    = "hls"
+	RouteRecord = "rec"
 )
 
 type Route struct {
@@ -56,6 +57,9 @@ var roleRank = map[string]int{mc.RoleEdge: 3, mc.RoleShield: 2, mc.RolePackage: 
 
 func (s *Router) ServeHTTP(response http.ResponseWriter, request *http.Request) {
 	SetCORS(response)
+	if strings.HasPrefix(request.URL.Path, "/v1/"+RouteRecord+"/") {
+		response.Header().Set("Access-Control-Allow-Methods", RecordCORSMethods)
+	}
 	if request.Method == http.MethodOptions {
 		response.WriteHeader(http.StatusNoContent)
 		return

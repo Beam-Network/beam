@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -29,6 +30,7 @@ type Role struct {
 	viewers broadcast.Viewers
 	players *broadcast.Players
 	holds   broadcast.HoldLimiter
+	records broadcast.RecordAuth
 	maxPart int64
 	timeout time.Duration
 	ctx     context.Context
@@ -51,8 +53,11 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		timeout: max(upstreamTimeout, broadcast.HoldLimit(env.Node.Topology())+upstreamMargin),
 		players: broadcast.NewPlayers(env.Usage.Reporter(), env.Node, env.StateDir)}
 	defer role.players.Start(ctx)()
-	remove := env.Router.Handle(&broadcast.Route{Kind: broadcast.RouteHLS, SessionID: role.node.SessionID, Node: role.node,
-		Handler: http.HandlerFunc(role.serve)})
+	route := &broadcast.Route{Kind: broadcast.RouteHLS, SessionID: role.node.SessionID, Node: role.node, Handler: http.HandlerFunc(role.serve)}
+	if broadcast.ServesRecording(env.Node.Topology()) {
+		route.Kind, route.Handler = broadcast.RouteRecord, http.HandlerFunc(role.serveRecord)
+	}
+	remove := env.Router.Handle(route)
 	defer remove()
 	announce := func() {
 		env.Announce([]mc.TopologyEndpoint{{Kind: "hls", URL: env.URL("/v1/hls/" + role.node.SessionID)}})
@@ -155,7 +160,7 @@ func (r *Role) serve(response http.ResponseWriter, request *http.Request) {
 	if upstreamQuery != "" {
 		key += "?" + upstreamQuery
 	}
-	status, body, err := r.fetchHeld(response, request, access, key, rest, upstreamQuery, ttl, now)
+	status, body, err := r.fetchHeld(response, request, access, broadcast.RouteHLS, key, rest, upstreamQuery, ttl, now)
 	if errors.Is(err, errRateLimited) {
 		broadcast.WriteRateLimited(response)
 		return
@@ -222,7 +227,8 @@ func partIndex(rest string) int64 {
 	return -1
 }
 
-func (r *Role) fetchHeld(response http.ResponseWriter, request *http.Request, access broadcast.HLSAccess, key, rest, query string, ttl time.Duration, now time.Time) (int, []byte, error) {
+func (r *Role) fetchHeld(response http.ResponseWriter, request *http.Request, access broadcast.HLSAccess, kind, key, rest, query string,
+	ttl time.Duration, now time.Time) (int, []byte, error) {
 	if body, ok := r.cache.Get(key); ok {
 		return http.StatusOK, body, nil
 	}
@@ -232,10 +238,10 @@ func (r *Role) fetchHeld(response http.ResponseWriter, request *http.Request, ac
 	}
 	defer release()
 	broadcast.Hold(response, r.timeout)
-	return r.fetch(key, rest, query, ttl, now)
+	return r.fetch(kind, key, rest, query, ttl, now)
 }
 
-func (r *Role) fetch(key, rest, query string, ttl time.Duration, now time.Time) (int, []byte, error) {
+func (r *Role) fetch(kind, key, rest, query string, ttl time.Duration, now time.Time) (int, []byte, error) {
 	if body, ok := r.cache.Get(key); ok {
 		return http.StatusOK, body, nil
 	}
@@ -248,7 +254,7 @@ func (r *Role) fetch(key, rest, query string, ttl time.Duration, now time.Time) 
 		current = &flight{done: make(chan struct{})}
 		r.flights[key] = current
 		r.mu.Unlock()
-		current.status, current.body, current.err = r.upstream(rest, query)
+		current.status, current.body, current.err = r.upstream(kind, rest, query)
 		if current.err == nil && current.status == http.StatusOK {
 			r.cache.Put(key, current.body, ttl)
 		}
@@ -263,13 +269,21 @@ func (r *Role) fetch(key, rest, query string, ttl time.Duration, now time.Time) 
 	return current.status, current.body, current.err
 }
 
-func (r *Role) upstream(rest, query string) (int, []byte, error) {
+func (r *Role) upstream(kind, rest, query string) (int, []byte, error) {
 	parent, ok := r.node.Parent()
 	endpoint := broadcast.Endpoint(parent, "hls")
 	if !ok || endpoint == "" {
 		return 0, nil, errors.New("no parent with an hls endpoint")
 	}
 	target := strings.TrimRight(endpoint, "/") + "/" + rest
+	if kind == broadcast.RouteRecord {
+		origin, err := url.Parse(endpoint)
+		if err != nil || origin.Host == "" {
+			return 0, nil, errors.New("the parent's hls endpoint is not a URL")
+		}
+		origin.Path, origin.RawPath, origin.RawQuery = "/v1/"+broadcast.RouteRecord+"/"+r.node.SessionID+"/"+rest, "", ""
+		target = origin.String()
+	}
 	if query != "" {
 		target += "?" + query
 	}

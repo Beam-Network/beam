@@ -22,7 +22,7 @@ media nodes on it according to its measured capacity, region and audit history.
 | `media.relay` | Re-serves a stage's tracks to listeners in its region, pulling from the SFU or another relay | Public IP, open UDP range, 1 Gbit/s or more | As the SFU |
 | `media.ingest` | Receives a broadcast from an encoder over WHIP, RTMP(S) or SRT | Public IP, TCP 443, 1935, 1936 and UDP 9000 open | Yes |
 | `media.transcode` | Encodes the source into the session's renditions, or for a source-only broadcast copies the publisher's H.264 as one rendition and encodes only the audio. For a stage it composes the program from the SFU (every speaker in a grid with name tags, or the screen share) | NVIDIA GPU with NVENC for larger ladders; CPU for CPU ladders, audio and source-only broadcasts | Yes |
-| `media.package` | Packages renditions as LL-HLS, signs segment hashes, writes recordings to the Worker's bucket | CPU, disk, bucket access | Yes, or ciphertext output in protected mode |
+| `media.package` | Packages renditions as LL-HLS, signs segment hashes, writes recordings to the Worker's bucket; runs the record node of an end-to-end encrypted call or stage | CPU, disk, bucket access | Yes, or ciphertext output in protected mode; a record node sees ciphertext only |
 | `media.shield` | Regional cache between the packager and the edges | Public IP, TCP 443, 1 Gbit/s or more, cache disk | Public or ciphertext |
 | `media.edge` | Serves HLS to players, caching in memory and on disk | Public IP, TCP 443, 1 Gbit/s or more, cache disk | Public or ciphertext |
 
@@ -45,7 +45,7 @@ cannot take media roles yet. Transcode and package nodes go only to Workers with
 a strong audit history.
 
 Each media node reserves Worker memory: 128 MiB for an SFU, relay or ingest
-node, 256 MiB for a packager, shield or edge node, and 512 MiB for a
+node, 256 MiB for a packager, record, shield or edge node, and 512 MiB for a
 transcoder. Raise `--memory-bytes` to fit the nodes a Worker holds at once.
 
 `media.transcode` runs ffmpeg in a sandbox container with Docker, and with the
@@ -55,6 +55,30 @@ the root of the `beam` repository:
 ```text
 docker build -f actors/worker/media-transcoder.Dockerfile -t media-transcoder:latest .
 ```
+
+### Encrypted recordings
+
+An end-to-end encrypted call or stage is recorded by a **record node** (role
+`record`, profile `record-sframe-v1`) on a `media.package` Worker: operators
+enable no new role. Every Worker with a media role lists the `media_record`
+feature in its capacity report: its media code understands record nodes, so
+any of its nodes accepts a session layout that holds one (the SFU's layout
+holds its record node). Beam places record nodes, and the nodes that play
+encrypted recordings back, only on Workers listing it, and record nodes only on
+`media.package` Workers.
+
+The record node subscribes to the session's SFU as a relay does. It serves no
+client, needs no inbound port and never decrypts: it writes each track's
+encrypted frames as received to the Worker's bucket, in chunks of up to 4 MiB
+or 10 seconds, with a timeline of the roster, mutes and active speakers
+(without names) and index pages signed with the node key. Of a simulcast video
+it keeps the highest layer that delivers. A restarted record node resumes its
+recording from its index, like a recording packager.
+
+An encrypted recording plays back through its own package, shields and edges,
+which serve the stored objects under `/v1/rec/` on TCP 443 to viewers holding a
+valid media token, and do not serve HLS for it. These nodes hold ciphertext
+only: players decrypt with the session's keys.
 
 ---
 
@@ -98,7 +122,9 @@ packager keeps its DVR window there.
 The Worker advertises the matching capability for each role
 (`room.media.sfu.v2`, `room.media.relay.v1`, `room.media.ingest.v1`,
 `room.media.transcode.v1`, `room.media.package.v1`, `room.media.shield.v1`,
-`room.media.edge.v1`). Update the orchestrator and its Workers together.
+`room.media.edge.v1`); `media.package` also advertises `room.media.record.v1`,
+the record nodes of end-to-end encrypted sessions. Update the orchestrator and
+its Workers together.
 
 ### Ports
 

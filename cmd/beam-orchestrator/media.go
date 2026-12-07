@@ -33,7 +33,7 @@ func registerMediaFlags(flags *flag.FlagSet) mediaFlags {
 	}
 	return mediaFlags{
 		roleLimits: flags.String("media-role-limits", os.Getenv("BEAM_MEDIA_ROLE_LIMITS"),
-			"most media nodes of a role on one Worker, <role>=<count> comma-separated (sfu, relay, ingest, transcode, package, shield, edge); roles left out keep their default (sfu=16, relay=32, ingest=8, transcode=4, package=8, shield=64, edge=64), 0 removes the cap"),
+			"most media nodes of a role on one Worker, <role>=<count> comma-separated (sfu, relay, ingest, transcode, package, shield, edge, record); roles left out keep their default (sfu=16, relay=32, ingest=8, transcode=4, package=8, shield=64, edge=64, record=8), 0 removes the cap"),
 		headroom: flags.Float64("media-headroom", headroom,
 			"share of a Worker's measured bandwidth media placement fills (0 < value <= 1)"),
 		reportInterval: flags.Duration("media-capacity-report-interval", interval,

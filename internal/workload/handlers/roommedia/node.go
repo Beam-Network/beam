@@ -166,9 +166,10 @@ func validateNode(worker contracts.RoomWorkerSpec[NodeDetails], view *mediacontr
 		return errors.New("only a protected package node carries content keys")
 	}
 	vodPackage := details.Role == mediacontracts.RolePackage && view.DeliveryProfile == mediacontracts.DeliveryVOD
-	recording := details.Role == mediacontracts.RolePackage && view.Packaging != nil && view.Packaging.Recording && !vodPackage
+	recording := details.Role == mediacontracts.RolePackage && view.Packaging != nil && view.Packaging.Recording && !vodPackage ||
+		details.Role == mediacontracts.RoleRecord
 	if (recording || vodPackage) != (details.Recording != nil) {
-		return errors.New("only a recording package node and a vod package node carry the recording")
+		return errors.New("only a recording package node, a record node and a vod package node carry the recording")
 	}
 	if details.Recording != nil {
 		if err := mediacontracts.ValidateNodeRecording(*details.Recording, vodPackage); err != nil {
