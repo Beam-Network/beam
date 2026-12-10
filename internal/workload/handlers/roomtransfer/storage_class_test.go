@@ -1,6 +1,7 @@
 package roomtransfer
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"net"
@@ -9,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Beam-Network/beam/internal/workload/contracts"
 )
 
 type timeoutError struct{}
@@ -59,5 +62,69 @@ func TestStorageRedirectIsClassifiedThroughTheTransportError(t *testing.T) {
 	}
 	if strings.Contains(failure.Error(), "X-Amz-Signature") {
 		t.Fatalf("storage error leaked the request URL: %q", failure)
+	}
+}
+
+func TestStorageSourceBodyReadFailureIsClassifiedByItsCause(t *testing.T) {
+	const length = 64
+	payload := bytes.Repeat([]byte{'x'}, length)
+	partial := func(w http.ResponseWriter, declared string) {
+		w.Header().Set("Content-Range", "bytes 0-63/64")
+		if declared != "" {
+			w.Header().Set("Content-Length", declared)
+		}
+		w.WriteHeader(http.StatusPartialContent)
+		w.(http.Flusher).Flush()
+	}
+	for _, test := range []struct {
+		name  string
+		serve func(http.ResponseWriter, *http.Request)
+		class string
+	}{
+		{"stalled body", func(w http.ResponseWriter, r *http.Request) {
+			partial(w, "64")
+			_, _ = w.Write(payload[:8])
+			w.(http.Flusher).Flush()
+			select {
+			case <-r.Context().Done():
+			case <-time.After(5 * time.Second):
+			}
+		}, "source_body_timeout"},
+		{"dropped connection", func(w http.ResponseWriter, r *http.Request) {
+			partial(w, "64")
+			_, _ = w.Write(payload[:8])
+			w.(http.Flusher).Flush()
+			conn, _, err := w.(http.Hijacker).Hijack()
+			if err == nil {
+				_ = conn.Close()
+			}
+		}, "source_body_reset"},
+		{"declared length differs", func(w http.ResponseWriter, r *http.Request) {
+			partial(w, "32")
+			_, _ = w.Write(payload[:32])
+		}, "source_length_mismatch"},
+		{"body exceeds range", func(w http.ResponseWriter, r *http.Request) {
+			partial(w, "")
+			_, _ = w.Write(append(payload, 'x'))
+		}, "source_length_mismatch"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewTLSServer(http.HandlerFunc(test.serve))
+			defer server.Close()
+			client := storageHTTPClient()
+			client.Transport = server.Client().Transport
+			client.Timeout = 300 * time.Millisecond
+			transfer := contracts.RoomTransfer{FileSizeBytes: length, SourceLease: contracts.TunnelLease{LeaseID: "source",
+				Role: contracts.TunnelLeaseRoleSourceRead, Storage: &contracts.StorageLease{MemberID: "source", SizeBytes: length}}}
+			route := contracts.StorageRoute{Length: length,
+				Endpoint: contracts.HTTPEndpoint{URL: server.URL + "/object?X-Amz-Signature=secret", Method: http.MethodGet}}
+			_, _, err := readStorageRoute(context.Background(), client, transfer, route, 0, time.Now)
+			if got := storageFailureClass(err); got != test.class {
+				t.Fatalf("storageFailureClass(%v) = %q, want %q", err, got, test.class)
+			}
+			if strings.Contains(err.Error(), "X-Amz-Signature") {
+				t.Fatalf("storage error leaked the request URL: %q", err)
+			}
+		})
 	}
 }

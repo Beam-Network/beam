@@ -5,8 +5,8 @@ import (
 	"io"
 )
 
-// ReadExact allocates exactly the admitted payload rather than growing and
-// copying it, and fails when the source is shorter or longer than length.
+var ErrLengthMismatch = errors.New("source payload exceeds admitted length")
+
 func ReadExact(reader io.Reader, length int64) ([]byte, error) {
 	if length <= 0 {
 		return nil, errors.New("invalid source payload length")
@@ -16,8 +16,12 @@ func ReadExact(reader io.Reader, length int64) ([]byte, error) {
 		return nil, err
 	}
 	var extra [1]byte
-	if _, err := io.ReadFull(reader, extra[:]); err != io.EOF {
-		return nil, errors.New("source payload exceeds admitted length")
+	n, err := io.ReadFull(reader, extra[:])
+	if n > 0 {
+		return nil, ErrLengthMismatch
+	}
+	if err != io.EOF {
+		return nil, err
 	}
 	return payload, nil
 }

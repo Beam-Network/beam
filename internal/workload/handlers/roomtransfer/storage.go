@@ -207,9 +207,15 @@ func readStorageRoute(ctx context.Context, client *http.Client, transfer contrac
 		(lease.Storage.VersionID != "" && version != lease.Storage.VersionID) {
 		return nil, contracts.StorageRangeResult{}, errors.New("room_storage_source_mutated")
 	}
-	payload, err := storagehttp.ReadExact(response.Body, route.Length)
-	if err != nil || int64(len(payload)) != route.Length {
+	if response.ContentLength >= 0 && response.ContentLength != route.Length {
 		return nil, contracts.StorageRangeResult{}, storageFault("source_length_mismatch", "storage source range length mismatch")
+	}
+	payload, err := storagehttp.ReadExact(response.Body, route.Length)
+	if errors.Is(err, storagehttp.ErrLengthMismatch) {
+		return nil, contracts.StorageRangeResult{}, storageFault("source_length_mismatch", "storage source range length mismatch")
+	}
+	if err != nil {
+		return nil, contracts.StorageRangeResult{}, transportFault("source_body", "storage source range read failed", err)
 	}
 	digest := sha256.Sum256(payload)
 	return payload, contracts.StorageRangeResult{LeaseID: lease.LeaseID, MemberID: lease.Storage.MemberID,
