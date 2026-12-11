@@ -36,6 +36,7 @@ type segment struct {
 	duration      float64
 	end           float64
 	discontinuity bool
+	programDate   time.Time
 }
 
 type initVersion struct {
@@ -59,6 +60,7 @@ type rendition struct {
 	follow     *segmentStarts
 	waiting    []pendingFragment
 	source     bool
+	clock      *programClock
 	onSegment  func(*rendition, *segment)
 	published  func(*rendition, time.Duration)
 	onMSN      func(*rendition, int64)
@@ -88,7 +90,7 @@ type rendition struct {
 
 func newRendition(id string, video bool, segmentMS, partMS, dvrS int64, target int, dir string, key *cbcsKey) *rendition {
 	return &rendition{id: id, video: video, segmentMS: segmentMS, partMS: partMS, dvrS: dvrS, target: max(target, 1), dir: dir, key: key,
-		changed: make(chan struct{}), ready: make(chan struct{})}
+		clock: &programClock{}, changed: make(chan struct{}), ready: make(chan struct{})}
 }
 
 type segmentStarts struct {

@@ -15,6 +15,10 @@ import (
 )
 
 func (r *rendition) addFragment(data []byte) error {
+	return r.addFragmentAt(data, time.Now())
+}
+
+func (r *rendition) addFragmentAt(data []byte, arrived time.Time) error {
 	r.mu.Lock()
 	timescale := r.timescale
 	r.mu.Unlock()
@@ -45,7 +49,7 @@ func (r *rendition) addFragment(data []byte) error {
 	}
 	timeIndex := int64(math.Floor(start*1000/float64(r.segmentMS) + 0.25))
 	fragment := pendingFragment{data: data, base: track.BaseTime, timescale: timescale, start: start, duration: duration,
-		independent: independent, timeIndex: timeIndex}
+		independent: independent, timeIndex: timeIndex, arrived: arrived}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.follow == nil {
@@ -65,6 +69,7 @@ type pendingFragment struct {
 	duration    float64
 	independent bool
 	timeIndex   int64
+	arrived     time.Time
 }
 
 func (r *rendition) drain(flush bool) {
@@ -135,7 +140,8 @@ func (r *rendition) place(fragment pendingFragment) {
 		if overTarget && !independent && r.video {
 			discontinuity = true
 		}
-		current = &segment{init: r.currentInit(), msn: r.nextMSN, timeIndex: timeIndex, discontinuity: discontinuity || r.newInit || r.restarted}
+		current = &segment{init: r.currentInit(), msn: r.nextMSN, timeIndex: timeIndex, discontinuity: discontinuity || r.newInit || r.restarted,
+			programDate: r.clock.date(start, duration, fragment.arrived, previous != nil && math.Abs(start-previous.end) > 1.0)}
 		if r.starts != nil {
 			r.starts.add(segmentStart{base: fragment.base, timescale: fragment.timescale, index: timeIndex, discontinuity: current.discontinuity})
 		}

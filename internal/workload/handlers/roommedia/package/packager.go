@@ -93,6 +93,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 	if mc.IsSourceLadder(role.ladder) {
 		starts = &segmentStarts{}
 	}
+	clock := &programClock{}
 	recordCtx, stopRecording := context.WithCancel(context.Background())
 	defer stopRecording()
 	if role.recorder != nil && !role.recorder.start(recordCtx) {
@@ -107,6 +108,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 			}
 		}
 		rend := newRendition(id, video, role.packaging.SegmentMS, role.packaging.PartMS, role.packaging.DVRWindowS, target, dir, role.key)
+		rend.clock = clock
 		if starts != nil {
 			rend.source = true
 			if video {

@@ -70,8 +70,9 @@ func (r *rendition) playlist(skip bool, reports []*playlist.MediaRenditionReport
 			open = seg
 			continue
 		}
+		date := seg.programDate
 		entry := &playlist.MediaSegment{Duration: time.Duration(seg.duration * float64(time.Second)),
-			URI: fmt.Sprintf("seg_%d.m4s", seg.msn), Discontinuity: seg.discontinuity, Key: key}
+			URI: fmt.Sprintf("seg_%d.m4s", seg.msn), Discontinuity: seg.discontinuity, Key: key, DateTime: &date}
 		if i >= partsFrom {
 			entry.Parts = r.partEntries(seg)
 		}
