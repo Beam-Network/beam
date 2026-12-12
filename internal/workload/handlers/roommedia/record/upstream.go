@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -185,13 +184,7 @@ func (u *upstream) connect(ctx context.Context, whep string) error {
 	if response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusOK {
 		return fmt.Errorf("sfu WHEP: HTTP %d: %s", response.StatusCode, strings.TrimSpace(string(answer)))
 	}
-	if location := response.Header.Get("Location"); location != "" {
-		if base, err := url.Parse(whep); err == nil {
-			if reference, err := url.Parse(location); err == nil {
-				u.resource = base.ResolveReference(reference).String()
-			}
-		}
-	}
+	u.resource = broadcast.UpstreamResource(whep, response.Header.Get("Location"))
 	return pc.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeAnswer, SDP: string(answer)})
 }
 

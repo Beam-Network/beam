@@ -12,6 +12,7 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/contracts"
 	"github.com/Beam-Network/beam/internal/workload/domain"
 	workloadprogress "github.com/Beam-Network/beam/internal/workload/progress"
+	"github.com/Beam-Network/beam/internal/workload/storagehttp"
 )
 
 const (
@@ -36,7 +37,7 @@ func NewCommandHandler(client *http.Client) *Handler {
 
 func newHandler(kind domain.Kind, client *http.Client) *Handler {
 	if client == nil {
-		client = &http.Client{}
+		client = storagehttp.NewClient(0)
 	}
 	return &Handler{kind: kind, client: client}
 }

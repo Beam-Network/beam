@@ -232,6 +232,25 @@ func UpstreamClient(config Config, pin *string) *http.Client {
 	return client
 }
 
+func UpstreamResource(endpoint, location string) string {
+	if location == "" {
+		return ""
+	}
+	base, err := url.Parse(endpoint)
+	if err != nil {
+		return ""
+	}
+	reference, err := url.Parse(location)
+	if err != nil {
+		return ""
+	}
+	resolved := base.ResolveReference(reference)
+	if resolved.Scheme != base.Scheme || !strings.EqualFold(resolved.Host, base.Host) {
+		return ""
+	}
+	return resolved.String()
+}
+
 func Endpoint(node mc.TopologyNode, kind string) string {
 	for _, endpoint := range node.Endpoints {
 		if endpoint.Kind == kind {
