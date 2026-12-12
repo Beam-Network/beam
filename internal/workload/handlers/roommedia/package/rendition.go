@@ -18,6 +18,7 @@ const (
 type part struct {
 	index       int
 	data        []byte
+	bytes       int64
 	sha         string
 	duration    float64
 	independent bool
