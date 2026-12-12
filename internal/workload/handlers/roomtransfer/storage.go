@@ -27,12 +27,14 @@ const storageIdleConnectionsPerHost = 256
 // A redirect could forward an assignment token or a signed provider request to
 // a different authority. Errors deliberately omit URLs, headers and bodies.
 func storageHTTPClient() *http.Client {
-	transport := http.DefaultTransport.(*http.Transport).Clone()
+	client := storagehttp.NewClient(35 * time.Second)
+	transport := client.Transport.(*http.Transport)
 	transport.MaxIdleConns = 0
 	transport.MaxIdleConnsPerHost = storageIdleConnectionsPerHost
-	return &http.Client{Timeout: 35 * time.Second, Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error {
+	client.CheckRedirect = func(*http.Request, []*http.Request) error {
 		return storageFault("redirect", "storage redirects are not permitted")
-	}}
+	}
+	return client
 }
 
 type storageError struct {

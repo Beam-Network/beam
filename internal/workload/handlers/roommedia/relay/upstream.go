@@ -11,13 +11,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/Beam-Network/beam/internal/workload/contracts/mediacontracts"
+	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/broadcast"
 	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/sfu"
 	"github.com/Beam-Network/beam/internal/workload/handlers/roommedia/usage"
 	"github.com/Beam-Network/beam/internal/workload/handlers/workertls"
@@ -89,7 +89,8 @@ func (u *upstream) httpClient() *http.Client {
 			return nil
 		}
 	}
-	return &http.Client{Timeout: 15 * time.Second, Transport: &http.Transport{TLSClientConfig: config, ForceAttemptHTTP2: true}}
+	return &http.Client{Timeout: 15 * time.Second, Transport: &http.Transport{TLSClientConfig: config, ForceAttemptHTTP2: true},
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 }
 
 func (u *upstream) connect(ctx context.Context) error {
@@ -157,13 +158,7 @@ func (u *upstream) connect(ctx context.Context) error {
 	if response.StatusCode != http.StatusCreated {
 		return fmt.Errorf("parent answered %d: %s", response.StatusCode, strings.TrimSpace(string(body)))
 	}
-	if location := response.Header.Get("Location"); location != "" {
-		if resolved, err := url.Parse(u.parent.url); err == nil {
-			if reference, err := url.Parse(location); err == nil {
-				u.resource = resolved.ResolveReference(reference).String()
-			}
-		}
-	}
+	u.resource = broadcast.UpstreamResource(u.parent.url, response.Header.Get("Location"))
 	if err := pc.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeAnswer, SDP: string(body)}); err != nil {
 		return err
 	}
