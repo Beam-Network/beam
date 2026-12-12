@@ -97,6 +97,9 @@ func (r *rendition) playlist(skip bool, reports []*playlist.MediaRenditionReport
 func (r *rendition) partEntries(seg *segment) []*playlist.MediaPart {
 	entries := make([]*playlist.MediaPart, 0, len(seg.parts))
 	for _, p := range seg.parts {
+		if p.data == nil {
+			continue
+		}
 		entries = append(entries, &playlist.MediaPart{Duration: time.Duration(p.duration * float64(time.Second)),
 			URI: fmt.Sprintf("seg_%d.%d.m4s", seg.msn, p.index), Independent: p.independent})
 	}
@@ -136,7 +139,7 @@ func (r *rendition) object(name string) ([]byte, bool) {
 	var msn, index int64 = -1, -1
 	if _, err := fmt.Sscanf(name, "seg_%d.%d.m4s", &msn, &index); err == nil && fmt.Sprintf("seg_%d.%d.m4s", msn, index) == name {
 		for _, seg := range r.segments {
-			if seg.msn == msn && index < int64(len(seg.parts)) {
+			if seg.msn == msn && index < int64(len(seg.parts)) && seg.parts[index].data != nil {
 				return seg.parts[index].data, true
 			}
 		}
@@ -159,47 +162,14 @@ func (r *rendition) object(name string) ([]byte, bool) {
 func (r *rendition) manifest(node *broadcast.Node, msn int64) ([]byte, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	last := r.last()
-	if last == nil {
-		return nil, errors.New("no segment yet")
-	}
-	if msn < 0 || msn > last.msn {
-		msn = last.msn
-	}
-	end := -1
-	for i, seg := range r.segments {
-		if seg.msn <= msn {
-			end = i
-		}
-	}
-	if end < 0 {
-		return nil, errors.New("the requested segment left the window")
-	}
-	init := r.segments[end].init
-	msn = r.segments[end].msn
-	start := end
-	for start > 0 && r.segments[start-1].init == init {
-		start--
-	}
-	first := max(0, msn-(mc.ManifestLiveWindowSegments-1), r.segments[start].msn)
-	var entries []mc.SegmentEntry
-	for _, seg := range r.segments {
-		if seg.msn < first || seg.msn > msn || seg.init != init {
-			continue
-		}
-		if seg.complete {
-			entries = append(entries, mc.SegmentEntry{URI: fmt.Sprintf("seg_%d.m4s", seg.msn), MSN: seg.msn, SHA256: seg.sha, Bytes: seg.bytes})
-		}
-		for _, p := range seg.parts {
-			index := int64(p.index)
-			entries = append(entries, mc.SegmentEntry{URI: fmt.Sprintf("seg_%d.%d.m4s", seg.msn, p.index), MSN: seg.msn,
-				Part: &index, SHA256: p.sha, Bytes: int64(len(p.data))})
-		}
-	}
-	if len(entries) > mc.ManifestMaxEntries {
-		entries = entries[len(entries)-mc.ManifestMaxEntries:]
+	first, msn, init, entries, err := r.manifestWindow(msn)
+	if err != nil {
+		return nil, err
 	}
 	cacheKey := fmt.Sprintf("%d/%d/%d/%s", first, msn, len(entries), init.uri)
+	if len(entries) > 0 {
+		cacheKey += "/" + entries[len(entries)-1].URI
+	}
 	if cacheKey == r.manifestKey && r.manifestCache != nil {
 		return r.manifestCache, nil
 	}
@@ -221,4 +191,48 @@ func (r *rendition) manifest(node *broadcast.Node, msn int64) ([]byte, error) {
 	}
 	r.manifestKey, r.manifestCache = cacheKey, encoded
 	return encoded, nil
+}
+
+func (r *rendition) manifestWindow(msn int64) (int64, int64, *initVersion, []mc.SegmentEntry, error) {
+	last := r.last()
+	if last == nil {
+		return 0, 0, nil, nil, errors.New("no segment yet")
+	}
+	if msn < 0 || msn > last.msn {
+		msn = last.msn
+	}
+	end := -1
+	for i, seg := range r.segments {
+		if seg.msn <= msn {
+			end = i
+		}
+	}
+	if end < 0 {
+		return 0, 0, nil, nil, errors.New("the requested segment left the window")
+	}
+	init := r.segments[end].init
+	msn = r.segments[end].msn
+	start := end
+	for start > 0 && r.segments[start-1].init == init {
+		start--
+	}
+	first := max(0, msn-(mc.ManifestLiveWindowSegments-1), r.segments[start].msn)
+	var entries []mc.SegmentEntry
+	for _, seg := range r.segments {
+		if seg.msn < first || seg.msn > msn || seg.init != init {
+			continue
+		}
+		if seg.complete {
+			entries = append(entries, mc.SegmentEntry{URI: fmt.Sprintf("seg_%d.m4s", seg.msn), MSN: seg.msn, SHA256: seg.sha, Bytes: seg.bytes})
+		}
+		for _, p := range seg.parts {
+			index := int64(p.index)
+			entries = append(entries, mc.SegmentEntry{URI: fmt.Sprintf("seg_%d.%d.m4s", seg.msn, p.index), MSN: seg.msn,
+				Part: &index, SHA256: p.sha, Bytes: p.bytes})
+		}
+	}
+	if len(entries) > mc.ManifestMaxEntries {
+		entries = entries[len(entries)-mc.ManifestMaxEntries:]
+	}
+	return first, msn, init, entries, nil
 }

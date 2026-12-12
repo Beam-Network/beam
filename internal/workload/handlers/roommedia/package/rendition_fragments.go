@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/bluenviron/mediacommon/v2/pkg/formats/fmp4"
+
+	mc "github.com/Beam-Network/beam/internal/workload/contracts/mediacontracts"
 )
 
 func (r *rendition) addFragment(data []byte) error {
@@ -152,7 +154,7 @@ func (r *rendition) place(fragment pendingFragment) {
 		r.nextMSN++
 		r.segments = append(r.segments, current)
 	}
-	current.parts = append(current.parts, &part{index: len(current.parts), data: data, sha: sha256Hex(data),
+	current.parts = append(current.parts, &part{index: len(current.parts), data: data, bytes: int64(len(data)), sha: sha256Hex(data),
 		duration: duration, independent: independent})
 	current.duration += duration
 	current.end = start + duration
@@ -246,8 +248,12 @@ func (r *rendition) evict() {
 			continue
 		}
 		completeSeen++
-		if completeSeen > partRetentionSegments {
+		if completeSeen > mc.ManifestLiveWindowSegments {
 			seg.parts = nil
+		} else if completeSeen > partRetentionSegments {
+			for _, p := range seg.parts {
+				p.data = nil
+			}
 		}
 		if completeSeen > memorySegments && seg.path != "" {
 			seg.data = nil
