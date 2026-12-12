@@ -233,7 +233,10 @@ func (s *Service) Dispatch(ctx context.Context, request DispatchRequest) (Record
 		return record, err
 	}
 	expiresAt := s.config.Now().Add(s.config.AssignmentTTL).UTC()
-	if !record.Spec.Lease.AssignmentExpiresAt.IsZero() && record.Spec.Lease.AssignmentExpiresAt.Before(expiresAt) {
+	// A room media node runs for Core's lease (at most 23 h), which Core ends by
+	// placing a successor before it expires.
+	if !record.Spec.Lease.AssignmentExpiresAt.IsZero() &&
+		(record.Spec.Lease.AssignmentExpiresAt.Before(expiresAt) || record.Source == SourceRoomMedia) {
 		expiresAt = record.Spec.Lease.AssignmentExpiresAt
 	}
 	commit := domain.Commit{WorkloadID: record.Spec.WorkloadID, AttemptID: record.Spec.AttemptID,
