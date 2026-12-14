@@ -35,6 +35,7 @@ type Route struct {
 type Router struct {
 	mu     sync.RWMutex
 	routes []*Route
+	left   map[string]int64
 }
 
 func (s *Router) Handle(route *Route) func() {
@@ -46,10 +47,39 @@ func (s *Router) Handle(route *Route) func() {
 		defer s.mu.Unlock()
 		for i, existing := range s.routes {
 			if existing == route {
+				serving := route.Kind == RouteHLS && s.playerRoute(route.SessionID) == route
 				s.routes = append(s.routes[:i], s.routes[i+1:]...)
+				if route.Kind == RouteHLS {
+					s.noteLeft(route.SessionID, serving)
+				}
 				return
 			}
 		}
+	}
+}
+
+func (s *Router) playerRoute(session string) *Route {
+	var candidates []*Route
+	for index := len(s.routes) - 1; index >= 0; index-- {
+		if route := s.routes[index]; route.Kind == RouteHLS && route.SessionID == session {
+			candidates = append(candidates, route)
+		}
+	}
+	if len(candidates) == 0 {
+		return nil
+	}
+	return mostDownstream(candidates)
+}
+
+func (s *Router) noteLeft(session string, serving bool) {
+	switch {
+	case s.playerRoute(session) == nil:
+		delete(s.left, session)
+	case serving:
+		if s.left == nil {
+			s.left = map[string]int64{}
+		}
+		s.left[session] = time.Now().UnixMilli()
 	}
 }
 
@@ -77,9 +107,14 @@ func (s *Router) ServeHTTP(response http.ResponseWriter, request *http.Request) 
 			candidates = append(candidates, route)
 		}
 	}
+	left, moved := s.left[session]
 	s.mu.RUnlock()
 	if len(candidates) == 0 {
 		WriteError(response, http.StatusNotFound, "not_found", "unknown session")
+		return
+	}
+	if moved && kind == RouteHLS && admittedBefore(request, left) {
+		WriteError(response, http.StatusServiceUnavailable, "draining", "re-join the directory")
 		return
 	}
 	chosen := candidates[0]
@@ -114,6 +149,23 @@ func mostDownstream(candidates []*Route) *Route {
 		}
 	}
 	return best
+}
+
+func admittedBefore(request *http.Request, leftMS int64) bool {
+	value := request.URL.Query().Get(mc.PlaybackQueryParameter)
+	if !strings.HasPrefix(value, mc.PlaybackCredentialPrefix) {
+		return false
+	}
+	payload, _, ok := strings.Cut(strings.TrimPrefix(value, mc.PlaybackCredentialPrefix), ".")
+	if !ok {
+		return false
+	}
+	decoded, err := mc.DecodeB64URL(payload)
+	var credential mc.PlaybackCredential
+	if err != nil || mc.UnmarshalStrict(decoded, &credential) != nil {
+		return false
+	}
+	return credential.IssuedAtMS < leftMS
 }
 
 func splitPath(path string) (kind, session, rest string, ok bool) {
