@@ -140,9 +140,15 @@ A worker can prove that a live person operates it with the YanezYID app. One Yan
 BEAM_PUBLIC_API_URL=https://beamcore.b1m.ai BEAM_WORKER_API_KEY=<worker API key from /workers/register> ./bin/beam-worker human-verify
 ```
 
-Run the command on the worker's host while the worker runs. It prints a link that stays valid for 10 minutes and a one-time code. Send both to the person who operates the worker: they open the link from the worker's network, enter the code on the verify page, scan the QR code with the YanezYID app and complete the face scan. When the worker already has a verified person, that person also receives a notification on their phone. `--new-person` verifies a different person.
+Run the command on the worker's host while the worker runs. It prints a link that stays valid for 10 minutes and a one-time code. Send both to the person who operates the worker: they open the link from the worker's network, enter the code on the verify page, scan the QR code with the YanezYID app ([iOS](https://apps.apple.com/us/app/yanezyid/id6784028862), [Android](https://play.google.com/store/apps/details?id=ai.yanez.yid)) and complete the face scan. When the worker already has a verified person, that person also receives a notification on their phone. `--new-person` verifies a different person.
 
-`GET /workers/{worker_id}` with the worker's API key reports `human_verification`: `status` (`verified`, `expired` or `unverified`), `tier`, `verified_at` and `eligible_until`.
+The person counts toward the orchestrator's [worker diversity](./weights#worker-diversity) while the worker's presence is current: run `human-verify` again and approve from the worker's network before `presence.reapprove_due_at`. For a worker on a server, open the link through an SSH tunnel to the worker's host and set the browser's SOCKS5 proxy to `127.0.0.1:1080` while the verify page is open:
+
+```text
+ssh -D 1080 -N <user>@<worker host>
+```
+
+`GET /workers/{worker_id}` with the worker's API key reports `human_verification`: `status` (`verified`, `expired` or `unverified`), `tier`, `verified_at`, `eligible_until` and `presence` (`approved_at` and `reapprove_due_at`, or `null`).
 
 ## Requirements
 

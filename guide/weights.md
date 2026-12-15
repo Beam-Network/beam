@@ -142,9 +142,17 @@ Weights count verified production bytes from each **qualified workload profile**
 | Input             | Source                                                   |
 | ----------------- | -------------------------------------------------------- |
 | `verified_uploaded_mib` | Whole MiB independently verified from production work in the 24-hour evidence window, including verified recovery work |
-| `penalty_multiplier` | Verified-byte-weighted independent penalty multiplier across qualified workload profiles, ×0.50 for an orchestrator without a [human verification](./orchestrators#human-verification) |
+| `penalty_multiplier` | Verified-byte-weighted independent penalty multiplier across qualified workload profiles, ×0.50 for an orchestrator without a [human verification](./orchestrators#human-verification), times its [worker diversity](#worker-diversity) factor |
 | `fraud_report_reward` | Active fraud-report awards, from ×1.00 to ×2.00 |
 | UID and hotkey    | Current orchestrator and metagraph state                 |
+
+## Worker diversity
+
+Room deliveries and media work earn their full weight when the orchestrator's workers spread that work across different people, machines, networks, providers, countries and continents. Concentrated work earns down to 0.70 of its weight, and the orchestrator's other work keeps its full weight. The score covers the last 7 days.
+
+Work counts at the address of the worker that served it. Work that Beam cannot place counts as concentrated. Placement needs the current releases of the worker, the orchestrator and the room agent (Beam CLI 0.1.60 or later). A worker's [verified person](./workers#human-verification) counts while the worker's presence is current.
+
+`GET /orchestrators/{hotkey}` with the orchestrator's API key reports `diversity`: `score` (0 to 1), `factor` (0.70 to 1.00) and `applied` (whether the factor is part of the weight), or `null` until the orchestrator receives a weight.
 
 ## Fraud report bonuses
 
@@ -214,4 +222,5 @@ Expiry-adjusted vectors use `source = "epoch_summary_reward_expiry_adjusted"`; `
 - Complete enough verified uploaded production MiB inside the PRISM evidence window to rank into a higher emission tier.
 - Keep your orchestrator connected and ready so it can receive production assignments.
 - Maintain strong PRISM performance so routing gives you more opportunities to complete production work.
+- Run room and media workers operated by different verified people, on different machines, networks, providers and countries.
 - Schedule sales within the accumulated allowance and at least seven days apart.
