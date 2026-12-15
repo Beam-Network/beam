@@ -393,21 +393,31 @@ func (s *Service) DeliverCheckpoint(ctx context.Context, checkpoint domain.Check
 		return errors.New("room transfer lane disappeared")
 	}
 	var value struct {
-		SourceReceipts map[int64]contracts.SourceRangeReceipt  `json:"source_receipts"`
-		TargetReceipts map[string]contracts.TargetRangeReceipt `json:"target_receipts"`
-		FinalReceipts  map[string]contracts.FinalTargetReceipt `json:"final_receipts"`
-		StorageResults map[string]contracts.StorageRangeResult `json:"storage_results"`
-		SourceReads    map[int64]contracts.SourceReadEvidence  `json:"source_reads"`
+		SourceReceipts   map[int64]contracts.SourceRangeReceipt  `json:"source_receipts"`
+		TargetReceipts   map[string]contracts.TargetRangeReceipt `json:"target_receipts"`
+		FinalReceipts    map[string]contracts.FinalTargetReceipt `json:"final_receipts"`
+		StorageResults   map[string]contracts.StorageRangeResult `json:"storage_results"`
+		SourceReads      map[int64]contracts.SourceReadEvidence  `json:"source_reads"`
+		PeerObservations json.RawMessage                         `json:"peer_observations"`
 	}
 	if err := json.Unmarshal(checkpoint.Payload, &value); err != nil {
 		return fmt.Errorf("decode room transfer checkpoint: %w", err)
+	}
+	var observed map[string][]contracts.RoomPeerObservation
+	if len(value.PeerObservations) > 0 && json.Unmarshal(value.PeerObservations, &observed) != nil {
+		observed = nil
+	}
+	var observations []contracts.RoomPeerObservation
+	for _, memberID := range offer.TargetMemberIDs {
+		observations = append(observations, observed[memberID]...)
 	}
 	result := contracts.RoomTaskResult{Type: "room_task_result", SchemaVersion: record.Batch.SchemaVersion,
 		ResultID: resultID(record.Batch.TransferID, laneID, offer.Attempt, fmt.Sprintf("checkpoint:%d", checkpoint.Sequence)),
 		BatchID:  record.Batch.BatchID, RoomID: record.Batch.RoomID, TransferID: record.Batch.TransferID, LaneID: laneID,
 		Attempt: offer.Attempt, WorkerID: lane.WorkerID, WorkerAcknowledgedAt: lane.WorkerAcknowledgedAt,
 		ExecutableLeaseIssuedAt: lane.ExecutableLeaseIssuedAt, Runtime: lane.Runtime,
-		ExecutionStage: "streaming", ReportedAt: s.config.Now().UTC()}
+		ExecutionStage: "streaming", ReportedAt: s.config.Now().UTC(),
+		PeerObservations: peerObservations(record.Batch, offer, lane, observations)}
 	for _, read := range value.SourceReads {
 		result.SourceReads = append(result.SourceReads, read)
 	}
@@ -542,6 +552,11 @@ func (s *Service) DeliverResult(ctx context.Context, task dispatch.Record, resul
 	if err := decodeOutput(result.Outputs, "room_failures", &roomResult.Failures); err != nil {
 		return err
 	}
+	var observations []contracts.RoomPeerObservation
+	if decodeOutput(result.Outputs, "peer_observations", &observations) != nil {
+		observations = nil
+	}
+	roomResult.PeerObservations = peerObservations(record.Batch, offer, lane, observations)
 	if result.State != domain.StateCompleted && result.State != domain.StateReceiptCommitted && len(roomResult.Failures) == 0 {
 		roomResult.Failures = append(roomResult.Failures, contracts.RoomFailure{Origin: "worker", Code: "worker_execution_failed",
 			Retryable: true, Detail: fallback(result.ErrorMessage, "room transfer Worker failed")})

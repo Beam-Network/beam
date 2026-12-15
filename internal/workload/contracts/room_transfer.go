@@ -324,6 +324,7 @@ type RoomTaskResult struct {
 	Failures                []RoomFailure              `json:"failures"`
 	ReportedAt              time.Time                  `json:"reported_at"`
 	StorageResults          []StorageRangeResult       `json:"storage_results,omitempty"`
+	PeerObservations        []RoomPeerObservation      `json:"peer_observations,omitempty"`
 }
 
 type DirectRoomTransferRuntime struct {

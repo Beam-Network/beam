@@ -40,6 +40,8 @@ func main() {
 		fmt.Println(version)
 	case "serve":
 		serve(os.Args[2:])
+	case "human-verify":
+		os.Exit(humanVerifyCommand(os.Args[2:], os.Stdout, os.Stderr))
 	default:
 		usage()
 		os.Exit(2)
@@ -171,6 +173,9 @@ func serve(arguments []string) {
 		studioNATS.EnsureStream = *ensureStreams
 		tunnelNATS.EnsureStream = *ensureStreams
 		startConnectors(ctx, fail, tasks, rooms, roomWorkloads, wcpServer, *beamCoreNATS, *studioNATS, *tunnelNATS)
+		if beamCoreNATS.Enabled() && beamCoreNATS.User == beamCoreNATS.Hotkey {
+			go logHumanVerification(ctx, beamCoreNATS.PublicAPIURL, beamCoreNATS.Hotkey, beamCoreNATS.Password, log.Printf)
+		}
 		go replayDurable(ctx, tasks, rooms, roomWorkloads)
 	}
 	if wcpServer != nil {
@@ -336,7 +341,7 @@ func natsFlags(flags *flag.FlagSet, prefix, environmentPrefix, stream, task, res
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: beam-orchestrator <serve|version> [options]")
+	fmt.Fprintln(os.Stderr, "usage: beam-orchestrator <serve|human-verify|version> [options]")
 }
 
 func envOrDefault(key, fallback string) string {

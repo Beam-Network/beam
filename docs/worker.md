@@ -259,6 +259,24 @@ network: for each BeamCore-signed request, the worker opens one outbound TCP
 connection to the named host and port and forwards bytes. TLS runs end to end
 between BeamCore and the host, so the worker carries only ciphertext.
 
+## Human Verification
+
+`beam-worker human-verify` asks BeamCore for the worker's human verification
+link and prints it with a one-time code. Run it on the worker's host while the
+worker runs:
+
+```bash
+BEAM_PUBLIC_API_URL="$CORE_SERVER_URL" BEAM_WORKER_API_KEY=<api_key> ./bin/beam-worker human-verify
+```
+
+The command takes the code from the running worker's control API on `--addr`
+(`127.0.0.1:8780`, or `BEAM_WORKER_ADDR`) with the token from
+`--control-token` (`BEAM_WORKER_CONTROL_TOKEN`) or the `control-token` next to
+`--state`. The worker holds its latest code for 15 minutes, and each run
+replaces it. `--new-person` enrolls a new person; `--json` prints BeamCore's
+answer with the code. The person opens the link from the worker's network and
+enters the code on the verify page.
+
 ## Health
 
 ```bash

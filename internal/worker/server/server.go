@@ -29,6 +29,7 @@ type Server struct {
 	store        runtime.Store
 	token        string
 	circuits     *circuit.Service
+	presence     presenceCodes
 }
 
 func (s *Server) AttachCircuits(service *circuit.Service) { s.circuits = service }
@@ -40,7 +41,8 @@ func New(identity domain.Identity, capabilities []string, engine *runtime.Engine
 	if engine == nil || governor == nil || store == nil {
 		return nil, errors.New("engine, governor, and store are required")
 	}
-	return &Server{identity: identity, capabilities: capabilities, engine: engine, governor: governor, store: store, token: token}, nil
+	return &Server{identity: identity, capabilities: capabilities, engine: engine, governor: governor, store: store, token: token,
+		presence: presenceCodes{now: time.Now}}, nil
 }
 
 func (s *Server) Handler() http.Handler {
@@ -54,6 +56,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/circuits", s.circuitPlans)
 	mux.HandleFunc("POST /v1/circuits/dial", s.dialCircuit)
 	mux.HandleFunc("POST /v1/circuits/accept", s.acceptCircuit)
+	mux.HandleFunc("POST /v1/human-verification/code", s.humanVerificationCode)
 	return localauth.Require(s.token, mux)
 }
 

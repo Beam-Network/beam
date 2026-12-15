@@ -211,6 +211,18 @@ func (s *Service) verifyReceipts(batch contracts.RoomTaskOfferBatch, offer contr
 	return nil
 }
 
+func peerObservations(batch contracts.RoomTaskOfferBatch, offer contracts.RoomSourceLane, lane LaneRecord,
+	observations []contracts.RoomPeerObservation) []contracts.RoomPeerObservation {
+	bound := make([]contracts.RoomPeerObservation, 0, len(observations))
+	for _, observation := range observations {
+		lease, ok := lane.TargetLeases[observation.TargetMemberID]
+		if ok && observation.Validate(batch.TransferID, offer.LaneID, offer.ChunkStart, offer.ChunkEnd, lease) == nil {
+			bound = append(bound, observation)
+		}
+	}
+	return contracts.SelectRoomPeerObservations(bound)
+}
+
 // verifyTargetFailure accepts a target agent's signed persist failure only for
 // a member, lease and chunk of this lane, signed with that member's lease key.
 func verifyTargetFailure(batch contracts.RoomTaskOfferBatch, offer contracts.RoomSourceLane, lane LaneRecord,

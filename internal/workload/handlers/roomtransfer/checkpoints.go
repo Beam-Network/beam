@@ -98,6 +98,7 @@ func cloneCheckpointValue(value checkpointValue) checkpointValue {
 	value.TargetReceipts = maps.Clone(value.TargetReceipts)
 	value.FinalReceipts = maps.Clone(value.FinalReceipts)
 	value.StorageResults = maps.Clone(value.StorageResults)
+	value.PeerObservations = maps.Clone(value.PeerObservations)
 	initializeCheckpoint(&value)
 	return value
 }
