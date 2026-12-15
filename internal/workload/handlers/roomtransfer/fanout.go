@@ -84,15 +84,22 @@ func (h *Handler) deliverChunk(ctx context.Context, workerID string, active *ses
 			change = recordStorageResult(outcome.storage)
 		} else {
 			receipt, final := outcome.agent.RangeReceipt, outcome.agent.FinalReceipt
+			memberID := target.MemberID
+			observations := active.peerObservations(memberID)
 			resume.TargetReceipts[key] = receipt
 			if final != nil {
-				resume.FinalReceipts[target.MemberID] = *final
+				resume.FinalReceipts[memberID] = *final
 			}
-			memberID := target.MemberID
+			if len(observations) > 0 {
+				resume.PeerObservations[memberID] = observations
+			}
 			change = func(value *checkpointValue) {
 				value.TargetReceipts[key] = receipt
 				if final != nil {
 					value.FinalReceipts[memberID] = *final
+				}
+				if len(observations) > 0 {
+					value.PeerObservations[memberID] = observations
 				}
 			}
 		}

@@ -672,6 +672,9 @@ type QoEBeacon struct {
 	EdgeSwitches  int64           `json:"edge_switches"`
 	Errors        []QoEErrorCount `json:"errors"`
 	Client        JoinClient      `json:"client"`
+	StartupMS     *int64          `json:"startup_ms,omitempty"`
+	Freezes       *int64          `json:"freezes,omitempty"`
+	FreezeMS      *int64          `json:"freeze_ms,omitempty"`
 }
 
 type Participant struct {

@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -75,6 +76,7 @@ type session struct {
 	// targetFailures holds each member's signed persist failure; that member's
 	// delivery stops for this attempt while the other members continue.
 	targetFailures  map[string]contracts.TargetFailureReceipt
+	observations    map[string][]contracts.RoomPeerObservation
 	changed         chan struct{}
 	notify          chan struct{}
 	closed          chan struct{}
@@ -98,19 +100,21 @@ type completedChunk struct {
 }
 
 type checkpointValue struct {
-	SourceReads    map[int64]contracts.SourceReadEvidence  `json:"source_reads,omitempty"`
-	BatchID        string                                  `json:"batch_id"`
-	TransferID     string                                  `json:"transfer_id"`
-	LaneID         string                                  `json:"lane_id"`
-	SourceReceipts map[int64]contracts.SourceRangeReceipt  `json:"source_receipts"`
-	TargetReceipts map[string]contracts.TargetRangeReceipt `json:"target_receipts"`
-	FinalReceipts  map[string]contracts.FinalTargetReceipt `json:"final_receipts"`
-	StorageResults map[string]contracts.StorageRangeResult `json:"storage_results,omitempty"`
+	SourceReads      map[int64]contracts.SourceReadEvidence     `json:"source_reads,omitempty"`
+	BatchID          string                                     `json:"batch_id"`
+	TransferID       string                                     `json:"transfer_id"`
+	LaneID           string                                     `json:"lane_id"`
+	SourceReceipts   map[int64]contracts.SourceRangeReceipt     `json:"source_receipts"`
+	TargetReceipts   map[string]contracts.TargetRangeReceipt    `json:"target_receipts"`
+	FinalReceipts    map[string]contracts.FinalTargetReceipt    `json:"final_receipts"`
+	StorageResults   map[string]contracts.StorageRangeResult    `json:"storage_results,omitempty"`
+	PeerObservations map[string][]contracts.RoomPeerObservation `json:"peer_observations,omitempty"`
 }
 
 type targetResponse struct {
-	RangeReceipt contracts.TargetRangeReceipt  `json:"range_receipt"`
-	FinalReceipt *contracts.FinalTargetReceipt `json:"final_receipt,omitempty"`
+	RangeReceipt    contracts.TargetRangeReceipt  `json:"range_receipt"`
+	FinalReceipt    *contracts.FinalTargetReceipt `json:"final_receipt,omitempty"`
+	PeerObservation json.RawMessage               `json:"peer_observation,omitempty"`
 }
 
 func NewHandler(config Config) *Handler {
@@ -186,8 +190,8 @@ func (h *Handler) Execute(ctx context.Context, spec domain.Spec) (domain.Result,
 	sessionID := fmt.Sprintf("%s-%s-%d", transfer.TransferID, transfer.LaneID, transfer.Attempt)
 	active := &session{transfer: transfer, token: runtimeToken, now: h.now,
 		chunks: make(map[int64]*chunk), completed: make(map[int64]*completedChunk),
-		targetFailures: make(map[string]contracts.TargetFailureReceipt), expected: transfer.ChunkStart, changed: make(chan struct{}, 1),
-		closed: make(chan struct{})}
+		targetFailures: make(map[string]contracts.TargetFailureReceipt), observations: maps.Clone(resume.PeerObservations),
+		expected: transfer.ChunkStart, changed: make(chan struct{}, 1), closed: make(chan struct{})}
 	active.restoreCompleted(resume)
 	active.trackLeases()
 	if err := shared.add(sessionID, active); err != nil {
@@ -634,6 +638,7 @@ func (s *session) acceptTargetReceipt(response http.ResponseWriter, request *htt
 		http.Error(response, "invalid target receipt", http.StatusBadRequest)
 		return
 	}
+	observation, observed := s.peerObservation(value.PeerObservation, memberID, target)
 	s.mu.Lock()
 	current := s.chunks[index]
 	if current == nil {
@@ -655,10 +660,39 @@ func (s *session) acceptTargetReceipt(response http.ResponseWriter, request *htt
 	if value.FinalReceipt != nil {
 		current.finals[memberID] = *value.FinalReceipt
 	}
+	if observed {
+		if s.observations == nil {
+			s.observations = make(map[string][]contracts.RoomPeerObservation)
+		}
+		s.observations[memberID], _ = contracts.AddRoomPeerObservation(s.observations[memberID], observation)
+	}
 	current.targets[memberID] = value.RangeReceipt
 	s.signalLocked()
 	s.mu.Unlock()
 	response.WriteHeader(http.StatusNoContent)
+}
+
+func (s *session) peerObservation(raw json.RawMessage, memberID string, target contracts.RoomTransferDestination) (contracts.RoomPeerObservation, bool) {
+	var observation contracts.RoomPeerObservation
+	if len(raw) == 0 || string(raw) == "null" {
+		return observation, false
+	}
+	err := json.Unmarshal(raw, &observation)
+	if err == nil {
+		err = observation.Validate(s.transfer.TransferID, s.transfer.LaneID, s.transfer.ChunkStart, s.transfer.ChunkEnd, target.Lease)
+	}
+	if err != nil {
+		log.Printf("room transfer dropped peer observation: transfer_id=%s lane_id=%s member=%s reason=%v",
+			s.transfer.TransferID, s.transfer.LaneID, memberID, err)
+		return observation, false
+	}
+	return observation, true
+}
+
+func (s *session) peerObservations(memberID string) []contracts.RoomPeerObservation {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.observations[memberID]
 }
 
 // acceptTargetFailure records a target agent's signed persist failure. Only the
@@ -1096,6 +1130,17 @@ func result(transfer contracts.RoomTransfer, resume checkpointValue, failures []
 		}
 		outputs[key] = string(encoded)
 	}
+	var observations []contracts.RoomPeerObservation
+	for _, target := range transfer.Targets {
+		observations = append(observations, resume.PeerObservations[target.MemberID]...)
+	}
+	if selected := contracts.SelectRoomPeerObservations(observations); len(selected) > 0 {
+		encoded, err := json.Marshal(selected)
+		if err != nil {
+			return domain.Result{}, err
+		}
+		outputs["peer_observations"] = string(encoded)
+	}
 	return domain.Result{BytesProcessed: bytesProcessed, Outputs: outputs}, nil
 }
 
@@ -1114,6 +1159,9 @@ func initializeCheckpoint(value *checkpointValue) {
 	}
 	if value.FinalReceipts == nil {
 		value.FinalReceipts = map[string]contracts.FinalTargetReceipt{}
+	}
+	if value.PeerObservations == nil {
+		value.PeerObservations = map[string][]contracts.RoomPeerObservation{}
 	}
 }
 

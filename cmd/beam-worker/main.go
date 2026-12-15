@@ -59,6 +59,8 @@ func main() {
 		serve(os.Args[2:])
 	case "subsystem":
 		serveSubsystem(os.Args[2:])
+	case "human-verify":
+		os.Exit(humanVerifyCommand(os.Args[2:], os.Stdout, os.Stderr))
 	case "doctor":
 		doctor(os.Args[2:])
 	case "node-id":
@@ -622,5 +624,5 @@ func contains(values []string, target string) bool {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: beam-worker <serve|doctor|node-id|version> [options]")
+	fmt.Fprintln(os.Stderr, "usage: beam-worker <serve|human-verify|doctor|node-id|version> [options]")
 }

@@ -3,6 +3,7 @@ package mediacontracts
 import (
 	"crypto/ed25519"
 	"errors"
+	"net/netip"
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -14,7 +15,8 @@ const (
 	ReceiptSchema      = "beam-media-receipt/v1"
 
 	ReceiptGrantMaxLength = 1024
-	ReceiptMaxLength      = 640
+	ReceiptMaxLength      = 1024
+	ReceiptPeerMaxLength  = 253
 
 	ReceiptIntervalMS          = 20_000
 	ReceiptMinIntervalMS       = 5_000
@@ -213,13 +215,53 @@ type Receipt struct {
 	Sequence    int64  `json:"sequence"`
 	ConnectedMS int64  `json:"connected_ms"`
 	MediaBytes  int64  `json:"media_bytes"`
+	Peer        string `json:"peer,omitempty"`
 }
 
 func validReceipt(receipt Receipt) bool {
 	inRange := func(value, min int64) bool { return value >= min && value <= maxSafe }
 	return tokenIDPattern.MatchString(receipt.Session) && nodeIDPattern.MatchString(receipt.Node) &&
 		UsageConnectionIDPattern.MatchString(receipt.Connection) && tokenNoncePattern.MatchString(receipt.Nonce) &&
-		inRange(receipt.Sequence, 1) && inRange(receipt.ConnectedMS, 0) && inRange(receipt.MediaBytes, 0)
+		inRange(receipt.Sequence, 1) && inRange(receipt.ConnectedMS, 0) && inRange(receipt.MediaBytes, 0) &&
+		(receipt.Peer == "" || validReceiptPeer(receipt.Peer))
+}
+
+var receiptPeerHostPattern = regexp.MustCompile(`^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$`)
+
+func ReceiptPeer(value string) (peer string, ok bool) {
+	text := value
+	bracketed := strings.HasPrefix(text, "[") && strings.HasSuffix(text, "]")
+	if bracketed {
+		text = text[1 : len(text)-1]
+	}
+	if strings.Contains(text, ":") {
+		address, err := netip.ParseAddr(text)
+		if err != nil || address.Zone() != "" {
+			return "", false
+		}
+		return address.Unmap().String(), true
+	}
+	if bracketed {
+		return "", false
+	}
+	if address, err := netip.ParseAddr(text); err == nil {
+		return address.String(), true
+	}
+	host := strings.Map(func(char rune) rune {
+		if char >= 'A' && char <= 'Z' {
+			return char + 'a' - 'A'
+		}
+		return char
+	}, text)
+	if len(host) > ReceiptPeerMaxLength || !receiptPeerHostPattern.MatchString(host) {
+		return "", false
+	}
+	return host, true
+}
+
+func validReceiptPeer(peer string) bool {
+	canonical, ok := ReceiptPeer(peer)
+	return ok && canonical == peer
 }
 
 func ReceiptSigningInput(receipt Receipt) (string, error) {
