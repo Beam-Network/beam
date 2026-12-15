@@ -142,7 +142,7 @@ Weights count verified production bytes from each **qualified workload profile**
 | Input             | Source                                                   |
 | ----------------- | -------------------------------------------------------- |
 | `verified_uploaded_mib` | Whole MiB independently verified from production work in the 24-hour evidence window, including verified recovery work |
-| `penalty_multiplier` | Verified-byte-weighted independent penalty multiplier across qualified workload profiles |
+| `penalty_multiplier` | Verified-byte-weighted independent penalty multiplier across qualified workload profiles, ×0.50 for an orchestrator without a [human verification](./orchestrators#human-verification) |
 | `fraud_report_reward` | Active fraud-report awards, from ×1.00 to ×2.00 |
 | UID and hotkey    | Current orchestrator and metagraph state                 |
 
