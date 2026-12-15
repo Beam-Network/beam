@@ -179,7 +179,7 @@ A live person who operates the orchestrator can verify it with the YanezYID app.
 BEAM_PUBLIC_API_URL=https://beamcore.b1m.ai BEAMCORE_NATS_PASSWORD=<orchestrator API key from /orchestrators/register> ./bin/beam-orchestrator human-verify
 ```
 
-The command prints a link that stays valid for 10 minutes. The person who operates the orchestrator opens it, scans the QR code with the YanezYID app and completes the face scan. When the orchestrator already has a verified person, that person also receives a notification on their phone. `--new-person` verifies a different person.
+The command prints a link that stays valid for 10 minutes. The person who operates the orchestrator opens it, scans the QR code with the YanezYID app ([iOS](https://apps.apple.com/us/app/yanezyid/id6784028862), [Android](https://play.google.com/store/apps/details?id=ai.yanez.yid)) and completes the face scan. When the orchestrator already has a verified person, that person also receives a notification on their phone. `--new-person` verifies a different person.
 
 `GET /orchestrators/{hotkey}` with the orchestrator's API key reports `human_verification`: `status` (`verified`, `expired` or `unverified`), `tier`, `verified_at` and `eligible_until`. The orchestrator logs its verification status at startup.
 
