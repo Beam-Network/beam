@@ -132,6 +132,18 @@ Workers with a public IP can also serve calls, stages and broadcasts: SFU,
 relay, ingest, transcode, packager, shield and edge roles, enabled with
 `--media-roles`. See [Media Roles](./media-roles).
 
+## Human Verification
+
+A worker can prove that a live person operates it with the YanezYID app. One YanezYID identity verifies one worker at a time: verifying the same person on another worker moves the verification to that worker. A verification lasts 90 days, and verifying again renews it.
+
+```text
+BEAM_PUBLIC_API_URL=https://beamcore.b1m.ai BEAM_WORKER_API_KEY=<worker API key from /workers/register> ./bin/beam-worker human-verify
+```
+
+Run the command on the worker's host while the worker runs. It prints a link that stays valid for 10 minutes and a one-time code. Send both to the person who operates the worker: they open the link from the worker's network, enter the code on the verify page, scan the QR code with the YanezYID app and complete the face scan. When the worker already has a verified person, that person also receives a notification on their phone. `--new-person` verifies a different person.
+
+`GET /workers/{worker_id}` with the worker's API key reports `human_verification`: `status` (`verified`, `expired` or `unverified`), `tier`, `verified_at` and `eligible_until`.
+
 ## Requirements
 
 | Requirement          | Notes                                                                      |

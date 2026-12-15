@@ -90,11 +90,17 @@ Find request fields, response examples and errors in the [supported API referenc
 | Scoring and audit evidence | `/v1/telemetry/audit/{kind}/{id}` |
 | Published emission epochs | `/v1/telemetry/epochs` |
 | An epoch's orchestrator ranks and shares | `/v1/telemetry/epochs/{epoch}/orchestrators` |
+| Your media Workers' load per minute | `/v1/telemetry/media/workers` |
+| Load of the media nodes your Workers served | `/v1/telemetry/media/nodes` |
+| Media placement decisions that name your orchestrator | `/v1/telemetry/media/placements` |
+| Viewer quality of experience on your nodes | `/v1/telemetry/media/qoe` |
 | Scoped public transfer proof | `/v1/audit/transfers/{id}/assignment-plan` |
 | Scoped public failed attempts and recovery charges | `/v1/audit/transfers/{id}` |
 | Scoped public scoring proof | `/v1/audit/scoring/{epoch}/{kind}/{id}` |
 
 Transfer IDs may be UUIDs or room publication IDs beginning with `btr_pub_`. Lists, histories, task, participant-performance and assignment reads support a `workload` filter. Detail reads return all profiles. Keep the same filters while following `nextCursor`; use the returned snapshot identity to pin a version where supported.
+
+Media reads return current evidence, without the publication delay. Link your orchestrator hotkey to your organization in the Console (Settings, Billing, Gamma hotkeys), or sign the request with that hotkey: you then read only that hotkey's Workers, nodes, placement decisions and viewer QoE, and a request naming another hotkey answers `403` with `media_scope_refused`. A read covers a `since`/`until` window of at most 24 hours (6 for QoE). QoE aggregates per minute or hour, and `groupBy` picks among `orchestrator`, `worker`, `node`, `region`, `rendition` and `transport`. Responses never identify viewers, clients or projects.
 
 Epoch reads use the history price tier. Their pages belong to one complete published version; filtering by workload keeps the recorded global ranks and emission shares.
 

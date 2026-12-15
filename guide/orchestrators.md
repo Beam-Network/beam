@@ -171,6 +171,18 @@ Complete [Registration](#registration) first, then set `CORE_SERVER_URL`, `BEAM_
 
 Run the orchestrator under a supervisor that always restarts it, such as systemd with `Restart=always`: it exits with an error when its BeamCore connection fails.
 
+## Human Verification
+
+A live person who operates the orchestrator can verify it with the YanezYID app. A verified orchestrator earns its full emission weight, and an orchestrator without a verification earns half of it. One YanezYID identity verifies one orchestrator and one worker at a time: verifying the same person on another orchestrator moves the verification to that orchestrator. A verification lasts 90 days, and verifying again renews it.
+
+```text
+BEAM_PUBLIC_API_URL=https://beamcore.b1m.ai BEAMCORE_NATS_PASSWORD=<orchestrator API key from /orchestrators/register> ./bin/beam-orchestrator human-verify
+```
+
+The command prints a link that stays valid for 10 minutes. The person who operates the orchestrator opens it, scans the QR code with the YanezYID app and completes the face scan. When the orchestrator already has a verified person, that person also receives a notification on their phone. `--new-person` verifies a different person.
+
+`GET /orchestrators/{hotkey}` with the orchestrator's API key reports `human_verification`: `status` (`verified`, `expired` or `unverified`), `tier`, `verified_at` and `eligible_until`. The orchestrator logs its verification status at startup.
+
 ## Scores and history
 
 Read workload profiles, transfer results and assignment history through the [supported telemetry APIs](./api-reference). See [PRISM scoring](./prism) for how reliability, speed and performance points work together.
