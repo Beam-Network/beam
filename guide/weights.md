@@ -34,7 +34,19 @@ base_weight_i = raw_weight_i x tier_multiplier_i / SUM(raw_weight x tier_multipl
 
 Positive weight goes to orchestrators with positive raw scores.
 
-BeamCore applies and normalizes fraud-report bonuses into the base, then applies [sell pressure](#sell-pressure), redistribution and weight penalties before final normalization and uint16 encoding.
+BeamCore applies and normalizes fraud-report bonuses into the base, then applies [sell pressure](#sell-pressure), redistribution and weight penalties before final normalization, the [workload share](#workload-share) and uint16 encoding.
+
+## Workload share
+
+Miners receive the part of each epoch's miner emission that the network's paid work earns. BeamCore measures the paid verified bytes of standard transfers, room transfers and media in the last completed epoch:
+
+| Paid verified bytes in the epoch | Miner share |
+| --- | ---: |
+| 200 GB or less | 0% |
+| 600 GB | 50% |
+| 1 TB or more | 100% |
+
+The share is linear between 200 GB and 1 TB. It rises at once and falls by at most 5 percentage points per epoch. Each orchestrator receives the miner share × its final weight. The rest goes to a Beam team UID, or to UID 0, where it is burned.
 
 ## Example
 
@@ -186,7 +198,7 @@ UID 0 burn share      = 90%
 active UID dust share = 10% split across eligible recipients
 ```
 
-An empty dust-recipient set assigns the full vector to UID 0.
+An empty dust-recipient set assigns the full vector to UID 0. While the workload share applies, each of these vectors goes in full to the remainder recipient.
 
 ## Validator consumption
 
@@ -213,6 +225,8 @@ The response includes matching `uids` and `weights` arrays. `workload_scoring` r
 ```
 
 When `current_epoch` differs from `epoch`, the published vector comes from the latest valid historical summary.
+
+While the workload share applies, `uids[0]` is the remainder recipient and `burn` reports the measured epoch (`measured_epoch`), its paid verified bytes (`workload_bytes`), `miner_share`, `recipient_uid` and `recipient_share`.
 
 Expiry-adjusted vectors use `source = "epoch_summary_reward_expiry_adjusted"`; `reward_evaluated_at` gives the evaluation time. Include both in the weight proof.
 
