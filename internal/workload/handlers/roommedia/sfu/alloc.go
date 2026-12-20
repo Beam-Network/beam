@@ -22,6 +22,7 @@ const (
 	keepLoss              = 0.02
 	estimateSmoothing     = 3 * time.Second
 	keepOverEstimate      = probeHeadroom
+	holdOverEstimate      = 1.5
 	allocationStatusEvery = 10 * time.Second
 	allocationDecisionGap = time.Second
 	probeLogGap           = 5 * time.Second
@@ -294,7 +295,7 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 	sort.SliceStable(candidates, func(i, j int) bool { return candidates[i].priority > candidates[j].priority })
 
 	remaining := budget - audio
-	slack := capacity - budget
+	slack := holdCapacity(capacity, smoothed) - budget
 	held := false
 	for _, candidate := range candidates {
 		state := candidate.state
@@ -314,7 +315,7 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 			}
 			lowest := candidate.lowestLevel()
 			cost := candidate.rateAt(lowest)
-			if candidate.previous >= 0 && now.Sub(state.shortSince) < pauseAfter && loss <= probeLoss && cost <= remaining+slack {
+			if candidate.previous >= 0 && now.Sub(state.shortSince) < pauseAfter && !lossy && cost <= remaining+slack {
 				candidate.setLevel(lowest)
 				candidate.held = true
 				remaining -= cost
@@ -520,6 +521,10 @@ func (c *subscriberConn) smoothEstimate(now time.Time, estimate int64, loss floa
 	}
 	c.smoothedAt = now
 	return int64(c.smoothed), c.smoothedLoss
+}
+
+func holdCapacity(capacity, smoothed int64) int64 {
+	return max(capacity, min(int64(float64(smoothed)*budgetHeadroom), int64(float64(capacity)*holdOverEstimate)))
 }
 
 func (v *videoCandidate) layerName(spatial int, half bool) string {
