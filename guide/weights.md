@@ -38,7 +38,7 @@ BeamCore applies and normalizes fraud-report bonuses into the base, then applies
 
 ## Workload share
 
-Miners receive the part of each epoch's miner emission that the network's paid work earns. BeamCore measures the paid verified bytes of standard transfers, room transfers and media in the last completed epoch:
+Miners receive the part of each epoch's miner emission that the network's paid work earns. BeamCore measures the paid verified bytes of the last completed epoch: the bytes of billed standard transfers, room transfers and media that [PRISM](./prism) credits to orchestrators qualified for that workload and holding a subnet UID. Beam's qualification traffic does not count. 1 GB is 10⁹ bytes and 1 TB is 10¹² bytes.
 
 | Paid verified bytes in the epoch | Miner share |
 | --- | ---: |
@@ -46,7 +46,11 @@ Miners receive the part of each epoch's miner emission that the network's paid w
 | 600 GB | 50% |
 | 1 TB or more | 100% |
 
-The share is linear between 200 GB and 1 TB. It rises at once and falls by at most 5 percentage points per epoch. Each orchestrator receives the miner share × its final weight. The rest goes to a Beam team UID, or to UID 0, where it is burned.
+The share is linear between 200 GB and 1 TB. It rises at once and falls by at most 5 percentage points per epoch. Each orchestrator receives the miner share × its final weight.
+
+The rest, 1 − the miner share, goes in full to Beam's referral UID, which funds referral rewards. While no referral UID is set, it goes to UID 0, where it is burned.
+
+`GET https://api.b1m.ai/v1/audit/workload-share` lists each published epoch's paid verified bytes (`workloadBytes`), miner share (`minerShare`) and receiving UID (`recipientUid`, null for UID 0), free and without a key.
 
 ## Example
 
@@ -64,7 +68,7 @@ Each tier's share follows its members' raw scores.
 
 ## Sell pressure
 
-Miners choose when and how much to sell. Beam adjusts emission weights based on sale volume and frequency. A hotkey earns sell allowance equal to **80%** of its base emissions. **Unused allowance carries forward until spent.** For a hotkey with settled oversale debt, one sale per seven days within the available allowance keeps the sale-volume and sale-frequency factors at 1.00. Base emissions include normalized report rewards and are measured before sell pressure, redistribution and weight penalties.
+Miners choose when and how much to sell. Beam adjusts emission weights based on sale volume and frequency. A hotkey earns sell allowance equal to **80%** of its base emissions. **Unused allowance carries forward until spent.** For a hotkey with settled oversale debt, one sale per seven days within the available allowance keeps the sale-volume and sale-frequency factors at 1.00. Base emissions include normalized report rewards and are measured before sell pressure, redistribution and weight penalties. While the workload share applies, base emissions are scaled by the miner share.
 
 A sale is any SN105 alpha leaving your coldkey's stake on this subnet, on any hotkey, by any transaction: unstaking, a transfer to another coldkey, a swap to another subnet, or any other outflow. A move between the same coldkey's SN105 hotkeys preserves its sale count and allowance balance. Everything your coldkey sells or sends away in one block is one sale, whatever its size. Sale amounts are measured as gross outflows.
 
@@ -198,7 +202,7 @@ UID 0 burn share      = 90%
 active UID dust share = 10% split across eligible recipients
 ```
 
-An empty dust-recipient set assigns the full vector to UID 0. While the workload share applies, each of these vectors goes in full to the remainder recipient.
+An empty dust-recipient set assigns the full vector to UID 0. While the workload share applies, the referral UID receives the full vector instead of these splits, or UID 0 while no referral UID is set.
 
 ## Validator consumption
 
@@ -226,7 +230,7 @@ The response includes matching `uids` and `weights` arrays. `workload_scoring` r
 
 When `current_epoch` differs from `epoch`, the published vector comes from the latest valid historical summary.
 
-While the workload share applies, `uids[0]` is the remainder recipient and `burn` reports the measured epoch (`measured_epoch`), its paid verified bytes (`workload_bytes`), `miner_share`, `recipient_uid` and `recipient_share`.
+While the workload share applies, `uids[0]` is the referral UID, or UID 0 while none is set, and `workload_share` reports the measured epoch (`measured_epoch`), its paid verified bytes (`workload_bytes`), `miner_share`, `recipient_uid` and `recipient_share`.
 
 Expiry-adjusted vectors use `source = "epoch_summary_reward_expiry_adjusted"`; `reward_evaluated_at` gives the evaluation time. Include both in the weight proof.
 
