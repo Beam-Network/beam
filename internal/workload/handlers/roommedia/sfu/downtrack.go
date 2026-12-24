@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/pion/rtcp"
@@ -38,6 +39,7 @@ type DownTrack struct {
 	targetReason   string
 	current        int
 	source         *Source
+	layers         atomic.Uint32
 
 	started      bool
 	highestIn    uint16
@@ -241,7 +243,25 @@ func (d *DownTrack) bindTrack(track *Track, rid *string, prefs slotPrefs) *Track
 			d.target = layer.spatial
 		}
 	}
+	d.noteLayersLocked()
 	return previous
+}
+
+func (d *DownTrack) noteLayersLocked() {
+	var set uint32
+	for _, spatial := range [2]int{d.current, d.target} {
+		if spatial >= 0 && spatial < 32 {
+			set |= 1 << spatial
+		}
+	}
+	d.layers.Store(set)
+}
+
+func (d *DownTrack) reads(layer *Layer) bool {
+	if d.kind != webrtc.RTPCodecTypeVideo {
+		return true
+	}
+	return layer.spatial >= 0 && layer.spatial < 32 && d.layers.Load()&(1<<layer.spatial) != 0
 }
 
 func (d *DownTrack) attachLayers(track *Track) {
@@ -257,6 +277,7 @@ func (d *DownTrack) release() *Track {
 		defer d.mu.Unlock()
 		track := d.track
 		d.track, d.current, d.source, d.target = nil, -1, nil, -1
+		d.noteLayersLocked()
 		return track
 	}()
 	if track != nil {
@@ -274,6 +295,7 @@ func (d *DownTrack) setTarget(spatial, temporal int, reason string) {
 		}
 		changed := spatial != d.target
 		d.target, d.targetTemporal, d.targetReason = spatial, temporal, reason
+		d.noteLayersLocked()
 		return true, changed, d.track, d.current
 	}()
 	if !adaptive {
@@ -289,6 +311,7 @@ func (d *DownTrack) setTarget(spatial, temporal int, reason string) {
 		defer d.mu.Unlock()
 		if d.current >= 0 {
 			d.current = -1
+			d.noteLayersLocked()
 			d.reportLayerLocked(-1, -1, reason)
 		}
 	}
@@ -371,6 +394,7 @@ func (d *DownTrack) write(layer *Layer, source *Source, packet *rtp.Packet, meta
 	}
 	if d.conn != nil && d.conn.suspended.Load() {
 		d.current, d.source = -1, nil
+		d.noteLayersLocked()
 		return
 	}
 	now := time.Now()
@@ -421,6 +445,7 @@ func (d *DownTrack) anchorLocked(layer *Layer, source *Source, packet *rtp.Packe
 	}
 	previous := d.current
 	d.current, d.source = layer.spatial, source
+	d.noteLayersLocked()
 	if d.kind == webrtc.RTPCodecTypeVideo && previous != layer.spatial {
 		reason := d.targetReason
 		if reason == "" {

@@ -110,6 +110,7 @@ func (f *APIFactory) settings() (webrtc.SettingEngine, error) {
 		settings.SetICEUDPMux(mux)
 	}
 	settings.SetNetworkTypes([]webrtc.NetworkType{webrtc.NetworkTypeUDP4, webrtc.NetworkTypeUDP6})
+	settings.BufferFactory = receiveBuffers
 	return settings, nil
 }
 
