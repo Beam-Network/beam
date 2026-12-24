@@ -17,14 +17,17 @@ type DownTrack struct {
 	id   string
 	kind webrtc.RTPCodecType
 
-	bindMu    sync.Mutex
-	bound     bool
-	ssrc      uint32
-	writer    webrtc.TrackLocalWriter
-	payloads  map[string]webrtc.PayloadType
-	clockRate uint32
-	idDD      uint8
-	idAudio   uint8
+	bindMu       sync.Mutex
+	bound        bool
+	ssrc         uint32
+	writer       webrtc.TrackLocalWriter
+	payloads     map[string]webrtc.PayloadType
+	clockRate    uint32
+	idDD         uint8
+	idAudio      uint8
+	payloadMime  string
+	payloadType  webrtc.PayloadType
+	payloadKnown bool
 
 	mu  sync.Mutex
 	mid string
@@ -73,6 +76,9 @@ type DownTrack struct {
 	padCount   int
 	padFloor   uint16
 	padFloored bool
+
+	header     rtp.Header
+	audioLevel [1]byte
 }
 
 type padPoint struct {
@@ -161,6 +167,7 @@ func (d *DownTrack) Bind(ctx webrtc.TrackLocalContext) (webrtc.RTPCodecParameter
 	d.bindMu.Lock()
 	defer d.bindMu.Unlock()
 	d.bound, d.ssrc, d.writer, d.payloads = true, uint32(ctx.SSRC()), ctx.WriteStream(), payloads
+	d.payloadMime, d.payloadType, d.payloadKnown = "", 0, false
 	d.clockRate = codecs[chosen].ClockRate
 	d.idDD, d.idAudio = idDD, idAudio
 	return codecs[chosen], nil
@@ -481,19 +488,24 @@ func (d *DownTrack) skipLocked(packet *rtp.Packet, meta *PacketMeta) {
 }
 
 func (d *DownTrack) forwardLocked(packet *rtp.Packet, meta *PacketMeta, now time.Time) {
-	bound, writer, ssrc, payloads, idDD, idAudio := func() (bool, webrtc.TrackLocalWriter, uint32, map[string]webrtc.PayloadType, uint8, uint8) {
-		d.bindMu.Lock()
-		defer d.bindMu.Unlock()
-		return d.bound, d.writer, d.ssrc, d.payloads, d.idDD, d.idAudio
-	}()
+	d.bindMu.Lock()
+	bound, writer, ssrc, idDD, idAudio := d.bound, d.writer, d.ssrc, d.idDD, d.idAudio
+	if meta.Mime != d.payloadMime {
+		d.payloadMime = meta.Mime
+		d.payloadType, d.payloadKnown = d.payloads[meta.Mime]
+	}
+	payloadType, ok := d.payloadType, d.payloadKnown
+	opus, haveOpus := webrtc.PayloadType(0), false
+	if !ok && meta.Mime == mimeTypeRED {
+		opus, haveOpus = d.payloads[strings.ToLower(webrtc.MimeTypeOpus)]
+	}
+	d.bindMu.Unlock()
 	if !bound || writer == nil {
 		return
 	}
 	payload := packet.Payload
-	payloadType, ok := payloads[meta.Mime]
 	if !ok && meta.Mime == mimeTypeRED {
 		primary, valid := redPrimaryData(payload)
-		opus, haveOpus := payloads[strings.ToLower(webrtc.MimeTypeOpus)]
 		if !valid || !haveOpus {
 			return
 		}
@@ -511,8 +523,10 @@ func (d *DownTrack) forwardLocked(packet *rtp.Packet, meta *PacketMeta, now time
 		d.highestIn = packet.SequenceNumber
 		d.frameEnded = packet.Marker
 	}
-	header := rtp.Header{Version: 2, Marker: packet.Marker, PayloadType: uint8(payloadType),
-		SequenceNumber: packet.SequenceNumber - offset, Timestamp: packet.Timestamp - d.tsOffset, SSRC: ssrc}
+	header := &d.header
+	*header = rtp.Header{Version: 2, Marker: packet.Marker, PayloadType: uint8(payloadType),
+		SequenceNumber: packet.SequenceNumber - offset, Timestamp: packet.Timestamp - d.tsOffset, SSRC: ssrc,
+		Extensions: header.Extensions[:0]}
 	if meta.VP8 != nil && d.vp8Munge && meta.VP8.pictureLen > 0 {
 		mask := uint16(0x7fff)
 		if meta.VP8.pictureLen == 1 {
@@ -538,13 +552,13 @@ func (d *DownTrack) forwardLocked(packet *rtp.Packet, meta *PacketMeta, now time
 		d.ddFrameOut, d.ddStarted = frame, true
 	}
 	if idAudio != 0 && meta.AudioLevel >= 0 {
-		level := byte(meta.AudioLevel & 0x7f)
+		d.audioLevel[0] = byte(meta.AudioLevel & 0x7f)
 		if meta.Voice {
-			level |= 0x80
+			d.audioLevel[0] |= 0x80
 		}
-		_ = header.SetExtension(idAudio, []byte{level})
+		_ = header.SetExtension(idAudio, d.audioLevel[:])
 	}
-	written, err := writer.WriteRTP(&header, payload)
+	written, err := writer.WriteRTP(header, payload)
 	if err != nil {
 		if !d.writeFailed {
 			d.writeFailed = true

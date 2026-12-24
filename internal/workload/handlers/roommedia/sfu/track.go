@@ -392,6 +392,9 @@ func (l *Layer) Feed(source *Source, packet *rtp.Packet, ids ExtensionIDs, mime 
 	if sinks == nil {
 		return
 	}
+	batch := l.track.session.opts.Factory.sendBatch()
+	batch.hold()
+	defer batch.release()
 	for _, sink := range *sinks {
 		if sink.reads(l) {
 			l.writeSink(sink, source, packet, &meta)
