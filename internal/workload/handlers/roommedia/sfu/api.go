@@ -65,6 +65,7 @@ type APIFactory struct {
 	mu        sync.Mutex
 	mux       ice.UDPMux
 	conn      net.PacketConn
+	batch     atomic.Pointer[batchConn]
 	publisher map[bool]*webrtc.API
 	upstream  map[bool]*webrtc.API
 	padding   *paddingBudget
@@ -87,9 +88,17 @@ func (f *APIFactory) Close() error {
 	if f.mux != nil {
 		err := f.mux.Close()
 		f.mux, f.conn = nil, nil
+		f.batch.Store(nil)
 		return err
 	}
 	return nil
+}
+
+func (f *APIFactory) sendBatch() *batchConn {
+	if f == nil {
+		return nil
+	}
+	return f.batch.Load()
 }
 
 func (f *APIFactory) settings() (webrtc.SettingEngine, error) {
@@ -136,7 +145,9 @@ func (f *APIFactory) udpMux() (ice.UDPMux, error) {
 			continue
 		}
 		f.conn = conn
-		shared.Do(func() { f.mux = webrtc.NewICEUDPMux(f.logger.NewLogger("ice"), conn) })
+		batch := newBatchConn(conn)
+		f.batch.Store(batch)
+		shared.Do(func() { f.mux = webrtc.NewICEUDPMux(f.logger.NewLogger("ice"), batch) })
 		return f.mux, nil
 	}
 	return nil, fmt.Errorf("sfu: no free UDP port in %d-%d: %w", f.network.UDPPortMin, f.network.UDPPortMax, lastErr)

@@ -4,7 +4,6 @@
 package gcc
 
 import (
-	"container/list"
 	"errors"
 	"slices"
 	"sync"
@@ -27,7 +26,7 @@ type feedbackAdapter struct {
 }
 
 func newFeedbackAdapter() *feedbackAdapter {
-	return &feedbackAdapter{history: newFeedbackHistory(250)}
+	return &feedbackAdapter{history: newFeedbackHistory()}
 }
 
 func (f *feedbackAdapter) onSent(ts time.Time, extID uint8, header *rtp.Header, size int) error {
@@ -52,9 +51,9 @@ func (f *feedbackAdapter) unpackRunLengthChunk(
 ) (consumedDeltas int, nextRef time.Time, statusCount uint16, acks []acknowledgment, err error) {
 	count := min(chunk.RunLength, maxStatuses)
 	deltaIndex := 0
-	acks = []acknowledgment{}
+	acks = make([]acknowledgment, 0, min(int(count), feedbackHistoryPackets))
 	if (chunk.PacketStatusSymbol == rtcp.TypeTCCPacketNotReceived ||
-		chunk.PacketStatusSymbol == rtcp.TypeTCCPacketReceivedWithoutDelta) && int(count) > len(f.history.items) {
+		chunk.PacketStatusSymbol == rtcp.TypeTCCPacketReceivedWithoutDelta) && int(count) > f.history.count {
 		return 0, refTime, count, f.history.twccInRange(start, count), nil
 	}
 
@@ -85,7 +84,7 @@ func (f *feedbackAdapter) unpackStatusVectorChunk(
 ) (consumedDeltas int, nextRef time.Time, statusCount uint16, acks []acknowledgment, err error) {
 	symbols := chunk.SymbolList[:min(len(chunk.SymbolList), int(maxStatuses))]
 	deltaIndex := 0
-	acks = []acknowledgment{}
+	acks = make([]acknowledgment, 0, len(symbols))
 	for i, symbol := range symbols {
 		var arrival time.Time
 		if symbol == rtcp.TypeTCCPacketReceivedSmallDelta || symbol == rtcp.TypeTCCPacketReceivedLargeDelta {
@@ -110,7 +109,7 @@ func (f *feedbackAdapter) onTransportCCFeedback(feedback *rtcp.TransportLayerCC)
 	f.lock.Lock()
 	defer f.lock.Unlock()
 
-	result := []acknowledgment{}
+	result := make([]acknowledgment, 0, min(int(feedback.PacketStatusCount), feedbackHistoryPackets))
 	index := feedback.BaseSequenceNumber
 	referenceTime := int64(feedback.ReferenceTime & 0xffffff)
 	if f.referenceTimeInitialized {
@@ -159,63 +158,47 @@ func (f *feedbackAdapter) onTransportCCFeedback(feedback *rtcp.TransportLayerCC)
 	return result, nil
 }
 
+const feedbackHistoryPackets = 256
+
 type feedbackHistory struct {
-	size      int
-	evictList *list.List
-	items     map[uint16]*list.Element
+	slots [feedbackHistoryPackets]historySlot
+	count int
 }
 
-func newFeedbackHistory(size int) *feedbackHistory {
-	return &feedbackHistory{
-		size:      size,
-		evictList: list.New(),
-		items:     make(map[uint16]*list.Element),
-	}
+type historySlot struct {
+	ack   acknowledgment
+	valid bool
+}
+
+func newFeedbackHistory() *feedbackHistory {
+	return &feedbackHistory{}
 }
 
 func (f *feedbackHistory) get(key uint16) (acknowledgment, bool) {
-	ent, ok := f.items[key]
-	if ok {
-		if ack, ok := ent.Value.(acknowledgment); ok {
-			return ack, true
-		}
+	slot := &f.slots[key%feedbackHistoryPackets]
+	if slot.valid && slot.ack.SequenceNumber == key {
+		return slot.ack, true
 	}
 
 	return acknowledgment{}, false
 }
 
 func (f *feedbackHistory) add(ack acknowledgment) {
-	key := ack.SequenceNumber
-	if ent, ok := f.items[key]; ok {
-		f.evictList.MoveToFront(ent)
-		ent.Value = ack
-
-		return
+	slot := &f.slots[ack.SequenceNumber%feedbackHistoryPackets]
+	if !slot.valid {
+		f.count++
 	}
-	ent := f.evictList.PushFront(ack)
-	f.items[key] = ent
-	if f.evictList.Len() > f.size {
-		f.removeOldest()
-	}
-}
-
-func (f *feedbackHistory) removeOldest() {
-	if ent := f.evictList.Back(); ent != nil {
-		f.evictList.Remove(ent)
-		if ack, ok := ent.Value.(acknowledgment); ok {
-			delete(f.items, ack.SequenceNumber)
-		}
-	}
+	slot.ack, slot.valid = ack, true
 }
 
 func (f *feedbackHistory) twccInRange(start, count uint16) []acknowledgment {
-	acks := []acknowledgment{}
-	for key := range f.items {
-		if key-start < count {
-			if ack, ok := f.get(key); ok {
-				ack.Arrival = time.Time{}
-				acks = append(acks, ack)
-			}
+	acks := make([]acknowledgment, 0, min(int(count), f.count))
+	for index := range f.slots {
+		slot := &f.slots[index]
+		if slot.valid && slot.ack.SequenceNumber-start < count {
+			ack := slot.ack
+			ack.Arrival = time.Time{}
+			acks = append(acks, ack)
 		}
 	}
 	slices.SortFunc(acks, func(a, b acknowledgment) int {
