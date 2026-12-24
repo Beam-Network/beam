@@ -393,7 +393,9 @@ func (l *Layer) Feed(source *Source, packet *rtp.Packet, ids ExtensionIDs, mime 
 		return
 	}
 	for _, sink := range *sinks {
-		l.writeSink(sink, source, packet, &meta)
+		if sink.reads(l) {
+			l.writeSink(sink, source, packet, &meta)
+		}
 	}
 }
 
