@@ -1,0 +1,1885 @@
+{
+  "aad": [
+    {
+      "name": "epoch-0",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000000000000000",
+      "recording_key_id": "388c5a74b3802e03",
+      "aad": "6d736e5f7465737430303030303030303030303030303030303030303030000000000000000000388c5a74b3802e03"
+    },
+    {
+      "name": "epoch-7",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000000000000007",
+      "recording_key_id": "388c5a74b3802e03",
+      "aad": "6d736e5f7465737430303030303030303030303030303030303030303030000000000000000007388c5a74b3802e03"
+    },
+    {
+      "name": "epoch-high-bits",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0123456789abcdef",
+      "recording_key_id": "388c5a74b3802e03",
+      "aad": "6d736e5f7465737430303030303030303030303030303030303030303030000123456789abcdef388c5a74b3802e03"
+    }
+  ],
+  "chunks": {
+    "invalid": [
+      {
+        "name": "magic",
+        "chunk": "425346320000003c000663f6d2346e20000003c00000f869d6fc4d3307449861eea2baa205318eaa8259677ef61b61428ba65f4e6411f62a39703591f9b651cd6dbc07c87d9d15272894a7d21ee4d6447531"
+      },
+      {
+        "name": "too-short-for-magic",
+        "chunk": "425346"
+      },
+      {
+        "name": "truncated-header",
+        "chunk": "425346310000003c000663f6d234"
+      },
+      {
+        "name": "truncated-frame",
+        "chunk": "425346310000003c000663f6d2346e20000003c00000f869d6fc4d3307449861eea2baa205318eaa8259677ef61b61428ba65f4e6411f62a39703591f9b651cd6dbc07c87d9d15272894a7d21ee4d64475"
+      },
+      {
+        "name": "empty-frame",
+        "chunk": "42534631000000000000000000000000000000000000"
+      },
+      {
+        "name": "frame-over-1-mib",
+        "chunk": "42534631001000010000000000000000000000000000"
+      },
+      {
+        "name": "layer-3",
+        "chunk": "425346310000003c000663f6d2346e20000003c00300f869d6fc4d3307449861eea2baa205318eaa8259677ef61b61428ba65f4e6411f62a39703591f9b651cd6dbc07c87d9d15272894a7d21ee4d6447531"
+      },
+      {
+        "name": "unknown-flag",
+        "chunk": "425346310000003c000663f6d2346e20000003c00004f869d6fc4d3307449861eea2baa205318eaa8259677ef61b61428ba65f4e6411f62a39703591f9b651cd6dbc07c87d9d15272894a7d21ee4d6447531"
+      },
+      {
+        "name": "at-us-backwards",
+        "chunk": "4253463100000029000663f6d234a0e800016b4802004eb694268d0c291563764a6ba51aed2df00a42cf36359dbcd5cc5cae16636722408f1078ae19313f200000012c000663f6d234200000015f9002038794c449f54c48e86dceac60d27f5329d9cacc2f1413d438a3f4c26b1139630ceb97780ae01398e2f951717ee2381ecaba859580609af0a4982f44d0b3ebde28f99ee76d5c9a98416deae6cbdb168fbd0058232f06b943539da8453feced387ee6a84b3431e1188a267a2e1fdde69d7672e67127e4957232e76d439159ca7652381f3081d7aec2bdbe1e7765773a9ad66b2cff995ff02f901c44b49a35f0184ee76f7a02e788263c07d1828cc21661ed0796b1c6081d55a7e0d248d9104a5750d43557ecc181acb0db185d25dd9518cbefa42083965137c9865ce7c3a9cdc9664b8313245b7d534261bef503113dd7e334be68c4c629f725691d8ef18fd548ebdb3aab2e080ba057f1833e4cf34be52b07ace1bb1fb14325a37efd7d20818fee18f10b0d741d672077efb976"
+      }
+    ],
+    "valid": [
+      {
+        "name": "video-key-deltas-and-fallback",
+        "chunk": "425346310000012c000663f6d234200000015f9002038794c449f54c48e86dceac60d27f5329d9cacc2f1413d438a3f4c26b1139630ceb97780ae01398e2f951717ee2381ecaba859580609af0a4982f44d0b3ebde28f99ee76d5c9a98416deae6cbdb168fbd0058232f06b943539da8453feced387ee6a84b3431e1188a267a2e1fdde69d7672e67127e4957232e76d439159ca7652381f3081d7aec2bdbe1e7765773a9ad66b2cff995ff02f901c44b49a35f0184ee76f7a02e788263c07d1828cc21661ed0796b1c6081d55a7e0d248d9104a5750d43557ecc181acb0db185d25dd9518cbefa42083965137c9865ce7c3a9cdc9664b8313245b7d534261bef503113dd7e334be68c4c629f725691d8ef18fd548ebdb3aab2e080ba057f1833e4cf34be52b07ace1bb1fb14325a37efd7d20818fee18f10b0d741d672077efb97600000029000663f6d234a0e800016b4802004eb694268d0c291563764a6ba51aed2df00a42cf36359dbcd5cc5cae16636722408f1078ae19313f2000000027000663f6d234a0e80001770002007574f3096dce489549b62682546326b901d7b02b5d8282573a2b66cae8a4fdd40d1e561b6214b300000078000663f6d2542b2000044d90010326509603d96d51bb0834c17d5d0c8c524a74850811b193f99475e2897648b2e369227b1a3acd1b67ba9115e13bec1a1ef1e37bee6d89c84f1d5ad711d87389ac042658fc7ae0fbaa1855999b4bbb25970cc1b8d91efa1bcc9bc7346465e068dd36720309c18b3d0bb7c32dcd7e717828b1560836b297b322",
+        "records": [
+          {
+            "at_us": "000663f6d2342000",
+            "rtp_timestamp": 90000,
+            "layer": 2,
+            "flags": 3,
+            "frame": "8794c449f54c48e86dceac60d27f5329d9cacc2f1413d438a3f4c26b1139630ceb97780ae01398e2f951717ee2381ecaba859580609af0a4982f44d0b3ebde28f99ee76d5c9a98416deae6cbdb168fbd0058232f06b943539da8453feced387ee6a84b3431e1188a267a2e1fdde69d7672e67127e4957232e76d439159ca7652381f3081d7aec2bdbe1e7765773a9ad66b2cff995ff02f901c44b49a35f0184ee76f7a02e788263c07d1828cc21661ed0796b1c6081d55a7e0d248d9104a5750d43557ecc181acb0db185d25dd9518cbefa42083965137c9865ce7c3a9cdc9664b8313245b7d534261bef503113dd7e334be68c4c629f725691d8ef18fd548ebdb3aab2e080ba057f1833e4cf34be52b07ace1bb1fb14325a37efd7d20818fee18f10b0d741d672077efb976"
+          },
+          {
+            "at_us": "000663f6d234a0e8",
+            "rtp_timestamp": 93000,
+            "layer": 2,
+            "flags": 0,
+            "frame": "4eb694268d0c291563764a6ba51aed2df00a42cf36359dbcd5cc5cae16636722408f1078ae19313f20"
+          },
+          {
+            "at_us": "000663f6d234a0e8",
+            "rtp_timestamp": 96000,
+            "layer": 2,
+            "flags": 0,
+            "frame": "7574f3096dce489549b62682546326b901d7b02b5d8282573a2b66cae8a4fdd40d1e561b6214b3"
+          },
+          {
+            "at_us": "000663f6d2542b20",
+            "rtp_timestamp": 282000,
+            "layer": 1,
+            "flags": 3,
+            "frame": "26509603d96d51bb0834c17d5d0c8c524a74850811b193f99475e2897648b2e369227b1a3acd1b67ba9115e13bec1a1ef1e37bee6d89c84f1d5ad711d87389ac042658fc7ae0fbaa1855999b4bbb25970cc1b8d91efa1bcc9bc7346465e068dd36720309c18b3d0bb7c32dcd7e717828b1560836b297b322"
+          }
+        ]
+      },
+      {
+        "name": "audio",
+        "chunk": "425346310000003c000663f6d2346e20000003c00000f869d6fc4d3307449861eea2baa205318eaa8259677ef61b61428ba65f4e6411f62a39703591f9b651cd6dbc07c87d9d15272894a7d21ee4d6447531",
+        "records": [
+          {
+            "at_us": "000663f6d2346e20",
+            "rtp_timestamp": 960,
+            "layer": 0,
+            "flags": 0,
+            "frame": "f869d6fc4d3307449861eea2baa205318eaa8259677ef61b61428ba65f4e6411f62a39703591f9b651cd6dbc07c87d9d15272894a7d21ee4d6447531"
+          }
+        ]
+      },
+      {
+        "name": "empty",
+        "chunk": "42534631",
+        "records": []
+      }
+    ]
+  },
+  "description": "End-to-end encrypted recordings (S85, docs/media-delivery.md 9.14). recording_key: an X25519 key pair (private key hex, public key B64URL) and its recording_key_id (first 16 hex digits of SHA-256 of the public key). aad: recordingKeyAad / RecordingKeyAAD of session_id, epoch (u64 hex) and recording_key_id. sealed: sealRecordingKey / SealRecordingKeyDeterministic of base_key with the ephemeral X25519 key `ephemeral` gives enc and ciphertext (B64URL), and the private key opens them to base_key. open_failures: entries the private key must not open. chunks: parseSFrameChunk / ParseSFrameChunk of `chunk` (hex) gives `records` (at_us as u64 hex, frame hex) and encodeSFrameChunk / EncodeSFrameChunk of them gives `chunk`; invalid chunks do not parse. timeline, index and recording_file: valid documents validate; each invalid one is refused with an issue at expect_path (the Go validators report it as their first issue). index_envelopes: openRecordIndexPage / OpenRecordIndexPage with the expectation gives `expect` (ok, envelope_invalid, index_mismatch). object_checks: checkRecordObject / CheckRecordObject of `body` (hex) at `uri` against the valid index page gives `expect`.",
+  "index": {
+    "invalid": [
+      {
+        "name": "entry-uri-escape",
+        "document": {
+          "ended": true,
+          "entries": [
+            {
+              "bytes": 576,
+              "sha256": "e708aefe483d9e14cbf2046f351644a0b4cd6572d79999b0b94dbf98c256f47b",
+              "uri": "../g2/tracks/t_2/c0.sfr"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "timeline/t0.json"
+            }
+          ],
+          "generation": 1,
+          "node_id": "record-1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        },
+        "expect_path": "entries.0.uri"
+      },
+      {
+        "name": "entry-uri-recording-json",
+        "document": {
+          "ended": true,
+          "entries": [
+            {
+              "bytes": 576,
+              "sha256": "e708aefe483d9e14cbf2046f351644a0b4cd6572d79999b0b94dbf98c256f47b",
+              "uri": "recording.json"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "timeline/t0.json"
+            }
+          ],
+          "generation": 1,
+          "node_id": "record-1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        },
+        "expect_path": "entries.0.uri"
+      },
+      {
+        "name": "entry-duplicate",
+        "document": {
+          "ended": true,
+          "entries": [
+            {
+              "bytes": 576,
+              "sha256": "e708aefe483d9e14cbf2046f351644a0b4cd6572d79999b0b94dbf98c256f47b",
+              "uri": "tracks/t_2/c0.sfr"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "tracks/t_2/c0.sfr"
+            }
+          ],
+          "generation": 1,
+          "node_id": "record-1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        },
+        "expect_path": "entries.1.uri"
+      },
+      {
+        "name": "entry-empty",
+        "document": {
+          "ended": true,
+          "entries": [
+            {
+              "bytes": 0,
+              "sha256": "e708aefe483d9e14cbf2046f351644a0b4cd6572d79999b0b94dbf98c256f47b",
+              "uri": "tracks/t_2/c0.sfr"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "timeline/t0.json"
+            }
+          ],
+          "generation": 1,
+          "node_id": "record-1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        },
+        "expect_path": "entries.0.bytes"
+      },
+      {
+        "name": "entry-sha256",
+        "document": {
+          "ended": true,
+          "entries": [
+            {
+              "bytes": 576,
+              "sha256": "00",
+              "uri": "tracks/t_2/c0.sfr"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "timeline/t0.json"
+            }
+          ],
+          "generation": 1,
+          "node_id": "record-1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        },
+        "expect_path": "entries.0.sha256"
+      },
+      {
+        "name": "node-id",
+        "document": {
+          "ended": true,
+          "entries": [
+            {
+              "bytes": 576,
+              "sha256": "e708aefe483d9e14cbf2046f351644a0b4cd6572d79999b0b94dbf98c256f47b",
+              "uri": "tracks/t_2/c0.sfr"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "timeline/t0.json"
+            }
+          ],
+          "generation": 1,
+          "node_id": "Record_1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        },
+        "expect_path": "node_id"
+      },
+      {
+        "name": "ended-missing",
+        "document": {
+          "entries": [
+            {
+              "bytes": 576,
+              "sha256": "e708aefe483d9e14cbf2046f351644a0b4cd6572d79999b0b94dbf98c256f47b",
+              "uri": "tracks/t_2/c0.sfr"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "timeline/t0.json"
+            }
+          ],
+          "generation": 1,
+          "node_id": "record-1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        },
+        "expect_path": "ended"
+      }
+    ],
+    "valid": [
+      {
+        "name": "ended-page",
+        "document": {
+          "ended": true,
+          "entries": [
+            {
+              "bytes": 576,
+              "sha256": "e708aefe483d9e14cbf2046f351644a0b4cd6572d79999b0b94dbf98c256f47b",
+              "uri": "tracks/t_2/c0.sfr"
+            },
+            {
+              "bytes": 1338,
+              "sha256": "09fc3851787ece2e666abdbca30d0a9ba017d32f1acf4fa93262aa40077db4f8",
+              "uri": "timeline/t0.json"
+            }
+          ],
+          "generation": 1,
+          "node_id": "record-1",
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-index/v1",
+          "session_id": "msn_test0000000000000000000000"
+        }
+      }
+    ]
+  },
+  "index_envelopes": [
+    {
+      "name": "ok",
+      "envelope": {
+        "schema": "beam-media-record-index/v1",
+        "payload": "eyJlbmRlZCI6dHJ1ZSwiZW50cmllcyI6W3siYnl0ZXMiOjU3Niwic2hhMjU2IjoiZTcwOGFlZmU0ODNkOWUxNGNiZjIwNDZmMzUxNjQ0YTBiNGNkNjU3MmQ3OTk5OWIwYjk0ZGJmOThjMjU2ZjQ3YiIsInVyaSI6InRyYWNrcy90XzIvYzAuc2ZyIn0seyJieXRlcyI6MTMzOCwic2hhMjU2IjoiMDlmYzM4NTE3ODdlY2UyZTY2NmFiZGJjYTMwZDBhOWJhMDE3ZDMyZjFhY2Y0ZmE5MzI2MmFhNDAwNzdkYjRmOCIsInVyaSI6InRpbWVsaW5lL3QwLmpzb24ifV0sImdlbmVyYXRpb24iOjEsIm5vZGVfaWQiOiJyZWNvcmQtMSIsInBhZ2UiOjAsInJlY29yZGluZ19pZCI6Im1yZWNfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtcmVjb3JkLWluZGV4L3YxIiwic2Vzc2lvbl9pZCI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9",
+        "signature": "nyNY_HNkjl0bYCZwQiCudW3hT9u9q-c9eF1kiU40zxcD_jFJfJg-h-kCd8I-tX_iU1OpLpMeMa5f-vGNTpghCw"
+      },
+      "recording_id": "mrec_0123456789abcdefghijklmnop",
+      "session_id": "msn_test0000000000000000000000",
+      "node_id": "record-1",
+      "public_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+      "generation": 1,
+      "expect": "ok"
+    },
+    {
+      "name": "other-key",
+      "envelope": {
+        "schema": "beam-media-record-index/v1",
+        "payload": "eyJlbmRlZCI6dHJ1ZSwiZW50cmllcyI6W3siYnl0ZXMiOjU3Niwic2hhMjU2IjoiZTcwOGFlZmU0ODNkOWUxNGNiZjIwNDZmMzUxNjQ0YTBiNGNkNjU3MmQ3OTk5OWIwYjk0ZGJmOThjMjU2ZjQ3YiIsInVyaSI6InRyYWNrcy90XzIvYzAuc2ZyIn0seyJieXRlcyI6MTMzOCwic2hhMjU2IjoiMDlmYzM4NTE3ODdlY2UyZTY2NmFiZGJjYTMwZDBhOWJhMDE3ZDMyZjFhY2Y0ZmE5MzI2MmFhNDAwNzdkYjRmOCIsInVyaSI6InRpbWVsaW5lL3QwLmpzb24ifV0sImdlbmVyYXRpb24iOjEsIm5vZGVfaWQiOiJyZWNvcmQtMSIsInBhZ2UiOjAsInJlY29yZGluZ19pZCI6Im1yZWNfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtcmVjb3JkLWluZGV4L3YxIiwic2Vzc2lvbl9pZCI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9",
+        "signature": "nyNY_HNkjl0bYCZwQiCudW3hT9u9q-c9eF1kiU40zxcD_jFJfJg-h-kCd8I-tX_iU1OpLpMeMa5f-vGNTpghCw"
+      },
+      "recording_id": "mrec_0123456789abcdefghijklmnop",
+      "session_id": "msn_test0000000000000000000000",
+      "node_id": "record-1",
+      "public_key": "ctdmaY3rQsM0CMIUMr56sGPiVt7A240qjZg7QgR9OpU",
+      "generation": 1,
+      "expect": "envelope_invalid"
+    },
+    {
+      "name": "segment-manifest-schema",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJlbmRlZCI6dHJ1ZSwiZW50cmllcyI6W3siYnl0ZXMiOjU3Niwic2hhMjU2IjoiZTcwOGFlZmU0ODNkOWUxNGNiZjIwNDZmMzUxNjQ0YTBiNGNkNjU3MmQ3OTk5OWIwYjk0ZGJmOThjMjU2ZjQ3YiIsInVyaSI6InRyYWNrcy90XzIvYzAuc2ZyIn0seyJieXRlcyI6MTMzOCwic2hhMjU2IjoiMDlmYzM4NTE3ODdlY2UyZTY2NmFiZGJjYTMwZDBhOWJhMDE3ZDMyZjFhY2Y0ZmE5MzI2MmFhNDAwNzdkYjRmOCIsInVyaSI6InRpbWVsaW5lL3QwLmpzb24ifV0sImdlbmVyYXRpb24iOjEsIm5vZGVfaWQiOiJyZWNvcmQtMSIsInBhZ2UiOjAsInJlY29yZGluZ19pZCI6Im1yZWNfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtcmVjb3JkLWluZGV4L3YxIiwic2Vzc2lvbl9pZCI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9",
+        "signature": "qESHoEg8CEalmN4Y6q2k78Bn2iFf4YAhu1xz3sZCaZlrQ7S7exd745davXps0n3bGeVmBgvw0qau0RMYDRD-Bg"
+      },
+      "recording_id": "mrec_0123456789abcdefghijklmnop",
+      "session_id": "msn_test0000000000000000000000",
+      "node_id": "record-1",
+      "public_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+      "generation": 1,
+      "expect": "envelope_invalid"
+    },
+    {
+      "name": "invalid-page",
+      "envelope": {
+        "schema": "beam-media-record-index/v1",
+        "payload": "eyJlbmRlZCI6dHJ1ZSwiZW50cmllcyI6W3siYnl0ZXMiOjAsInNoYTI1NiI6ImU3MDhhZWZlNDgzZDllMTRjYmYyMDQ2ZjM1MTY0NGEwYjRjZDY1NzJkNzk5OTliMGI5NGRiZjk4YzI1NmY0N2IiLCJ1cmkiOiJ0cmFja3MvdF8yL2MwLnNmciJ9LHsiYnl0ZXMiOjEzMzgsInNoYTI1NiI6IjA5ZmMzODUxNzg3ZWNlMmU2NjZhYmRiY2EzMGQwYTliYTAxN2QzMmYxYWNmNGZhOTMyNjJhYTQwMDc3ZGI0ZjgiLCJ1cmkiOiJ0aW1lbGluZS90MC5qc29uIn1dLCJnZW5lcmF0aW9uIjoxLCJub2RlX2lkIjoicmVjb3JkLTEiLCJwYWdlIjowLCJyZWNvcmRpbmdfaWQiOiJtcmVjXzAxMjM0NTY3ODlhYmNkZWZnaGlqa2xtbm9wIiwic2NoZW1hX3ZlcnNpb24iOiJiZWFtLW1lZGlhLXJlY29yZC1pbmRleC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ",
+        "signature": "YnUSLbQDlkxRUpu-r7DBhlutBze3K8A666D2RGiR_JAEKLh13IbJRwjFM7r57GczAUGRumfmcCANYBu5Qr8aDw"
+      },
+      "recording_id": "mrec_0123456789abcdefghijklmnop",
+      "session_id": "msn_test0000000000000000000000",
+      "node_id": "record-1",
+      "public_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+      "generation": 1,
+      "expect": "envelope_invalid"
+    },
+    {
+      "name": "other-generation",
+      "envelope": {
+        "schema": "beam-media-record-index/v1",
+        "payload": "eyJlbmRlZCI6dHJ1ZSwiZW50cmllcyI6W3siYnl0ZXMiOjU3Niwic2hhMjU2IjoiZTcwOGFlZmU0ODNkOWUxNGNiZjIwNDZmMzUxNjQ0YTBiNGNkNjU3MmQ3OTk5OWIwYjk0ZGJmOThjMjU2ZjQ3YiIsInVyaSI6InRyYWNrcy90XzIvYzAuc2ZyIn0seyJieXRlcyI6MTMzOCwic2hhMjU2IjoiMDlmYzM4NTE3ODdlY2UyZTY2NmFiZGJjYTMwZDBhOWJhMDE3ZDMyZjFhY2Y0ZmE5MzI2MmFhNDAwNzdkYjRmOCIsInVyaSI6InRpbWVsaW5lL3QwLmpzb24ifV0sImdlbmVyYXRpb24iOjEsIm5vZGVfaWQiOiJyZWNvcmQtMSIsInBhZ2UiOjAsInJlY29yZGluZ19pZCI6Im1yZWNfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtcmVjb3JkLWluZGV4L3YxIiwic2Vzc2lvbl9pZCI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9",
+        "signature": "nyNY_HNkjl0bYCZwQiCudW3hT9u9q-c9eF1kiU40zxcD_jFJfJg-h-kCd8I-tX_iU1OpLpMeMa5f-vGNTpghCw"
+      },
+      "recording_id": "mrec_0123456789abcdefghijklmnop",
+      "session_id": "msn_test0000000000000000000000",
+      "node_id": "record-1",
+      "public_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+      "generation": 2,
+      "expect": "index_mismatch"
+    },
+    {
+      "name": "other-session",
+      "envelope": {
+        "schema": "beam-media-record-index/v1",
+        "payload": "eyJlbmRlZCI6dHJ1ZSwiZW50cmllcyI6W3siYnl0ZXMiOjU3Niwic2hhMjU2IjoiZTcwOGFlZmU0ODNkOWUxNGNiZjIwNDZmMzUxNjQ0YTBiNGNkNjU3MmQ3OTk5OWIwYjk0ZGJmOThjMjU2ZjQ3YiIsInVyaSI6InRyYWNrcy90XzIvYzAuc2ZyIn0seyJieXRlcyI6MTMzOCwic2hhMjU2IjoiMDlmYzM4NTE3ODdlY2UyZTY2NmFiZGJjYTMwZDBhOWJhMDE3ZDMyZjFhY2Y0ZmE5MzI2MmFhNDAwNzdkYjRmOCIsInVyaSI6InRpbWVsaW5lL3QwLmpzb24ifV0sImdlbmVyYXRpb24iOjEsIm5vZGVfaWQiOiJyZWNvcmQtMSIsInBhZ2UiOjAsInJlY29yZGluZ19pZCI6Im1yZWNfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtcmVjb3JkLWluZGV4L3YxIiwic2Vzc2lvbl9pZCI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9",
+        "signature": "nyNY_HNkjl0bYCZwQiCudW3hT9u9q-c9eF1kiU40zxcD_jFJfJg-h-kCd8I-tX_iU1OpLpMeMa5f-vGNTpghCw"
+      },
+      "recording_id": "mrec_0123456789abcdefghijklmnop",
+      "session_id": "msn_other000000000000000000000",
+      "node_id": "record-1",
+      "public_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+      "generation": 1,
+      "expect": "index_mismatch"
+    },
+    {
+      "name": "other-node",
+      "envelope": {
+        "schema": "beam-media-record-index/v1",
+        "payload": "eyJlbmRlZCI6dHJ1ZSwiZW50cmllcyI6W3siYnl0ZXMiOjU3Niwic2hhMjU2IjoiZTcwOGFlZmU0ODNkOWUxNGNiZjIwNDZmMzUxNjQ0YTBiNGNkNjU3MmQ3OTk5OWIwYjk0ZGJmOThjMjU2ZjQ3YiIsInVyaSI6InRyYWNrcy90XzIvYzAuc2ZyIn0seyJieXRlcyI6MTMzOCwic2hhMjU2IjoiMDlmYzM4NTE3ODdlY2UyZTY2NmFiZGJjYTMwZDBhOWJhMDE3ZDMyZjFhY2Y0ZmE5MzI2MmFhNDAwNzdkYjRmOCIsInVyaSI6InRpbWVsaW5lL3QwLmpzb24ifV0sImdlbmVyYXRpb24iOjEsIm5vZGVfaWQiOiJyZWNvcmQtMSIsInBhZ2UiOjAsInJlY29yZGluZ19pZCI6Im1yZWNfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtcmVjb3JkLWluZGV4L3YxIiwic2Vzc2lvbl9pZCI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9",
+        "signature": "nyNY_HNkjl0bYCZwQiCudW3hT9u9q-c9eF1kiU40zxcD_jFJfJg-h-kCd8I-tX_iU1OpLpMeMa5f-vGNTpghCw"
+      },
+      "recording_id": "mrec_0123456789abcdefghijklmnop",
+      "session_id": "msn_test0000000000000000000000",
+      "node_id": "record-2",
+      "public_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+      "generation": 1,
+      "expect": "index_mismatch"
+    }
+  ],
+  "object_checks": [
+    {
+      "name": "chunk",
+      "uri": "tracks/t_2/c0.sfr",
+      "body": "425346310000012c000663f6d234200000015f9002038794c449f54c48e86dceac60d27f5329d9cacc2f1413d438a3f4c26b1139630ceb97780ae01398e2f951717ee2381ecaba859580609af0a4982f44d0b3ebde28f99ee76d5c9a98416deae6cbdb168fbd0058232f06b943539da8453feced387ee6a84b3431e1188a267a2e1fdde69d7672e67127e4957232e76d439159ca7652381f3081d7aec2bdbe1e7765773a9ad66b2cff995ff02f901c44b49a35f0184ee76f7a02e788263c07d1828cc21661ed0796b1c6081d55a7e0d248d9104a5750d43557ecc181acb0db185d25dd9518cbefa42083965137c9865ce7c3a9cdc9664b8313245b7d534261bef503113dd7e334be68c4c629f725691d8ef18fd548ebdb3aab2e080ba057f1833e4cf34be52b07ace1bb1fb14325a37efd7d20818fee18f10b0d741d672077efb97600000029000663f6d234a0e800016b4802004eb694268d0c291563764a6ba51aed2df00a42cf36359dbcd5cc5cae16636722408f1078ae19313f2000000027000663f6d234a0e80001770002007574f3096dce489549b62682546326b901d7b02b5d8282573a2b66cae8a4fdd40d1e561b6214b300000078000663f6d2542b2000044d90010326509603d96d51bb0834c17d5d0c8c524a74850811b193f99475e2897648b2e369227b1a3acd1b67ba9115e13bec1a1ef1e37bee6d89c84f1d5ad711d87389ac042658fc7ae0fbaa1855999b4bbb25970cc1b8d91efa1bcc9bc7346465e068dd36720309c18b3d0bb7c32dcd7e717828b1560836b297b322",
+      "expect": true
+    },
+    {
+      "name": "timeline",
+      "uri": "timeline/t0.json",
+      "body": "7b226576656e7473223a5b7b2261745f6d73223a313739383736313630303030302c227061727469636970616e7473223a5b7b226964656e74697479223a226d5f376331643265222c226b696e64223a2268756d616e222c227061727469636970616e745f6964223a22705f31222c22726f6c65223a227075626c697368227d5d2c22747261636b73223a5b7b22636f646563223a226f707573222c226b696e64223a22617564696f222c226d75746564223a66616c73652c227061727469636970616e745f6964223a22705f31222c22736f75726365223a226d6963726f70686f6e65222c22747261636b5f6964223a22745f31227d2c7b22636f646563223a22767038222c226b696e64223a22766964656f222c226d75746564223a66616c73652c227061727469636970616e745f6964223a22705f31222c22736f75726365223a2263616d657261222c22747261636b5f6964223a22745f32227d5d2c2274797065223a227374617465227d2c7b2261745f6d73223a313739383736313630343030302c227061727469636970616e74223a7b226964656e74697479223a226d5f396130623363222c226b696e64223a2268756d616e222c227061727469636970616e745f6964223a22705f32222c22726f6c65223a227075626c697368227d2c2274797065223a227061727469636970616e745f6a6f696e6564227d2c7b2261745f6d73223a313739383736313630343530302c22747261636b223a7b22636f646563223a22767038222c226b696e64223a22766964656f222c226d75746564223a66616c73652c227061727469636970616e745f6964223a22705f32222c22736f75726365223a2273637265656e222c22747261636b5f6964223a22745f33227d2c2274797065223a22747261636b5f7075626c6973686564227d2c7b2261745f6d73223a313739383736313630353030302c22646f6d696e616e745f6964223a22705f31222c22737065616b657273223a5b7b227061727469636970616e745f6964223a22705f31222c22747261636b5f6964223a22745f31227d5d2c2274797065223a226163746976655f737065616b657273227d2c7b2261745f6d73223a313739383736313630393030302c227061727469636970616e745f6964223a22705f31222c22747261636b5f6964223a22745f32222c2274797065223a22747261636b5f6d75746564227d2c7b2261745f6d73223a313739383736313631323030302c227061727469636970616e745f6964223a22705f31222c22747261636b5f6964223a22745f32222c2274797065223a22747261636b5f756e6d75746564227d2c7b2261745f6d73223a313739383736313632303030302c227061727469636970616e745f6964223a22705f32222c22747261636b5f6964223a22745f33222c2274797065223a22747261636b5f756e7075626c6973686564227d2c7b2261745f6d73223a313739383736313632313030302c227061727469636970616e745f6964223a22705f32222c2274797065223a227061727469636970616e745f6c656674227d2c7b2261745f6d73223a313739383736313632313030302c22646f6d696e616e745f6964223a6e756c6c2c22737065616b657273223a5b5d2c2274797065223a226163746976655f737065616b657273227d5d2c2267656e65726174696f6e223a312c2270616765223a302c227265636f7264696e675f6964223a226d7265635f303132333435363738396162636465666768696a6b6c6d6e6f70222c22736368656d615f76657273696f6e223a226265616d2d6d656469612d7265636f72642d74696d656c696e652f7631227d",
+      "expect": true
+    },
+    {
+      "name": "tampered-chunk",
+      "uri": "tracks/t_2/c0.sfr",
+      "body": "425346310000012c000663f6d234200000015f9002038794c449f54c48e86dceac60d27f5329d9cacc2f1413d438a3f4c26b1139630ceb97780ae01398e2f951717ee2381ecaba859580609af0a4982f44d0b3ebde28f99ee76d5c9a98416deae6cbdb168fbd0058232f06b943539da8453feced387ee6a84b3431e1188a267a2e1fdde69d7672e67127e4957232e76d439159ca7652381f3081d7aec2bdbe1e7765773a9ad66b2cff995ff02f901c44b49a35f0184ee76f7a02e788263c07d1828cc21661ed0796b1c6081d55a7e0d248d9104a5750d43557ecc181acb0db185d25dd9518cbefa42083965137c9865ce7c3a9cdc9664b8313245b7d534261bef503113dd7e334be68c4c629f725691d8ef18fd548ebdb3aab2e080ba057f1833e4cf34be52b07ace1bb1fb14325a37efd7d20818fee18f10b0d741d672077efb97600000029000663f6d234a0e800016b4802004eb694268d0c291563764a6ba51aed2df00a42cf36359dbcd5cc5cae16636722408f1078ae19313f2000000027000663f6d234a0e80001770002007574f3096dce489549b62682546326b901d7b02b5d8282573a2b66cae8a4fdd40d1e561b6214b300000078000663f6d2542b2000044d90010326509603d96d51bb0834c17d5d0c8c524a74850811b193f99475e2897648b2e369227b1a3acd1b67ba9115e13bec1a1ef1e37bee6d89c84f1d5ad711d87389ac042658fc7ae0fbaa1855999b4bbb25970cc1b8d91efa1bcc9bc7346465e068dd36720309c18b3d0bb7c32dcd7e717828b1560836b297b3dd",
+      "expect": false
+    },
+    {
+      "name": "truncated-chunk",
+      "uri": "tracks/t_2/c0.sfr",
+      "body": "425346310000012c000663f6d234200000015f9002038794c449f54c48e86dceac60d27f5329d9cacc2f1413d438a3f4c26b1139630ceb97780ae01398e2f951717ee2381ecaba859580609af0a4982f44d0b3ebde28f99ee76d5c9a98416deae6cbdb168fbd0058232f06b943539da8453feced387ee6a84b3431e1188a267a2e1fdde69d7672e67127e4957232e76d439159ca7652381f3081d7aec2bdbe1e7765773a9ad66b2cff995ff02f901c44b49a35f0184ee76f7a02e788263c07d1828cc21661ed0796b1c6081d55a7e0d248d9104a5750d43557ecc181acb0db185d25dd9518cbefa42083965137c9865ce7c3a9cdc9664b8313245b7d534261bef503113dd7e334be68c4c629f725691d8ef18fd548ebdb3aab2e080ba057f1833e4cf34be52b07ace1bb1fb14325a37efd7d20818fee18f10b0d741d672077efb97600000029000663f6d234a0e800016b4802004eb694268d0c291563764a6ba51aed2df00a42cf36359dbcd5cc5cae16636722408f1078ae19313f2000000027000663f6d234a0e80001770002007574f3096dce489549b62682546326b901d7b02b5d8282573a2b66cae8a4fdd40d1e561b6214b300000078000663f6d2542b2000044d90010326509603d96d51bb0834c17d5d0c8c524a74850811b193f99475e2897648b2e369227b1a3acd1b67ba9115e13bec1a1ef1e37bee6d89c84f1d5ad711d87389ac042658fc7ae0fbaa1855999b4bbb25970cc1b8d91efa1bcc9bc7346465e068dd36720309c18b3d0bb7c32dcd7e717828b1560836b297b3",
+      "expect": false
+    },
+    {
+      "name": "unlisted",
+      "uri": "tracks/t_2/c1.sfr",
+      "body": "425346310000012c000663f6d234200000015f9002038794c449f54c48e86dceac60d27f5329d9cacc2f1413d438a3f4c26b1139630ceb97780ae01398e2f951717ee2381ecaba859580609af0a4982f44d0b3ebde28f99ee76d5c9a98416deae6cbdb168fbd0058232f06b943539da8453feced387ee6a84b3431e1188a267a2e1fdde69d7672e67127e4957232e76d439159ca7652381f3081d7aec2bdbe1e7765773a9ad66b2cff995ff02f901c44b49a35f0184ee76f7a02e788263c07d1828cc21661ed0796b1c6081d55a7e0d248d9104a5750d43557ecc181acb0db185d25dd9518cbefa42083965137c9865ce7c3a9cdc9664b8313245b7d534261bef503113dd7e334be68c4c629f725691d8ef18fd548ebdb3aab2e080ba057f1833e4cf34be52b07ace1bb1fb14325a37efd7d20818fee18f10b0d741d672077efb97600000029000663f6d234a0e800016b4802004eb694268d0c291563764a6ba51aed2df00a42cf36359dbcd5cc5cae16636722408f1078ae19313f2000000027000663f6d234a0e80001770002007574f3096dce489549b62682546326b901d7b02b5d8282573a2b66cae8a4fdd40d1e561b6214b300000078000663f6d2542b2000044d90010326509603d96d51bb0834c17d5d0c8c524a74850811b193f99475e2897648b2e369227b1a3acd1b67ba9115e13bec1a1ef1e37bee6d89c84f1d5ad711d87389ac042658fc7ae0fbaa1855999b4bbb25970cc1b8d91efa1bcc9bc7346465e068dd36720309c18b3d0bb7c32dcd7e717828b1560836b297b322",
+      "expect": false
+    }
+  ],
+  "open_failures": [
+    {
+      "name": "wrong-epoch",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000000000000002",
+      "enc": "nfA7uGX8auIuEGA2KZLg0nHkJp0EVWdKRDWO-l1MiX4",
+      "ciphertext": "AfuQC-xYT_Vfjtp7uBXDwxevHc_-o1jMjcvXZCUaqY4"
+    },
+    {
+      "name": "wrong-session",
+      "session_id": "msn_other000000000000000000000",
+      "epoch": "0000000000000001",
+      "enc": "nfA7uGX8auIuEGA2KZLg0nHkJp0EVWdKRDWO-l1MiX4",
+      "ciphertext": "AfuQC-xYT_Vfjtp7uBXDwxevHc_-o1jMjcvXZCUaqY4"
+    },
+    {
+      "name": "flipped-ciphertext",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000000000000001",
+      "enc": "nfA7uGX8auIuEGA2KZLg0nHkJp0EVWdKRDWO-l1MiX4",
+      "ciphertext": "APuQC-xYT_Vfjtp7uBXDwxevHc_-o1jMjcvXZCUaqY4"
+    },
+    {
+      "name": "enc-of-another-entry",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000000000000001",
+      "enc": "9Sp3iDd7YsazAu65d7P_1hGls38YqrOZfPZx6TeS8FE",
+      "ciphertext": "AfuQC-xYT_Vfjtp7uBXDwxevHc_-o1jMjcvXZCUaqY4"
+    }
+  ],
+  "recording_file": {
+    "invalid": [
+      {
+        "name": "packager-fields",
+        "document": {
+          "bytes": 420000000,
+          "complete": true,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "packager_node_id": "package-1",
+          "record_node_id": "record-1",
+          "record_node_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-sframe-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 2,
+          "tracks": [
+            {
+              "chunks": 180,
+              "track_id": "t_1"
+            },
+            {
+              "chunks": 205,
+              "track_id": "t_2"
+            }
+          ],
+          "updated_at_ms": 1798763400000
+        },
+        "expect_path": ""
+      },
+      {
+        "name": "track-duplicate",
+        "document": {
+          "bytes": 420000000,
+          "complete": true,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "record_node_id": "record-1",
+          "record_node_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-sframe-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 2,
+          "tracks": [
+            {
+              "chunks": 180,
+              "track_id": "t_1"
+            },
+            {
+              "chunks": 205,
+              "track_id": "t_1"
+            }
+          ],
+          "updated_at_ms": 1798763400000
+        },
+        "expect_path": "tracks.1.track_id"
+      },
+      {
+        "name": "track-no-chunks",
+        "document": {
+          "bytes": 420000000,
+          "complete": true,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "record_node_id": "record-1",
+          "record_node_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-sframe-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 2,
+          "tracks": [
+            {
+              "chunks": 0,
+              "track_id": "t_1"
+            },
+            {
+              "chunks": 205,
+              "track_id": "t_2"
+            }
+          ],
+          "updated_at_ms": 1798763400000
+        },
+        "expect_path": "tracks.0.chunks"
+      },
+      {
+        "name": "no-timeline-page",
+        "document": {
+          "bytes": 420000000,
+          "complete": true,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "record_node_id": "record-1",
+          "record_node_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-sframe-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 0,
+          "tracks": [
+            {
+              "chunks": 180,
+              "track_id": "t_1"
+            },
+            {
+              "chunks": 205,
+              "track_id": "t_2"
+            }
+          ],
+          "updated_at_ms": 1798763400000
+        },
+        "expect_path": "timeline_pages"
+      },
+      {
+        "name": "node-key",
+        "document": {
+          "bytes": 420000000,
+          "complete": true,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "record_node_id": "record-1",
+          "record_node_key": "AAAA",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-sframe-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 2,
+          "tracks": [
+            {
+              "chunks": 180,
+              "track_id": "t_1"
+            },
+            {
+              "chunks": 205,
+              "track_id": "t_2"
+            }
+          ],
+          "updated_at_ms": 1798763400000
+        },
+        "expect_path": "record_node_key"
+      },
+      {
+        "name": "schema",
+        "document": {
+          "bytes": 420000000,
+          "complete": true,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "record_node_id": "record-1",
+          "record_node_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 2,
+          "tracks": [
+            {
+              "chunks": 180,
+              "track_id": "t_1"
+            },
+            {
+              "chunks": 205,
+              "track_id": "t_2"
+            }
+          ],
+          "updated_at_ms": 1798763400000
+        },
+        "expect_path": "schema_version"
+      }
+    ],
+    "valid": [
+      {
+        "name": "complete",
+        "document": {
+          "bytes": 420000000,
+          "complete": true,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "record_node_id": "record-1",
+          "record_node_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-sframe-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 2,
+          "tracks": [
+            {
+              "chunks": 180,
+              "track_id": "t_1"
+            },
+            {
+              "chunks": 205,
+              "track_id": "t_2"
+            }
+          ],
+          "updated_at_ms": 1798763400000
+        }
+      },
+      {
+        "name": "first-checkpoint",
+        "document": {
+          "bytes": 420000000,
+          "complete": false,
+          "duration_ms": 1800000,
+          "generation": 1,
+          "index_pages": 1,
+          "record_node_id": "record-1",
+          "record_node_key": "13i5vFnwfNoMWO8eJQ9aYnLM2Psr2evRiKtarjvUvNU",
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-sframe-recording/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "started_at_ms": 1798761600000,
+          "timeline_pages": 2,
+          "tracks": [],
+          "updated_at_ms": 1798763400000
+        }
+      }
+    ]
+  },
+  "recording_key": {
+    "private_key": "feefb21003f258862b438dedf9275b2a874cce0ac88fef894fcdebadd8401d29",
+    "public_key": "P0gBBQvPZgWk6vdPThAb2EpsTsajQ_bxQiCwK98BTn4",
+    "recording_key_id": "388c5a74b3802e03"
+  },
+  "schema": "beam-media-record/v1",
+  "sealed": [
+    {
+      "name": "epoch-1",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000000000000001",
+      "base_key": "a7666778010b1d831167fb7d1cf88bf6",
+      "ephemeral": "5d5feef7e7da347ff1bd044022c84c8d28c47eb162d7c7184db3b8c52d46ac44",
+      "enc": "nfA7uGX8auIuEGA2KZLg0nHkJp0EVWdKRDWO-l1MiX4",
+      "ciphertext": "AfuQC-xYT_Vfjtp7uBXDwxevHc_-o1jMjcvXZCUaqY4"
+    },
+    {
+      "name": "epoch-2",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000000000000002",
+      "base_key": "4fd8f36531af8f9f028e5a6d625622fd",
+      "ephemeral": "4aeb7d08064404f04337b40f680a678cadc3d6c6bf32be29b9c5ebdc6d400775",
+      "enc": "9Sp3iDd7YsazAu65d7P_1hGls38YqrOZfPZx6TeS8FE",
+      "ciphertext": "tU7f2D5JwVCscos2J5hE4e1yYq6zlKCzareWPMba4Zc"
+    },
+    {
+      "name": "epoch-large",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": "0000010000000000",
+      "base_key": "3060146de28115b62c03c8121f886607",
+      "ephemeral": "509cde32cc81973a7645fefb5ce0449999d3bc77d2ae688c62d5b4883b6fb971",
+      "enc": "10haOsKuD_I4jQiLYKBzuZHjIvzKEkzuQI_i1Nff2Ug",
+      "ciphertext": "9U06c2rMrcfcTwgGKQzrMhmeoc38oAghM-kyp4Y45cc"
+    }
+  ],
+  "timeline": {
+    "invalid": [
+      {
+        "name": "participant-name",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "name": "Ada",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.1.participant"
+      },
+      {
+        "name": "participant-meta",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "meta": "{}",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.0.participants.0"
+      },
+      {
+        "name": "participant-kind-missing",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.1.participant.kind"
+      },
+      {
+        "name": "first-page-without-state",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participant_id": "p_1",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.0.type"
+      },
+      {
+        "name": "state-on-later-page",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            }
+          ],
+          "generation": 2,
+          "page": 3,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.0.type"
+      },
+      {
+        "name": "second-state",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participants": [],
+              "tracks": [],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.1.type"
+      },
+      {
+        "name": "events-out-of-order",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761603000,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.2.at_ms"
+      },
+      {
+        "name": "event-type-unknown",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798762200000,
+              "participant": {
+                "identity": "agent-notes",
+                "kind": "bot",
+                "participant_id": "p_9",
+                "role": "subscribe"
+              },
+              "type": "participant_updated"
+            }
+          ],
+          "generation": 2,
+          "page": 3,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.0.type"
+      },
+      {
+        "name": "track-muted-field",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "muted": true,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.4"
+      },
+      {
+        "name": "track-codec",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "flac",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.2.track.codec"
+      },
+      {
+        "name": "no-events",
+        "document": {
+          "events": [],
+          "generation": 2,
+          "page": 3,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events"
+      },
+      {
+        "name": "generation-65",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798762200000,
+              "participant": {
+                "identity": "agent-notes",
+                "kind": "bot",
+                "participant_id": "p_9",
+                "role": "subscribe"
+              },
+              "type": "participant_joined"
+            }
+          ],
+          "generation": 65,
+          "page": 3,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "generation"
+      },
+      {
+        "name": "speaker-track-id",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        },
+        "expect_path": "events.3.speakers.0.track_id"
+      }
+    ],
+    "valid": [
+      {
+        "name": "first-page",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798761600000,
+              "participants": [
+                {
+                  "identity": "m_7c1d2e",
+                  "kind": "human",
+                  "participant_id": "p_1",
+                  "role": "publish"
+                }
+              ],
+              "tracks": [
+                {
+                  "codec": "opus",
+                  "kind": "audio",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "microphone",
+                  "track_id": "t_1"
+                },
+                {
+                  "codec": "vp8",
+                  "kind": "video",
+                  "muted": false,
+                  "participant_id": "p_1",
+                  "source": "camera",
+                  "track_id": "t_2"
+                }
+              ],
+              "type": "state"
+            },
+            {
+              "at_ms": 1798761604000,
+              "participant": {
+                "identity": "m_9a0b3c",
+                "kind": "human",
+                "participant_id": "p_2",
+                "role": "publish"
+              },
+              "type": "participant_joined"
+            },
+            {
+              "at_ms": 1798761604500,
+              "track": {
+                "codec": "vp8",
+                "kind": "video",
+                "muted": false,
+                "participant_id": "p_2",
+                "source": "screen",
+                "track_id": "t_3"
+              },
+              "type": "track_published"
+            },
+            {
+              "at_ms": 1798761605000,
+              "dominant_id": "p_1",
+              "speakers": [
+                {
+                  "participant_id": "p_1",
+                  "track_id": "t_1"
+                }
+              ],
+              "type": "active_speakers"
+            },
+            {
+              "at_ms": 1798761609000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_muted"
+            },
+            {
+              "at_ms": 1798761612000,
+              "participant_id": "p_1",
+              "track_id": "t_2",
+              "type": "track_unmuted"
+            },
+            {
+              "at_ms": 1798761620000,
+              "participant_id": "p_2",
+              "track_id": "t_3",
+              "type": "track_unpublished"
+            },
+            {
+              "at_ms": 1798761621000,
+              "participant_id": "p_2",
+              "type": "participant_left"
+            },
+            {
+              "at_ms": 1798761621000,
+              "dominant_id": null,
+              "speakers": [],
+              "type": "active_speakers"
+            }
+          ],
+          "generation": 1,
+          "page": 0,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        }
+      },
+      {
+        "name": "later-page",
+        "document": {
+          "events": [
+            {
+              "at_ms": 1798762200000,
+              "participant": {
+                "identity": "agent-notes",
+                "kind": "bot",
+                "participant_id": "p_9",
+                "role": "subscribe"
+              },
+              "type": "participant_joined"
+            }
+          ],
+          "generation": 2,
+          "page": 3,
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "schema_version": "beam-media-record-timeline/v1"
+        }
+      }
+    ]
+  }
+}

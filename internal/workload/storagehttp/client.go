@@ -19,7 +19,6 @@ var (
 	errRedirectDowngrade = errors.New("storage source redirect leaves HTTPS")
 )
 
-// NewClient returns the HTTP client for storage URLs.
 func NewClient(timeout time.Duration) *http.Client {
 	return newClient(timeout, func(address netip.AddrPort) bool {
 		return contracts.PublicAddressAllowed(address.Addr())

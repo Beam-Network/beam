@@ -10,13 +10,16 @@ import (
 
 const (
 	partRetentionSegments = 4
-	memorySegments        = 8
-	minimumSegments       = 6
-	memoryWindowSegments  = 4 * memorySegments
+
+	memorySegments  = 8
+	minimumSegments = 6
+
+	memoryWindowSegments = 4 * memorySegments
 )
 
 type part struct {
-	index       int
+	index int
+
 	data        []byte
 	bytes       int64
 	sha         string
@@ -37,7 +40,10 @@ type segment struct {
 	duration      float64
 	end           float64
 	discontinuity bool
-	programDate   time.Time
+
+	programDate time.Time
+
+	lastArrived time.Time
 }
 
 type initVersion struct {
@@ -48,31 +54,41 @@ type initVersion struct {
 }
 
 type rendition struct {
-	id         string
-	video      bool
-	h265       bool
-	segmentMS  int64
-	partMS     int64
-	dvrS       int64
-	target     int
-	dir        string
-	key        *cbcsKey
-	starts     *segmentStarts
-	follow     *segmentStarts
-	waiting    []pendingFragment
-	source     bool
-	clock      *programClock
-	onSegment  func(*rendition, *segment)
-	published  func(*rendition, time.Duration)
+	id        string
+	video     bool
+	h265      bool
+	segmentMS int64
+	partMS    int64
+	dvrS      int64
+
+	target int
+	dir    string
+	key    *cbcsKey
+
+	starts  *segmentStarts
+	follow  *segmentStarts
+	waiting []pendingFragment
+
+	source bool
+
+	clock     *programClock
+	onSegment func(*rendition, *segment)
+
+	published func(*rendition, time.Duration)
+
 	onMSN      func(*rendition, int64)
 	onSequence func(*rendition, int64)
 
-	mu            sync.Mutex
-	timescale     uint32
-	inits         []*initVersion
-	newInit       bool
-	restarted     bool
-	parent        string
+	timings *publishTimings
+
+	mu        sync.Mutex
+	timescale uint32
+	inits     []*initVersion
+	newInit   bool
+
+	restarted bool
+	parent    string
+
 	resync        bool
 	codec         string
 	width, height int
@@ -85,8 +101,9 @@ type rendition struct {
 	manifestKey   string
 	manifestCache []byte
 	ready         chan struct{}
-	limited       bool
-	storeFailed   bool
+
+	limited     bool
+	storeFailed bool
 }
 
 func newRendition(id string, video bool, segmentMS, partMS, dvrS int64, target int, dir string, key *cbcsKey) *rendition {
@@ -101,9 +118,10 @@ type segmentStarts struct {
 }
 
 type segmentStart struct {
-	base          uint64
-	timescale     uint32
-	index         int64
+	base      uint64
+	timescale uint32
+	index     int64
+
 	discontinuity bool
 }
 

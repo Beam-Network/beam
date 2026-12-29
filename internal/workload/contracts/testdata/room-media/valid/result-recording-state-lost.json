@@ -1,0 +1,36 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_result",
+  "description": "A recording packager restarted within its attempt without its recording index fails the attempt (recording_state_lost) after reporting recording_failed for its generation.",
+  "payload": {
+    "type": "room_workload_result",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_package-1",
+    "unit_id": "mwl_package-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "worker_id": "worker-package-1",
+    "result_id": "result-recording_state_lost",
+    "reported_at": "2027-01-01T00:20:00Z",
+    "details": {
+      "sequence": 0,
+      "packets": 0,
+      "bytes": 0,
+      "dropped": 0,
+      "tracks": [],
+      "terminal_reason": "recording_state_lost"
+    },
+    "failures": [
+      {
+        "origin": "worker",
+        "code": "recording_state_lost",
+        "retryable": true,
+        "detail": null
+      }
+    ]
+  },
+  "expect": {
+    "valid": true
+  }
+}

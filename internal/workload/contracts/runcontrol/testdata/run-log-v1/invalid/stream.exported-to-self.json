@@ -1,0 +1,48 @@
+{
+	"contract": "run-log/v1",
+	"description": "A pair joins two seats.",
+	"message_type": "stream.exported",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_x",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_stage_0",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-13T12:00:10Z",
+		"kind": "stream.exported",
+		"payload": {
+			"seat_id": "seat_stage_0",
+			"lane": "fwd",
+			"to": "seat_stage_0",
+			"receipts": 412,
+			"frames": [
+				{
+					"position": 17,
+					"stream_id": "29b48932e3b4af06690778f20598ed04",
+					"seq": 26
+				},
+				{
+					"position": 203,
+					"stream_id": "29b48932e3b4af06690778f20598ed04",
+					"seq": 212
+				}
+			],
+			"artifact": {
+				"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+				"size_bytes": 1048576,
+				"media_type": "application/vnd.beam.stream-audit-frames.v1"
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.to"
+	}
+}

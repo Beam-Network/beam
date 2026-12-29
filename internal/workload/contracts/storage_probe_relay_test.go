@@ -10,10 +10,6 @@ import (
 	"time"
 )
 
-// Contract test vectors: test-only seed 0x00..0x1f, never deployed. The
-// hostname vector signs a 313-byte message, the IP-literal vector (the same
-// intent addressed to 2606:4700:4700::1111 on port 9443) a 293-byte message.
-// Both match the vectors of the BeamCore relay contract.
 const (
 	storageProbeRelayVectorSeed             = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
 	storageProbeRelayVectorPublicKey        = "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
@@ -117,9 +113,6 @@ func TestStorageProbeRelayContractTestVector(t *testing.T) {
 	}
 }
 
-// The v1 contract vector (schema storage-probe-relay/v1, signed under the v1
-// domain) is refused: its schema is unsupported and its signature does not
-// verify under the v2 domain.
 func TestStorageProbeRelayRejectsV1Intents(t *testing.T) {
 	const v1Signature = "8aT13ybEmUj6vAkr-l8TraRbN00CdyIJecH3tr_Iz-0d_tUrjYSp6r_W1s4W6xqZVywlajNKtN1ZUTWHoT2fBQ"
 	v1Intent := strings.Replace(storageProbeRelayVectorIntent, "storage-probe-relay/v2", "storage-probe-relay/v1", 1)

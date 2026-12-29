@@ -1,0 +1,118 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Seats of a sharded lane role (item 152): each carries its shard, the range [a, b) of the role's axis it holds and the bytes its units take (unitBytes and KV), which its Worker gives it on top of resources (memory here; GPU memory when the offer asks for GPUs). The role's latency lane wishes its seats within one site, which the orchestrator keeps when its capacity allows.",
+	"message_type": "seat_offer",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_offer",
+	"payload": {
+		"type": "seat_offer",
+		"schema_version": "run-orch/v1",
+		"message_id": "of-shards-m",
+		"run_id": "drun_serve_1",
+		"offer_id": "of-shards",
+		"group_id": "g-serve-1",
+		"role": "stage",
+		"lifetime": "session",
+		"runtime": "oci",
+		"trust_level": "verified",
+		"resources": {
+			"cpu_millis": 2000,
+			"memory_bytes": 1610612736,
+			"scratch_bytes": 2147483648
+		},
+		"slots": [
+			{
+				"slot": "serve",
+				"package": "@beam/predict-llamacpp",
+				"version": "0.2.1",
+				"artifact_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+			}
+		],
+		"offer_expires_at": "2026-11-12T12:00:15Z",
+		"seats": [
+			{
+				"seat_id": "seat_stage_0",
+				"execution_id": "x-seat_stage_0",
+				"attempt_id": "seat_stage_0-a1",
+				"attempt": 1,
+				"rank": 0,
+				"shard": {
+					"shard": 0,
+					"range": [
+						0,
+						11
+					],
+					"bytes": 1476395008
+				}
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"execution_id": "x-seat_stage_1",
+				"attempt_id": "seat_stage_1-a1",
+				"attempt": 1,
+				"rank": 1,
+				"shard": {
+					"shard": 1,
+					"range": [
+						11,
+						22
+					],
+					"bytes": 1476395008
+				}
+			},
+			{
+				"seat_id": "seat_stage_2",
+				"execution_id": "x-seat_stage_2",
+				"attempt_id": "seat_stage_2-a1",
+				"attempt": 1,
+				"rank": 2,
+				"shard": {
+					"shard": 2,
+					"range": [
+						22,
+						32
+					],
+					"bytes": 2281701376
+				}
+			}
+		],
+		"streams": {
+			"engine_key": {
+				"key_id": "engine_k1",
+				"public_key": "h1LwNCTqViwckS++82q5tII+oxeeQ5QjpQkszstCN/8="
+			},
+			"lanes": {
+				"fwd": {
+					"from": "stage",
+					"to": "stage",
+					"mode": "frames",
+					"pair": {
+						"shard": "next"
+					},
+					"choose": {
+						"kind": "fixed"
+					},
+					"frame_max_bytes": 1048576,
+					"window_frames": 8,
+					"resume_seconds": 10,
+					"class": "latency",
+					"relay": "refused",
+					"receipts": {
+						"every_frames": 16,
+						"every_seconds": 30
+					}
+				}
+			},
+			"limits": {
+				"lanes": 1,
+				"degree": 2,
+				"retain_bytes_per_seat": 0
+			}
+		},
+		"locality": {
+			"same": "site"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -2,6 +2,7 @@ package server
 
 import (
 	"bufio"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -15,11 +16,16 @@ import (
 	"github.com/Beam-Network/beam/internal/beamlink/circuit"
 	"github.com/Beam-Network/beam/internal/localauth"
 	"github.com/Beam-Network/beam/internal/resources"
+	"github.com/Beam-Network/beam/internal/workload/contracts/runseat"
 	"github.com/Beam-Network/beam/internal/workload/domain"
 	"github.com/Beam-Network/beam/internal/workload/runtime"
 )
 
 const maxRequestBytes = 1 << 20
+
+const maxLaneStreamsBytes = 2 << 20
+
+const maxLaneAuditBytes = 1 << 20
 
 type Server struct {
 	identity     domain.Identity
@@ -29,10 +35,33 @@ type Server struct {
 	store        runtime.Store
 	token        string
 	circuits     *circuit.Service
+	serveMounts  ServeMounts
+	lanes        Lanes
+	planes       Planes
 	presence     presenceCodes
 }
 
+type ServeMounts interface {
+	MountServe(ctx context.Context, mount runseat.ServeMount) (runseat.ServeMountReply, error)
+	UnmountServe(ctx context.Context, seatID, attemptID string) error
+}
+
+type Lanes interface {
+	AttachLanes(ctx context.Context, attach runseat.LaneAttach) error
+	ApplyLanes(ctx context.Context, streams runseat.LaneStreams) error
+	MountLanes(ctx context.Context, seat runseat.LaneSeat) (runseat.LaneMount, error)
+	LaneState(ctx context.Context, seat runseat.LaneSeat) (runseat.LaneState, error)
+	DetachLanes(ctx context.Context, seat runseat.LaneSeat) (runseat.LaneState, error)
+	ExportState(ctx context.Context, handoff runseat.LaneHandoff) (string, error)
+	ImportState(ctx context.Context, handoff runseat.LaneHandoff) error
+	ExportAudit(ctx context.Context, audit runseat.LaneAudit) (runseat.LaneAuditExported, error)
+}
+
 func (s *Server) AttachCircuits(service *circuit.Service) { s.circuits = service }
+
+func (s *Server) AttachLanes(lanes Lanes) { s.lanes = lanes }
+
+func (s *Server) AttachServeMounts(mounts ServeMounts) { s.serveMounts = mounts }
 
 func New(identity domain.Identity, capabilities []string, engine *runtime.Engine, governor *resources.Governor, store runtime.Store, token string) (*Server, error) {
 	if err := identity.Validate(); err != nil {
@@ -56,6 +85,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/circuits", s.circuitPlans)
 	mux.HandleFunc("POST /v1/circuits/dial", s.dialCircuit)
 	mux.HandleFunc("POST /v1/circuits/accept", s.acceptCircuit)
+	mux.HandleFunc("GET /v1/circuits/link-rule", s.circuitLinkRule)
+	mux.HandleFunc("POST /v1/serve-mounts", s.mountServe)
+	mux.HandleFunc("DELETE /v1/serve-mounts/{seat}", s.unmountServe)
+	mux.HandleFunc("POST /v1/run-lanes/{call}", s.runLanes)
+	mux.HandleFunc("GET /v1/worker/planes", s.planeStatuses)
+	mux.HandleFunc("POST /v1/worker/planes/{name}/{operation}", s.operatePlane)
 	mux.HandleFunc("POST /v1/human-verification/code", s.humanVerificationCode)
 	return localauth.Require(s.token, mux)
 }
@@ -119,6 +154,54 @@ func (s *Server) acceptCircuit(response http.ResponseWriter, request *http.Reque
 		return
 	}
 	s.upgradeCircuit(response, connection)
+}
+
+const (
+	LinkRuleDial       = "dial"
+	LinkRuleWait       = "wait"
+	LinkRuleNeedsRelay = "needs_relay"
+)
+
+type LinkRuleReply struct {
+	Rule  string `json:"rule"`
+	Known bool   `json:"known"`
+}
+
+func LinkRuleName(rule circuit.LinkRule) string {
+	switch rule {
+	case circuit.LinkWait:
+		return LinkRuleWait
+	case circuit.LinkNeedsRelay:
+		return LinkRuleNeedsRelay
+	default:
+		return LinkRuleDial
+	}
+}
+
+func ParseLinkRule(name string) (circuit.LinkRule, bool) {
+	switch name {
+	case LinkRuleDial:
+		return circuit.LinkDial, true
+	case LinkRuleWait:
+		return circuit.LinkWait, true
+	case LinkRuleNeedsRelay:
+		return circuit.LinkNeedsRelay, true
+	}
+	return circuit.LinkDial, false
+}
+
+func (s *Server) circuitLinkRule(response http.ResponseWriter, request *http.Request) {
+	if s.circuits == nil {
+		writeJSON(response, http.StatusNotImplemented, map[string]string{"error": "circuits are disabled"})
+		return
+	}
+	circuitID, peer := request.URL.Query().Get("circuit_id"), request.URL.Query().Get("peer_node_id")
+	if circuitID == "" || peer == "" {
+		writeError(response, http.StatusBadRequest, errors.New("circuit_id and peer_node_id are required"))
+		return
+	}
+	rule, known := s.circuits.LinkRule(circuitID, peer)
+	writeJSON(response, http.StatusOK, LinkRuleReply{Rule: LinkRuleName(rule), Known: known})
 }
 
 func (s *Server) upgradeCircuit(response http.ResponseWriter, connection *circuit.Conn) {
@@ -186,6 +269,128 @@ func bridgeConnections(left, right net.Conn) {
 	}()
 	_, _ = io.Copy(right, left)
 	closeBoth()
+}
+
+func (s *Server) mountServe(response http.ResponseWriter, request *http.Request) {
+	if s.serveMounts == nil {
+		writeError(response, http.StatusServiceUnavailable, errors.New("this Worker serves no serve seats"))
+		return
+	}
+	var mount runseat.ServeMount
+	if err := decodeJSON(request, &mount); err != nil {
+		writeError(response, http.StatusBadRequest, err)
+		return
+	}
+	reply, err := s.serveMounts.MountServe(request.Context(), mount)
+	if err != nil {
+		writeError(response, http.StatusUnprocessableEntity, err)
+		return
+	}
+	writeJSON(response, http.StatusOK, reply)
+}
+
+func (s *Server) unmountServe(response http.ResponseWriter, request *http.Request) {
+	if s.serveMounts == nil {
+		writeError(response, http.StatusServiceUnavailable, errors.New("this Worker serves no serve seats"))
+		return
+	}
+	if err := s.serveMounts.UnmountServe(request.Context(), request.PathValue("seat"), request.URL.Query().Get("attempt_id")); err != nil {
+		writeError(response, http.StatusConflict, err)
+		return
+	}
+	writeJSON(response, http.StatusOK, map[string]string{"status": "unmounted"})
+}
+
+func (s *Server) runLanes(response http.ResponseWriter, request *http.Request) {
+	if s.lanes == nil {
+		writeError(response, http.StatusServiceUnavailable, errors.New("this Worker serves no seat sockets"))
+		return
+	}
+	ctx := request.Context()
+	switch request.PathValue("call") {
+	case "attach":
+		var attach runseat.LaneAttach
+		if err := decodeJSON(request, &attach); err != nil {
+			writeError(response, http.StatusBadRequest, err)
+			return
+		}
+		if err := s.lanes.AttachLanes(ctx, attach); err != nil {
+			writeError(response, http.StatusUnprocessableEntity, err)
+			return
+		}
+		writeJSON(response, http.StatusOK, map[string]string{"status": "attached"})
+	case "streams":
+		var streams runseat.LaneStreams
+		if err := decodeJSONBounded(request, &streams, maxLaneStreamsBytes); err != nil {
+			writeError(response, http.StatusBadRequest, err)
+			return
+		}
+		if err := s.lanes.ApplyLanes(ctx, streams); err != nil {
+			writeError(response, http.StatusUnprocessableEntity, err)
+			return
+		}
+		writeJSON(response, http.StatusOK, map[string]string{"status": "applied"})
+	case "mount":
+		var seat runseat.LaneSeat
+		if err := decodeJSON(request, &seat); err != nil {
+			writeError(response, http.StatusBadRequest, err)
+			return
+		}
+		mounted, err := s.lanes.MountLanes(ctx, seat)
+		if err != nil {
+			writeError(response, http.StatusConflict, err)
+			return
+		}
+		writeJSON(response, http.StatusOK, mounted)
+	case "state", "detach":
+		var seat runseat.LaneSeat
+		if err := decodeJSON(request, &seat); err != nil {
+			writeError(response, http.StatusBadRequest, err)
+			return
+		}
+		call := s.lanes.LaneState
+		if request.PathValue("call") == "detach" {
+			call = s.lanes.DetachLanes
+		}
+		reply, err := call(ctx, seat)
+		if err != nil {
+			writeError(response, http.StatusConflict, err)
+			return
+		}
+		writeJSON(response, http.StatusOK, reply)
+	case "export", "import":
+		var handoff runseat.LaneHandoff
+		if err := decodeJSON(request, &handoff); err != nil {
+			writeError(response, http.StatusBadRequest, err)
+			return
+		}
+		var exported runseat.LaneExported
+		var err error
+		if request.PathValue("call") == "export" {
+			exported.Path, err = s.lanes.ExportState(ctx, handoff)
+		} else {
+			err = s.lanes.ImportState(ctx, handoff)
+		}
+		if err != nil {
+			writeError(response, http.StatusConflict, err)
+			return
+		}
+		writeJSON(response, http.StatusOK, exported)
+	case "audit":
+		var audit runseat.LaneAudit
+		if err := decodeJSONBounded(request, &audit, maxLaneAuditBytes); err != nil {
+			writeError(response, http.StatusBadRequest, err)
+			return
+		}
+		exported, err := s.lanes.ExportAudit(ctx, audit)
+		if err != nil {
+			writeError(response, http.StatusConflict, err)
+			return
+		}
+		writeJSON(response, http.StatusOK, exported)
+	default:
+		writeError(response, http.StatusNotFound, errors.New("unknown run-lanes call"))
+	}
 }
 
 func (s *Server) health(response http.ResponseWriter, _ *http.Request) {
@@ -269,8 +474,12 @@ func (s *Server) workloads(response http.ResponseWriter, _ *http.Request) {
 }
 
 func decodeJSON(request *http.Request, destination any) error {
+	return decodeJSONBounded(request, destination, maxRequestBytes)
+}
+
+func decodeJSONBounded(request *http.Request, destination any, bound int64) error {
 	defer request.Body.Close()
-	decoder := json.NewDecoder(io.LimitReader(request.Body, maxRequestBytes))
+	decoder := json.NewDecoder(io.LimitReader(request.Body, bound))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(destination); err != nil {
 		return fmt.Errorf("invalid JSON request: %w", err)

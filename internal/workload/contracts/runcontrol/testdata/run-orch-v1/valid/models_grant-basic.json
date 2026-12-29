@@ -1,0 +1,18 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A Worker seat's run grant request (item 195): the live attempt's ids and the X25519 public key its Worker host generated for the attempt and holds in memory only.",
+	"message_type": "models_grant",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.models_grant",
+	"payload": {
+		"type": "models_grant",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_grant_1",
+		"run_id": "drun_grant_1",
+		"seat_id": "seat_train_1",
+		"attempt_id": "seat_train_1-a1",
+		"public_key": "E75P6uryBMf9M1j8nAByGIHRdCeBKCJ+xnTzf3/pe20="
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -22,22 +22,29 @@ type MediaLoad struct {
 }
 
 type MediaRequest struct {
-	Role            string
-	Region          string
-	EgressMbps      int64
-	IngressMbps     int64
+	Role string
+
+	Region string
+
+	EgressMbps  int64
+	IngressMbps int64
+
 	EncoderSessions int64
-	MaxNodes        int
-	Placed          map[string]MediaLoad
-	HeadroomRatio   float64
-	MaxCPURatio     float64
+
+	MaxNodes int
+
+	Placed map[string]MediaLoad
+
+	HeadroomRatio float64
+	MaxCPURatio   float64
 }
 
 type MediaHeadroom struct {
 	EgressMbps      int64
 	IngressMbps     int64
 	EncoderSessions int64
-	SpareEncoders   int64
+
+	SpareEncoders int64
 }
 
 func (s *Scheduler) SelectMedia(request Request, media MediaRequest, now time.Time) (Placement, error) {
@@ -61,8 +68,8 @@ func (s *Scheduler) SelectMedia(request Request, media MediaRequest, now time.Ti
 	var candidates []candidate
 	placement := Placement{}
 	for _, observation := range s.registry.Observations() {
-		observation.Available = observation.Available.SubFloor(s.unreported(observation, now))
-		reason := rejectionReason(observation, request, now)
+		observation.Available = s.availableLocked(observation, now, true)
+		reason := rejectionReason(observation, s.registry.Reservation(observation.WorkerID), request, now)
 		var headroom MediaHeadroom
 		if reason == "" {
 			headroom, reason = mediaRejection(observation, media)
@@ -144,6 +151,7 @@ func mediaRejection(observation orchestratordomain.WorkerObservation, media Medi
 			return MediaHeadroom{}, "insufficient NVENC sessions"
 		}
 	} else if media.Role == mediacontracts.RoleTranscode && capacity.GPU != nil {
+
 		headroom.SpareEncoders = max(capacity.GPU.MaxEncoderSessions-max(capacity.Load.EncoderSessions, placed.EncoderSessions), 0)
 	}
 	if (media.Role == mediacontracts.RoleShield || media.Role == mediacontracts.RoleEdge) &&
@@ -153,6 +161,7 @@ func mediaRejection(observation orchestratordomain.WorkerObservation, media Medi
 	if (media.Role == mediacontracts.RoleSFU || media.Role == mediacontracts.RoleRelay) && capacity.UDPPortRange == nil {
 		return MediaHeadroom{}, "no media UDP port range"
 	}
+
 	if media.Role != mediacontracts.RoleTranscode && media.Role != mediacontracts.RolePackage && media.Role != mediacontracts.RoleRecord &&
 		capacity.PublicIPv4 == nil && capacity.PublicIPv6 == nil {
 		return MediaHeadroom{}, "no public IP"

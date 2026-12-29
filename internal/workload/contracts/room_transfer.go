@@ -14,29 +14,28 @@ import (
 )
 
 const (
-	RoomTransferSchemaVersion          = "room-transfer/v1"
-	TransferMultipartCapability        = "transfer.multipart"
-	TransferMultipartFanoutCapability  = "transfer.multipart.fanout.v1"
-	RoomTransferCapability             = "room.transfer"
-	RoomTransferDirectCapability       = "room.transfer.direct.v1"
-	RoomTransferE2EECapability         = "room.transfer.e2ee.v2"
-	RoomTransferProtectionScheme       = "btr.object.chunk.aead.v1"
-	RoomStorageSchemaVersion           = "room-storage-transfer/v2"
-	RoomStorageCapability              = "room.transfer.storage.v2"
-	RoomStorageProtectionScheme        = "btr.object.transport.tls.v1"
+	RoomTransferSchemaVersion         = "room-transfer/v1"
+	TransferMultipartCapability       = "transfer.multipart"
+	TransferMultipartFanoutCapability = "transfer.multipart.fanout.v1"
+	RoomTransferCapability            = "room.transfer"
+	RoomTransferDirectCapability      = "room.transfer.direct.v1"
+	RoomTransferE2EECapability        = "room.transfer.e2ee.v2"
+	RoomTransferProtectionScheme      = "btr.object.chunk.aead.v1"
+	RoomStorageSchemaVersion          = "room-storage-transfer/v2"
+	RoomStorageCapability             = "room.transfer.storage.v2"
+	RoomStorageProtectionScheme       = "btr.object.transport.tls.v1"
+
 	RoomTransferLeaseRenewalCapability = "room.transfer.lease_renewal.v1"
-	RoomTransferStreamRelayCapability  = "room.transfer.stream_relay.v1"
-	TunnelLeaseRoleSourceRead          = "source_read"
-	TunnelLeaseRoleTargetWrite         = "target_write"
-	RoomObjectStorageTargetKind        = "object_storage"
+
+	RoomTransferStreamRelayCapability = "room.transfer.stream_relay.v1"
+	TunnelLeaseRoleSourceRead         = "source_read"
+	TunnelLeaseRoleTargetWrite        = "target_write"
+
+	RoomObjectStorageTargetKind = "object_storage"
 )
 
-// TransferAuthenticatedPartCapability executes authenticated_part_v1 and
-// authenticated_form_v1 transfer destinations.
 const TransferAuthenticatedPartCapability = "transfer.authenticated_part.v1"
 
-// TransferSourceDigestCapability executes transfer.source_digest workloads: one
-// streaming read of a whole source object hashed with SHA-1 and SHA-256.
 const TransferSourceDigestCapability = "transfer.source_digest.v1"
 
 type RoomTransferProtection struct {
@@ -181,7 +180,6 @@ type TunnelLeaseIntent struct {
 	Signature                string `json:"signature"`
 }
 
-// Deadline parses expiry without rewriting the signed wire representation.
 func (intent TunnelLeaseIntent) Deadline() (time.Time, error) {
 	return time.Parse(time.RFC3339Nano, intent.ExpiresAt)
 }
@@ -255,8 +253,6 @@ type SourceFailureReceipt struct {
 	AgentSignature string    `json:"agent_signature"`
 }
 
-// TargetFailureReceipt is the target agent's signed attestation that it could
-// not persist a delivered chunk locally.
 type TargetFailureReceipt struct {
 	ReceiptID      string    `json:"receipt_id"`
 	TransferID     string    `json:"transfer_id"`

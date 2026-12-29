@@ -13,8 +13,9 @@ import (
 )
 
 const (
-	eventQueueLimit   = 4096
-	maxCommandBytes   = 128 << 10
+	eventQueueLimit = 4096
+	maxCommandBytes = 128 << 10
+
 	eventBufferHigh   = 1 << 20
 	eventBufferLow    = 256 << 10
 	eventDrainTimeout = 10 * time.Second
@@ -51,15 +52,17 @@ func header(eventType string) mediacontracts.EventHeader {
 type eventChannel struct {
 	dc *webrtc.DataChannel
 
-	mu       sync.Mutex
-	seq      int64
-	queue    [][]byte
-	ready    bool
-	closed   bool
-	signal   chan struct{}
-	low      chan struct{}
+	mu     sync.Mutex
+	seq    int64
+	queue  [][]byte
+	ready  bool
+	closed bool
+	signal chan struct{}
+	low    chan struct{}
+
 	overflow func()
-	logf     func(format string, args ...any)
+
+	logf func(format string, args ...any)
 }
 
 func newEventChannel(dc *webrtc.DataChannel, overflow func(), logf func(string, ...any)) *eventChannel {
@@ -171,6 +174,7 @@ func (c *eventChannel) close() {
 
 func (c *eventChannel) loop() {
 	defer func() {
+
 		if value := recover(); value != nil {
 			if c.logf != nil {
 				c.logf("sfu: recovered panic in the event channel: %v\n%s", value, debug.Stack())

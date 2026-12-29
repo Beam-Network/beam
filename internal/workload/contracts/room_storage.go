@@ -6,16 +6,28 @@ import (
 	"time"
 )
 
+const RoomSourceWindowChunks = 4
+
 const roomBufferOverheadBytes = int64(32 << 20)
 
-// RoomBufferMemoryBytes reserves one source chunk plus transport overhead.
-// Chunk policy belongs to Core; worker memory admission bounds buffering.
 func RoomBufferMemoryBytes(fileSize, chunkSize int64) int64 {
 	payload := min(fileSize, chunkSize)
-	if payload <= 0 || payload > math.MaxInt64-roomBufferOverheadBytes {
+	if payload <= 0 {
 		return 0
 	}
-	return payload + roomBufferOverheadBytes
+	chunks := min(int64(RoomSourceWindowChunks), (fileSize+payload-1)/payload)
+	if payload > (math.MaxInt64-roomBufferOverheadBytes)/chunks {
+		return 0
+	}
+	return chunks*payload + roomBufferOverheadBytes
+}
+
+func RoomSourceWindow(fileSize, chunkSize, reservedBytes int64) int64 {
+	payload := min(fileSize, chunkSize)
+	if payload <= 0 || reservedBytes < roomBufferOverheadBytes+payload {
+		return 0
+	}
+	return min(int64(RoomSourceWindowChunks), (reservedBytes-roomBufferOverheadBytes)/payload)
 }
 
 func RoomStorageSourceMemoryBytes(fileSize, chunkSize int64) int64 {
@@ -26,8 +38,6 @@ func RoomStorageSourceMemoryBytes(fileSize, chunkSize int64) int64 {
 	return 2*payload + roomBufferOverheadBytes
 }
 
-// These counters measure admitted source payloads, independently of fanout.
-// Wire bytes include the MLS envelope when present; payload bytes do not.
 type SourceReadEvidence struct {
 	ChunkIndex   int64 `json:"chunk_index"`
 	ReadCount    int64 `json:"read_count"`
@@ -51,9 +61,6 @@ func (read SourceReadEvidence) Validate(fileSize, chunkSize, start, end int64, p
 	return nil
 }
 
-// StorageLease is an immutable endpoint identity. The lease endpoint redeems
-// short-lived provider routes; neither credentials nor provider URLs belong in
-// durable assignments or checkpoints.
 type StorageLease struct {
 	MemberID   string `json:"member_id"`
 	ResourceID string `json:"resource_id"`
@@ -83,8 +90,6 @@ type StorageRouteRequest struct {
 	ChunkIndex    int64  `json:"chunk_index"`
 }
 
-// StorageRoute exists only while executing one chunk. Provider-specific route
-// signing and multipart preparation remain owned by the credential adapter.
 type StorageRoute struct {
 	ChunkIndex int64        `json:"chunk_index"`
 	Offset     int64        `json:"offset"`
@@ -95,8 +100,6 @@ type StorageRoute struct {
 	UploadID   string       `json:"upload_id,omitempty"`
 }
 
-// StorageRangeResult records worker-observed delivery evidence. It is not a
-// final receipt: Core requires provider verification and upload finalization.
 type StorageRangeResult struct {
 	LeaseID     string    `json:"lease_id"`
 	MemberID    string    `json:"member_id"`

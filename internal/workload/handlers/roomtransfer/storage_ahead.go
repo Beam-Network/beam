@@ -12,6 +12,7 @@ const routeReuseMargin = 5 * time.Second
 type sourceAhead struct {
 	index    int64
 	read     bool
+	wait     routeWait
 	cancel   context.CancelFunc
 	done     chan struct{}
 	route    contracts.StorageRoute
@@ -26,7 +27,7 @@ func (h *Handler) startSourceAhead(ctx context.Context, active *session, workerI
 	go func() {
 		defer close(ahead.done)
 		transfer := active.current()
-		ahead.route, ahead.err = resolveStorageRoute(ctx, h.storageClient, transfer, workerID, transfer.SourceLease, index, "", h.now())
+		ahead.route, ahead.err = resolveStorageRoute(ctx, h.storageClient, transfer, workerID, transfer.SourceLease, index, "", h.now(), &ahead.wait)
 		if ahead.err == nil && read {
 			ahead.payload, ahead.evidence, ahead.err = readStorageRoute(ctx, h.storageClient, transfer, ahead.route, index, h.now)
 		}
@@ -43,7 +44,7 @@ func (a *sourceAhead) stop() {
 }
 
 func (h *Handler) sourceChunk(ctx context.Context, active *session, workerID string, index int64,
-	ahead *sourceAhead) ([]byte, contracts.StorageRangeResult, error) {
+	ahead *sourceAhead, wait *routeWait) ([]byte, contracts.StorageRangeResult, error) {
 	if ahead != nil && ahead.index == index {
 		<-ahead.done
 		ahead.cancel()
@@ -56,7 +57,8 @@ func (h *Handler) sourceChunk(ctx context.Context, active *session, workerID str
 	} else {
 		ahead.stop()
 	}
-	return readStorageChunk(ctx, h.storageClient, active.current(), workerID, index, h.now)
+	wait.started = routeBusy.now()
+	return readStorageChunk(ctx, h.storageClient, active.current(), workerID, index, h.now, wait)
 }
 
 func nextUndelivered(resume checkpointValue, transfer contracts.RoomTransfer, from int64) (int64, bool) {

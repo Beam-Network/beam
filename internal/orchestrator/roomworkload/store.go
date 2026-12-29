@@ -10,12 +10,21 @@ import (
 )
 
 type MemoryStore[D, U, I, C, P, R any] struct {
-	mu      sync.RWMutex
-	records map[string]Record[D, U, I, C, P, R]
+	mu        sync.RWMutex
+	records   map[string]Record[D, U, I, C, P, R]
+	workloads map[string]workloadLocation
 }
 
+type workloadLocation struct {
+	definitionID string
+	unitID       string
+}
+
+const maxRetainedDeliveredWorkloads = 256
+
 func NewMemoryStore[D, U, I, C, P, R any]() *MemoryStore[D, U, I, C, P, R] {
-	return &MemoryStore[D, U, I, C, P, R]{records: make(map[string]Record[D, U, I, C, P, R])}
+	return &MemoryStore[D, U, I, C, P, R]{records: make(map[string]Record[D, U, I, C, P, R]),
+		workloads: make(map[string]workloadLocation)}
 }
 
 func (s *MemoryStore[D, U, I, C, P, R]) Get(key string) (Record[D, U, I, C, P, R], bool) {
@@ -30,9 +39,19 @@ func (s *MemoryStore[D, U, I, C, P, R]) Put(value Record[D, U, I, C, P, R]) erro
 		return errors.New("room workload definition id is required")
 	}
 	s.mu.Lock()
+	if previous, exists := s.records[value.Definition.ID]; exists {
+		removeWorkloadIndex(s.workloads, previous)
+	}
 	s.records[value.Definition.ID] = cloneRecord(value)
+	indexWorkloads(s.workloads, value)
 	s.mu.Unlock()
 	return nil
+}
+
+func (s *MemoryStore[D, U, I, C, P, R]) FindByWorkload(key string) (Record[D, U, I, C, P, R], string, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return lookupWorkload(s.records, s.workloads, key)
 }
 
 func (s *MemoryStore[D, U, I, C, P, R]) List() []Record[D, U, I, C, P, R] {
@@ -42,9 +61,12 @@ func (s *MemoryStore[D, U, I, C, P, R]) List() []Record[D, U, I, C, P, R] {
 }
 
 type FileStore[D, U, I, C, P, R any] struct {
-	mu      sync.RWMutex
-	path    string
-	records map[string]Record[D, U, I, C, P, R]
+	mu         sync.RWMutex
+	path       string
+	records    map[string]Record[D, U, I, C, P, R]
+	workloads  map[string]workloadLocation
+	operations int
+	compacting bool
 }
 
 type fileSnapshot[D, U, I, C, P, R any] struct {
@@ -56,13 +78,14 @@ func OpenFileStore[D, U, I, C, P, R any](path string) (*FileStore[D, U, I, C, P,
 	if path == "" {
 		return nil, errors.New("room workload state path is required")
 	}
-	store := &FileStore[D, U, I, C, P, R]{path: path, records: make(map[string]Record[D, U, I, C, P, R])}
+	store := &FileStore[D, U, I, C, P, R]{path: path, records: make(map[string]Record[D, U, I, C, P, R]),
+		workloads: make(map[string]workloadLocation)}
 	encoded, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			return nil, err
 		}
-		return store, nil
+		return store, store.replayJournal()
 	}
 	if err != nil {
 		return nil, err
@@ -77,7 +100,7 @@ func OpenFileStore[D, U, I, C, P, R any](path string) (*FileStore[D, U, I, C, P,
 	if snapshot.Records != nil {
 		store.records = snapshot.Records
 	}
-	return store, nil
+	return store, store.replayJournal()
 }
 
 func (s *FileStore[D, U, I, C, P, R]) Get(key string) (Record[D, U, I, C, P, R], bool) {
@@ -85,6 +108,12 @@ func (s *FileStore[D, U, I, C, P, R]) Get(key string) (Record[D, U, I, C, P, R],
 	defer s.mu.RUnlock()
 	value, ok := s.records[key]
 	return cloneRecord(value), ok
+}
+
+func (s *FileStore[D, U, I, C, P, R]) FindByWorkload(key string) (Record[D, U, I, C, P, R], string, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return lookupWorkload(s.records, s.workloads, key)
 }
 
 func (s *FileStore[D, U, I, C, P, R]) Put(value Record[D, U, I, C, P, R]) error {
@@ -95,7 +124,7 @@ func (s *FileStore[D, U, I, C, P, R]) Put(value Record[D, U, I, C, P, R]) error 
 	defer s.mu.Unlock()
 	previous, existed := s.records[value.Definition.ID]
 	s.records[value.Definition.ID] = cloneRecord(value)
-	if err := s.persist(); err != nil {
+	if err := s.appendLocked(value); err != nil {
 		if existed {
 			s.records[value.Definition.ID] = previous
 		} else {
@@ -103,7 +132,46 @@ func (s *FileStore[D, U, I, C, P, R]) Put(value Record[D, U, I, C, P, R]) error 
 		}
 		return err
 	}
+	if existed {
+		removeWorkloadIndex(s.workloads, previous)
+	}
+	indexWorkloads(s.workloads, value)
+	before := len(s.records)
+	s.records = compactDeliveredWorkloads(s.records, maxRetainedDeliveredWorkloads)
+	if len(s.records) != before {
+		s.rebuildIndex()
+	}
+	if s.operations >= roomCompactionOperations && !s.compacting {
+		s.startCompactionLocked()
+	}
 	return nil
+}
+
+func indexWorkloads[D, U, I, C, P, R any](index map[string]workloadLocation, value Record[D, U, I, C, P, R]) {
+	for unitID, attempt := range value.Attempts {
+		if attempt.WorkloadKey != "" {
+			index[attempt.WorkloadKey] = workloadLocation{definitionID: value.Definition.ID, unitID: unitID}
+		}
+	}
+}
+
+func removeWorkloadIndex[D, U, I, C, P, R any](index map[string]workloadLocation, value Record[D, U, I, C, P, R]) {
+	for _, attempt := range value.Attempts {
+		delete(index, attempt.WorkloadKey)
+	}
+}
+
+func lookupWorkload[D, U, I, C, P, R any](records map[string]Record[D, U, I, C, P, R],
+	index map[string]workloadLocation, key string) (Record[D, U, I, C, P, R], string, bool) {
+	location, found := index[key]
+	if found {
+		record, exists := records[location.definitionID]
+		if exists && record.Attempts[location.unitID].WorkloadKey == key {
+			return cloneRecord(record), location.unitID, true
+		}
+	}
+	var zero Record[D, U, I, C, P, R]
+	return zero, "", false
 }
 
 func (s *FileStore[D, U, I, C, P, R]) List() []Record[D, U, I, C, P, R] {
@@ -112,41 +180,49 @@ func (s *FileStore[D, U, I, C, P, R]) List() []Record[D, U, I, C, P, R] {
 	return sortedRecords(s.records)
 }
 
-func (s *FileStore[D, U, I, C, P, R]) persist() error {
-	directory := filepath.Dir(s.path)
-	if err := os.MkdirAll(directory, 0o700); err != nil {
-		return err
+func (s *FileStore[D, U, I, C, P, R]) rebuildIndex() {
+	s.workloads = make(map[string]workloadLocation)
+	for _, record := range s.records {
+		indexWorkloads(s.workloads, record)
 	}
-	file, err := os.CreateTemp(directory, ".room-workloads-*.tmp")
-	if err != nil {
-		return err
+}
+
+func compactDeliveredWorkloads[D, U, I, C, P, R any](records map[string]Record[D, U, I, C, P, R], limit int) map[string]Record[D, U, I, C, P, R] {
+	terminal := make([]string, 0)
+	for key, record := range records {
+		if !record.UpstreamDelivered {
+			continue
+		}
+		allTerminal := true
+		for _, attempt := range record.Attempts {
+			if attempt.State != AttemptCompleted && attempt.State != AttemptFailed && attempt.State != AttemptCancelled {
+				allTerminal = false
+				break
+			}
+		}
+		if allTerminal {
+			terminal = append(terminal, key)
+		}
 	}
-	temporary := file.Name()
-	defer os.Remove(temporary)
-	if err := file.Chmod(0o600); err != nil {
-		file.Close()
-		return err
+	limit = max(0, limit)
+	if len(terminal) <= limit {
+		return records
 	}
-	if err := json.NewEncoder(file).Encode(fileSnapshot[D, U, I, C, P, R]{Version: 1, Records: s.records}); err != nil {
-		file.Close()
-		return err
+	sort.Slice(terminal, func(i, j int) bool {
+		left, right := records[terminal[i]], records[terminal[j]]
+		if left.UpdatedAt.Equal(right.UpdatedAt) {
+			return terminal[i] > terminal[j]
+		}
+		return left.UpdatedAt.After(right.UpdatedAt)
+	})
+	compacted := make(map[string]Record[D, U, I, C, P, R], len(records)-(len(terminal)-limit))
+	for key, record := range records {
+		compacted[key] = record
 	}
-	if err := file.Sync(); err != nil {
-		file.Close()
-		return err
+	for _, key := range terminal[limit:] {
+		delete(compacted, key)
 	}
-	if err := file.Close(); err != nil {
-		return err
-	}
-	if err := os.Rename(temporary, s.path); err != nil {
-		return err
-	}
-	handle, err := os.Open(directory)
-	if err != nil {
-		return err
-	}
-	defer handle.Close()
-	return handle.Sync()
+	return compacted
 }
 
 func cloneRecord[D, U, I, C, P, R any](value Record[D, U, I, C, P, R]) Record[D, U, I, C, P, R] {

@@ -41,6 +41,7 @@ func (c *tagCache) tag(body []byte, tag string) []byte {
 		return body
 	}
 	form := c.form(body)
+
 	tagged := make([]byte, len(form.tagged))
 	copy(tagged, form.tagged)
 	for _, offset := range form.offsets {
@@ -61,6 +62,7 @@ func (c *tagCache) form(body []byte) *taggedPlaylist {
 	}
 	c.mu.Unlock()
 	form := &taggedPlaylist{key: key, body: body, tagged: []byte(mc.TagMediaPlaylist(string(body), tagPlaceholder))}
+
 	other := mc.TagMediaPlaylist(string(body), tagOther)
 	for at := 0; at < len(form.tagged); at++ {
 		if form.tagged[at] != other[at] {

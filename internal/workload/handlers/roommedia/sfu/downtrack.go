@@ -17,14 +17,15 @@ type DownTrack struct {
 	id   string
 	kind webrtc.RTPCodecType
 
-	bindMu       sync.Mutex
-	bound        bool
-	ssrc         uint32
-	writer       webrtc.TrackLocalWriter
-	payloads     map[string]webrtc.PayloadType
-	clockRate    uint32
-	idDD         uint8
-	idAudio      uint8
+	bindMu    sync.Mutex
+	bound     bool
+	ssrc      uint32
+	writer    webrtc.TrackLocalWriter
+	payloads  map[string]webrtc.PayloadType
+	clockRate uint32
+	idDD      uint8
+	idAudio   uint8
+
 	payloadMime  string
 	payloadType  webrtc.PayloadType
 	payloadKnown bool
@@ -42,7 +43,8 @@ type DownTrack struct {
 	targetReason   string
 	current        int
 	source         *Source
-	layers         atomic.Uint32
+
+	layers atomic.Uint32
 
 	started      bool
 	highestIn    uint16
@@ -59,7 +61,8 @@ type DownTrack struct {
 	vp8TL0Offset uint8
 	vp8TL0Out    uint8
 
-	writeFailed        bool
+	writeFailed bool
+
 	receiverKeyframeAt int64
 	keyframeSuppressed int64
 
@@ -68,7 +71,8 @@ type DownTrack struct {
 	ddFrameOut  uint16
 	lastLayer   [2]int
 	lastForward int64
-	forwards    [2]trackForwards
+
+	forwards [2]trackForwards
 
 	lastPT     uint8
 	frameEnded bool
@@ -400,6 +404,7 @@ func (d *DownTrack) write(layer *Layer, source *Source, packet *rtp.Packet, meta
 		return
 	}
 	if d.conn != nil && d.conn.suspended.Load() {
+
 		d.current, d.source = -1, nil
 		d.noteLayersLocked()
 		return
@@ -514,6 +519,7 @@ func (d *DownTrack) forwardLocked(packet *rtp.Packet, meta *PacketMeta, now time
 	if !ok {
 		return
 	}
+
 	offset, numbered := d.seqOffsetFor(packet.SequenceNumber)
 	if !numbered {
 		return
@@ -575,6 +581,7 @@ func (d *DownTrack) forwardLocked(packet *rtp.Packet, meta *PacketMeta, now time
 	d.lastOutNanos = now.UnixNano()
 	d.lastForward = d.lastOutNanos
 	d.noteForwarded(d.lastOutNanos)
+
 	d.conn.sent(now, written, header.MarshalSize()+len(payload))
 }
 

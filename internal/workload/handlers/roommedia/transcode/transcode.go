@@ -21,18 +21,25 @@ import (
 )
 
 type Role struct {
-	env          *broadcast.Env
-	node         *broadcast.Node
-	ladder       *mc.TranscodeLadder
-	partMS       int64
-	outputs      map[string]*output
-	order        []*output
-	plan         *encoderPlan
-	device       int
+	env     *broadcast.Env
+	node    *broadcast.Node
+	ladder  *mc.TranscodeLadder
+	partMS  int64
+	outputs map[string]*output
+	order   []*output
+
+	plan *encoderPlan
+
+	device int
+
 	composeSlots int
-	source       bool
-	segmentMS    int64
-	targetMS     int64
+
+	source    bool
+	segmentMS int64
+
+	targetMS int64
+
+	metrics *encoderMetrics
 
 	timeline timeline
 }
@@ -83,6 +90,7 @@ func Validate(topology *mc.Topology) error {
 		}
 	}
 	if mc.IsSourceLadder(topology.Ladder) {
+
 		if topology.DeliveryProfile != mc.DeliveryBroadcast {
 			return errors.New("a source ladder is transcoded in broadcast sessions only")
 		}
@@ -99,7 +107,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		return err
 	}
 	role := &Role{env: env, node: env.Node, ladder: topology.Ladder, partMS: 500, outputs: map[string]*output{}, device: -1,
-		source: mc.IsSourceLadder(topology.Ladder)}
+		source: mc.IsSourceLadder(topology.Ladder), metrics: newEncoderMetrics(topology.Ladder)}
 	if topology.Packaging != nil {
 		role.partMS = topology.Packaging.PartMS
 		role.segmentMS = topology.Packaging.SegmentMS
@@ -129,21 +137,24 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 			out.closeAll()
 		}
 	}()
+
 	remove := env.Router.Handle(&broadcast.Route{Kind: broadcast.RoutePull, SessionID: role.node.SessionID, Node: role.node,
 		Match: func(rest string) bool { return rest != "" && (rest != "source" || role.source) }, Handler: http.HandlerFunc(role.pull)})
 	defer remove()
 	role.announce()
+	env.Metrics = role.metrics.fill
 	go env.RunLoad(ctx, 2*time.Second, role.announce)
 
 	backoff := time.Second
 	for ctx.Err() == nil {
+		changed := role.node.Changed()
 		if _, present := role.node.Self(); !present {
 			return nil
 		}
 		parent, ok := role.node.Parent()
 		if !ok || len(parent.Endpoints) == 0 {
 			role.node.NoteParentWait("pull")
-			if !role.waitChange(ctx, 10*time.Second) {
+			if !waitChange(ctx, changed, 10*time.Second) {
 				return nil
 			}
 			continue
@@ -182,11 +193,11 @@ func (r *Role) encoded(renditionID string) func(time.Duration) {
 	return func(duration time.Duration) { r.env.Usage.Reporter().AddRendition(renditionID, class, duration) }
 }
 
-func (r *Role) waitChange(ctx context.Context, limit time.Duration) bool {
+func waitChange(ctx context.Context, changed <-chan struct{}, limit time.Duration) bool {
 	select {
 	case <-ctx.Done():
 		return false
-	case <-r.node.Changed():
+	case <-changed:
 	case <-time.After(limit):
 	}
 	return true
@@ -197,23 +208,11 @@ func (r *Role) announce() {
 }
 
 func (r *Role) parentWatch(ctx context.Context, parent mc.TopologyNode) (context.Context, context.CancelFunc) {
-	runCtx, cancel := context.WithCancel(ctx)
-	go func() {
-		for {
-			select {
-			case <-runCtx.Done():
-				return
-			case <-r.node.Changed():
-				current, ok := r.node.Parent()
-				if !ok || current.NodeID != parent.NodeID || broadcast.Endpoint(current, "pull") != broadcast.Endpoint(parent, "pull") ||
-					broadcast.Endpoint(current, "whep") != broadcast.Endpoint(parent, "whep") {
-					cancel()
-					return
-				}
-			}
-		}
-	}()
-	return runCtx, cancel
+	return r.node.WatchView(ctx, func() bool {
+		current, ok := r.node.Parent()
+		return ok && current.NodeID == parent.NodeID && broadcast.Endpoint(current, "pull") == broadcast.Endpoint(parent, "pull") &&
+			broadcast.Endpoint(current, "whep") == broadcast.Endpoint(parent, "whep")
+	})
 }
 
 func (r *Role) runFromIngest(ctx context.Context, parent mc.TopologyNode) error {
@@ -242,6 +241,7 @@ func (r *Role) runFromIngest(ctx context.Context, parent mc.TopologyNode) error 
 	if r.source {
 		return r.runSource(runCtx, body)
 	}
+
 	var probed bytes.Buffer
 	probe := &mpegts.Reader{R: io.TeeReader(io.LimitReader(body, 8<<20), &probed)}
 	if err := probe.Initialize(); err != nil {
@@ -268,11 +268,14 @@ func (r *Role) encode(ctx context.Context, input io.Reader, plan inputPlan) erro
 		plan := planEncoders(r.ladder, config, GPUAvailable(config))
 		first, err := acquireEncoder(config, plan.sessions, -1)
 		if err != nil {
+
 			plan = planEncoders(r.ladder, config, false)
 			first, _ = acquireEncoder(config, 0, -1)
 		}
+
 		r.plan, lease = &plan, first
 	} else {
+
 		var err error
 		lease, err = acquireEncoderWaiting(ctx, config, r.plan.sessions, r.device)
 		if err != nil {
@@ -289,8 +292,10 @@ func (r *Role) encode(ctx context.Context, input io.Reader, plan inputPlan) erro
 	process, err := startFFmpeg(runCtx, config, args, lease)
 	if err != nil {
 		lease.release()
+		r.metrics.exited(ctx, err)
 		return fmt.Errorf("start ffmpeg: %w", err)
 	}
+
 	defer func() { lease.releaseAfterRemoval(process.removeErr, process.remove, log.Printf) }()
 	copyDone := make(chan error, 1)
 	go func() {
@@ -298,8 +303,11 @@ func (r *Role) encode(ctx context.Context, input io.Reader, plan inputPlan) erro
 		_ = process.stdin.Close()
 		copyDone <- err
 	}()
+	r.metrics.runStarted(time.Now())
 	demuxErr := r.demux(process.stdout, r.startRun())
 	stopErr := process.stop()
+	r.metrics.runEnded(time.Now())
+	r.metrics.exited(ctx, stopErr)
 	cancel()
 	if demuxErr != nil && !errors.Is(demuxErr, io.EOF) {
 		return demuxErr
@@ -309,6 +317,7 @@ func (r *Role) encode(ctx context.Context, input io.Reader, plan inputPlan) erro
 
 type runFragmenter interface {
 	end() int64
+
 	finish(end int64)
 }
 
@@ -337,6 +346,7 @@ func (r *Role) demux(stdout io.Reader, offset int64) error {
 			onAU := func(pts, dts int64, au [][]byte) error {
 				fragmenter.write(pts+offset, dts+offset, au)
 				r.timeline.observe(dts + offset)
+				r.metrics.frame(out.id, time.Now())
 				return nil
 			}
 			if isH265 {

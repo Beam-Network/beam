@@ -84,6 +84,11 @@ type Service struct {
 	closeOnce  sync.Once
 	sessionMu  sync.Mutex
 	sessions   map[string]*muxSession
+
+	dialedOut map[string]dialOutState
+
+	dialing   map[string]chan struct{}
+	startOnce sync.Once
 }
 
 type acceptWaiter struct {
@@ -118,6 +123,7 @@ func NewService(identity domain.Identity, privateKey ed25519.PrivateKey, table *
 			},
 		},
 		active: make(map[string]map[*Conn]struct{}), sessions: make(map[string]*muxSession), waiters: make(map[uint64]*acceptWaiter),
+		dialedOut: make(map[string]dialOutState), dialing: make(map[string]chan struct{}),
 		errors: make(chan error, 16), closed: make(chan struct{}),
 	}, nil
 }
@@ -137,12 +143,18 @@ func (s *Service) Listen(ctx context.Context, address string) (string, error) {
 	s.listener = tlsListener
 	s.mu.Unlock()
 	go s.acceptLoop(ctx, tlsListener)
-	go s.reconcile(ctx)
-	go func() {
-		<-ctx.Done()
-		_ = s.Close()
-	}()
+	s.Start(ctx)
 	return tlsListener.Addr().String(), nil
+}
+
+func (s *Service) Start(ctx context.Context) {
+	s.startOnce.Do(func() {
+		go s.reconcile(ctx)
+		go func() {
+			<-ctx.Done()
+			_ = s.Close()
+		}()
+	})
 }
 
 func (s *Service) Accept(ctx context.Context) (*Conn, error) {
@@ -248,6 +260,26 @@ func (s *Service) Revoke(revocation Revocation) error {
 }
 
 func (s *Service) Plans() []Plan { return s.table.Plans() }
+
+func (s *Service) LinkRule(circuitID, peerNodeID string) (LinkRule, bool) {
+	plan, ok := s.table.Plan(circuitID)
+	if !ok {
+		return LinkDial, false
+	}
+	self, selfOK := plan.Peer(s.identity.NodeID)
+	peer, peerOK := plan.Peer(peerNodeID)
+	if !selfOK || !peerOK {
+		return LinkDial, false
+	}
+	if _, relayed := plan.Relay(self.NodeID, peer.NodeID); relayed {
+
+		if self.NodeID < peer.NodeID {
+			return LinkDial, true
+		}
+		return LinkWait, true
+	}
+	return DialRule(self, peer), true
+}
 
 func (s *Service) Close() error {
 	var closeErr error
@@ -404,12 +436,15 @@ func (s *Service) reconcile(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
+		case <-s.closed:
+			return
 		case now := <-ticker.C:
 			for _, plan := range s.table.Plans() {
 				if !now.Before(plan.ExpiresAt) {
 					s.closeCircuit(plan.CircuitID)
 				}
 			}
+			s.dialOut(ctx, now)
 		}
 	}
 }
@@ -452,3 +487,12 @@ func validateOpenRequest(request OpenRequest) error {
 }
 
 var _ Controller = (*Service)(nil)
+
+func (s *Service) isClosed() bool {
+	select {
+	case <-s.closed:
+		return true
+	default:
+		return false
+	}
+}

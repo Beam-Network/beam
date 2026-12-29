@@ -105,6 +105,7 @@ func (c *rateController) onDelayStats(ds DelayStats) {
 
 	switch c.delayStats.State {
 	case stateHold:
+
 	case stateIncrease:
 		c.target = clampInt(c.increase(now), c.minBitrate, c.maxBitrate)
 		next = DelayStats{

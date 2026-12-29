@@ -15,27 +15,36 @@ import (
 )
 
 type MediaMessage struct {
-	Type        string
-	Payload     json.RawMessage
-	expires     time.Time
-	final       bool
+	Type    string
+	Payload json.RawMessage
+
+	expires time.Time
+
+	final bool
+
 	periodStart time.Time
-	describe    string
-	panics      int
+
+	describe string
+
+	panics int
 }
 
 const MediaUsageReportMaxAge = 6 * time.Hour
 
 const (
 	mediaControlRetryWindow = 10 * time.Minute
-	mediaRetryMaxBackoff    = time.Minute
-	mediaSendPanicLimit     = 2
-	mediaUpstreamSenders    = 4
 
-	mediaUpstreamMaxBytes       = 256 << 20
-	mediaWorkerMaxBytes         = 64 << 20
-	mediaLaneMaxMessages        = 1024
-	mediaLaneMaxBytes           = 16 << 20
+	mediaRetryMaxBackoff = time.Minute
+
+	mediaSendPanicLimit = 2
+
+	mediaUpstreamSenders = 4
+
+	mediaUpstreamMaxBytes = 256 << 20
+	mediaWorkerMaxBytes   = 64 << 20
+	mediaLaneMaxMessages  = 1024
+	mediaLaneMaxBytes     = 16 << 20
+
 	mediaUsageLaneMaxBytes      = 48 << 20
 	mediaUsageLaneSpan          = time.Hour
 	mediaUsageLaneMaxMessages   = 240
@@ -47,8 +56,9 @@ const (
 )
 
 type MediaRefusal struct {
-	Type      string
-	Reason    string
+	Type   string
+	Reason string
+
 	Transient bool
 }
 
@@ -319,6 +329,7 @@ func (n *mediaNodes) forwardUpstream(ctx context.Context, life *mediaLife, send 
 	slots := make(chan struct{}, mediaUpstreamSenders)
 	var group sync.WaitGroup
 	defer group.Wait()
+
 	var held *mediaLane
 	defer func() {
 		if value := recover(); value != nil {
@@ -376,6 +387,7 @@ func (n *mediaNodes) sendUpstream(ctx context.Context, life *mediaLife, lane *me
 	defer func() {
 		if value := recover(); value != nil {
 			if !settled {
+
 				settled = true
 				head, dropped := upstream.settlePanicked(lane, upstreamBackoff(lastBackoff), n.now())
 				if dropped {

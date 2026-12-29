@@ -1,0 +1,257 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "hash fanout 2 on the ring of SHA-256 points: 5 senders to 3 receivers (at most 4 pairs each), a role to itself (at most 2 each), within a group, and a reverse of a hash lane.",
+	"directory": {
+		"seats": [
+			{
+				"seat_id": "a/0",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "0"
+				}
+			},
+			{
+				"seat_id": "a/1",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "1"
+				}
+			},
+			{
+				"seat_id": "a/2",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "0"
+				}
+			},
+			{
+				"seat_id": "a/3",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "1"
+				}
+			},
+			{
+				"seat_id": "a/4",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "0"
+				}
+			},
+			{
+				"seat_id": "b/0",
+				"role": "b",
+				"shard": null,
+				"groups": {}
+			},
+			{
+				"seat_id": "b/1",
+				"role": "b",
+				"shard": null,
+				"groups": {}
+			},
+			{
+				"seat_id": "b/2",
+				"role": "b",
+				"shard": null,
+				"groups": {}
+			}
+		],
+		"shards": {}
+	},
+	"streams": {
+		"ab": {
+			"from": "a",
+			"to": "b",
+			"pair": {
+				"hash": {
+					"fanout": 2
+				}
+			}
+		},
+		"aa": {
+			"from": "a",
+			"to": "a",
+			"pair": {
+				"hash": {
+					"fanout": 2
+				}
+			}
+		},
+		"aa-within": {
+			"from": "a",
+			"to": "a",
+			"pair": {
+				"hash": {
+					"fanout": 1
+				},
+				"within": "g"
+			}
+		},
+		"ba": {
+			"from": "b",
+			"to": "a",
+			"pair": {
+				"reverse": "ab"
+			}
+		}
+	},
+	"expect": {
+		"pairs": {
+			"ab": [
+				[
+					"a/0",
+					"b/1"
+				],
+				[
+					"a/0",
+					"b/2"
+				],
+				[
+					"a/1",
+					"b/0"
+				],
+				[
+					"a/1",
+					"b/1"
+				],
+				[
+					"a/2",
+					"b/0"
+				],
+				[
+					"a/2",
+					"b/2"
+				],
+				[
+					"a/3",
+					"b/0"
+				],
+				[
+					"a/3",
+					"b/2"
+				],
+				[
+					"a/4",
+					"b/0"
+				],
+				[
+					"a/4",
+					"b/2"
+				]
+			],
+			"aa": [
+				[
+					"a/0",
+					"a/2"
+				],
+				[
+					"a/0",
+					"a/4"
+				],
+				[
+					"a/1",
+					"a/0"
+				],
+				[
+					"a/1",
+					"a/3"
+				],
+				[
+					"a/2",
+					"a/1"
+				],
+				[
+					"a/2",
+					"a/4"
+				],
+				[
+					"a/3",
+					"a/0"
+				],
+				[
+					"a/3",
+					"a/2"
+				],
+				[
+					"a/4",
+					"a/1"
+				],
+				[
+					"a/4",
+					"a/3"
+				]
+			],
+			"aa-within": [
+				[
+					"a/0",
+					"a/2"
+				],
+				[
+					"a/1",
+					"a/3"
+				],
+				[
+					"a/2",
+					"a/4"
+				],
+				[
+					"a/3",
+					"a/1"
+				],
+				[
+					"a/4",
+					"a/0"
+				]
+			],
+			"ba": [
+				[
+					"b/0",
+					"a/1"
+				],
+				[
+					"b/0",
+					"a/2"
+				],
+				[
+					"b/0",
+					"a/3"
+				],
+				[
+					"b/0",
+					"a/4"
+				],
+				[
+					"b/1",
+					"a/0"
+				],
+				[
+					"b/1",
+					"a/1"
+				],
+				[
+					"b/2",
+					"a/0"
+				],
+				[
+					"b/2",
+					"a/2"
+				],
+				[
+					"b/2",
+					"a/3"
+				],
+				[
+					"b/2",
+					"a/4"
+				]
+			]
+		},
+		"max_degree": 6
+	}
+}

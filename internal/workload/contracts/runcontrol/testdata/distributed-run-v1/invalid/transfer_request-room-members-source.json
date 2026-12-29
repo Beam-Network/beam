@@ -1,0 +1,42 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "Room members only receive.",
+	"message_type": "transfer_request",
+	"payload": {
+		"transfer_request_id": "trq_out_1",
+		"run_id": "drun_7f3a9c",
+		"artifact": {
+			"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size_bytes": 1048576,
+			"media_type": "application/octet-stream",
+			"location": {
+				"kind": "seat-workspace",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"attempt_id": "att_1",
+				"path": "outputs/update.bin"
+			}
+		},
+		"from": {
+			"kind": "room-members",
+			"channel_id": "btr_channel_run7f3a9c",
+			"recipients": [
+				"btr_member_alice",
+				"btr_member_bob"
+			],
+			"retain_seconds": 604800
+		},
+		"to": [
+			{
+				"kind": "storage",
+				"storage_ref": "launcher:outputs/model"
+			}
+		],
+		"transport": "tr-transfer",
+		"deadline_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "from.kind"
+	}
+}

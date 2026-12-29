@@ -271,6 +271,7 @@ func (c *composer) logTrack(change string, track mc.Track) {
 
 func (c *composer) reselect() {
 	c.bindFeeds(c.wantedFeeds())
+
 	bound := map[string]string{}
 	for mid, trackID := range c.audioBinding {
 		if _, ok := c.tracks[trackID]; ok {
@@ -290,6 +291,7 @@ func (c *composer) reselect() {
 	}
 	sort.Strings(audio)
 	if total := len(bound) + len(audio); total > c.slotCount && c.slotCount < maxAudioSlots {
+
 		c.role.composeSlots = min(maxAudioSlots, (total+minAudioSlots-1)/minAudioSlots*minAudioSlots)
 		go c.failWith(fmt.Errorf("%d audio tracks: restarting the composition with %d slots", total, c.role.composeSlots))
 	}

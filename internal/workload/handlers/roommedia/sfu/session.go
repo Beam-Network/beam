@@ -14,14 +14,18 @@ import (
 )
 
 type Options struct {
-	SessionID        string
-	NodeID           string
-	Role             string
-	Factory          *APIFactory
-	ICE              ICEConfig
-	Usage            *usage.Reporter
-	SessionEvent     func(body any)
-	Admission        func(kind string) error
+	SessionID string
+	NodeID    string
+
+	Role    string
+	Factory *APIFactory
+	ICE     ICEConfig
+	Usage   *usage.Reporter
+
+	SessionEvent func(body any)
+
+	Admission func(kind string) error
+
 	ExternalSpeakers bool
 	PublisherGrace   time.Duration
 	Logf             func(format string, args ...any)
@@ -37,19 +41,21 @@ type ICEConfig struct {
 type Session struct {
 	opts Options
 
-	mu                sync.RWMutex
-	view              *mediacontracts.Topology
-	verifier          *mediacontracts.TokenVerifier
-	e2ee              bool
-	membersOnly       bool
-	children          map[string]bool
-	accepting         bool
-	draining          bool
-	participants      map[string]*Participant
-	identities        map[string]*Participant
-	tracks            map[string]*Track
-	publishers        map[string]*publisherConn
-	lostWHIPs         map[string]*publisherConn
+	mu           sync.RWMutex
+	view         *mediacontracts.Topology
+	verifier     *mediacontracts.TokenVerifier
+	e2ee         bool
+	membersOnly  bool
+	children     map[string]bool
+	accepting    bool
+	draining     bool
+	participants map[string]*Participant
+	identities   map[string]*Participant
+	tracks       map[string]*Track
+	publishers   map[string]*publisherConn
+
+	lostWHIPs map[string]*publisherConn
+
 	receiptGone       map[string]struct{}
 	subscribers       map[string]*subscriberConn
 	speakers          speakerDetector
@@ -61,11 +67,12 @@ type Session struct {
 	listenersDirty    bool
 	closed            bool
 
-	ingress  rateMeter
-	egress   rateMeter
-	limiter  ratelimit.Limiter
-	done     chan struct{}
-	once     sync.Once
+	ingress rateMeter
+	egress  rateMeter
+	limiter ratelimit.Limiter
+	done    chan struct{}
+	once    sync.Once
+
 	failed   chan struct{}
 	failOnce sync.Once
 	failure  error
@@ -73,16 +80,17 @@ type Session struct {
 }
 
 type Participant struct {
-	info         mediacontracts.Participant
-	remote       bool
-	whep         *subscriberConn
-	whips        map[string]*publisherConn
-	grants       map[string]grant
-	announced    bool
-	reported     bool
-	role         string
-	graceEnd     *time.Timer
-	nonce        string
+	info      mediacontracts.Participant
+	remote    bool
+	whep      *subscriberConn
+	whips     map[string]*publisherConn
+	grants    map[string]grant
+	announced bool
+	reported  bool
+	role      string
+	graceEnd  *time.Timer
+	nonce     string
+
 	activitiesAt time.Time
 }
 
@@ -255,6 +263,7 @@ func (s *Session) Close() {
 	if !closing {
 		return
 	}
+
 	for _, conn := range subscribers {
 		conn.ev().pushValue(mediacontracts.ConnectionClosedEvent{EventHeader: header("connection_closed"), Reason: "draining"})
 	}
@@ -276,11 +285,12 @@ func (s *Session) Close() {
 type Load struct {
 	Publishers  int64
 	Subscribers int64
-	Children    int64
-	IngressBPS  int64
-	EgressBPS   int64
-	Packets     int64
-	Tracks      int64
+
+	Children   int64
+	IngressBPS int64
+	EgressBPS  int64
+	Packets    int64
+	Tracks     int64
 }
 
 func (s *Session) Load() Load {

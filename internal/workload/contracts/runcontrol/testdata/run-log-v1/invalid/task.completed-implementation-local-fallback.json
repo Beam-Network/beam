@@ -1,0 +1,66 @@
+{
+	"contract": "run-log/v1",
+	"description": "A fallback reason comes with the default only.",
+	"message_type": "task.completed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_task_completed_member",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_trainer_1",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_miner01",
+				"agent_id": "agent_miner01"
+			},
+			"key_id": "agentkey_33333333333333333333333333333333"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "task.completed",
+		"payload": {
+			"phase": "round",
+			"round": 1,
+			"step_id": "train",
+			"invocation_id": "inv_7",
+			"seat_id": "seat_trainer_1",
+			"outputs": [
+				{
+					"port": "candidate",
+					"artifact": {
+						"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream"
+					}
+				}
+			],
+			"metrics": {},
+			"units": 0,
+			"wall_seconds": 12.5,
+			"implementation": {
+				"protocol": "member-impl/v1",
+				"kind": "local-oci",
+				"implementation_id": "miner01-trainer@3",
+				"sha256": null,
+				"file_set_sha256": null,
+				"image_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+				"fallback_reason": "member_implementation_changed",
+				"validator": {
+					"package": "@beam/train-candidate-validator",
+					"version": "1.0.0",
+					"verdict": "accepted",
+					"reasons": []
+				},
+				"termination": "exited",
+				"exit_code": 0
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.implementation.fallback_reason"
+	}
+}

@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -63,13 +62,12 @@ func humanVerifyCommand(arguments []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "human-verify: set BEAM_WORKER_API_KEY (or --api-key) to the api_key /workers/register returned for this worker.")
 		return 2
 	}
-	host, port, err := net.SplitHostPort(strings.TrimSpace(*addr))
-	if err != nil {
+	if _, _, err := net.SplitHostPort(strings.TrimSpace(*addr)); err != nil {
 		fmt.Fprintln(stderr, "human-verify: set BEAM_WORKER_ADDR (or --addr) to the running worker's control API address, host:port.")
 		return 2
 	}
 
-	code, err := presenceCode(host, port, *token, *statePath)
+	code, err := presenceCode(*addr, *token, *statePath)
 	if err != nil {
 		fmt.Fprintln(stderr, "human-verify: "+err.Error()+".")
 		return 1
@@ -150,27 +148,19 @@ func humanVerifyCommand(arguments []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func presenceCode(host, port, token, statePath string) (string, error) {
-	if host == "" || host == "0.0.0.0" || host == "::" {
-		host = "127.0.0.1"
-	}
-	address := net.JoinHostPort(host, port)
-	token = strings.TrimSpace(token)
-	if token == "" {
-		stored, _ := os.ReadFile(filepath.Join(filepath.Dir(statePath), "control-token"))
-		token = strings.TrimSpace(string(stored))
-	}
-	if token == "" {
+func presenceCode(addr, token, statePath string) (string, error) {
+	client, err := newWorkerClient(addr, token, statePath)
+	if err != nil {
 		return "", errors.New("found no control token for the running worker: set BEAM_WORKER_CONTROL_TOKEN (or --control-token), or --state to the worker's journal next to its control-token file")
 	}
-	request, err := http.NewRequest(http.MethodPost, "http://"+address+"/v1/human-verification/code", nil)
+	request, err := http.NewRequest(http.MethodPost, client.base+"/v1/human-verification/code", nil)
 	if err != nil {
 		return "", err
 	}
-	request.Header.Set("Authorization", "Bearer "+token)
-	response, err := (&http.Client{Timeout: 30 * time.Second}).Do(request)
+	request.Header.Set("Authorization", "Bearer "+client.token)
+	response, err := client.http.Do(request)
 	if err != nil {
-		return "", fmt.Errorf("could not reach the running worker's control API at %s: start the worker, or set BEAM_WORKER_ADDR (or --addr) to its control API address", address)
+		return "", fmt.Errorf("could not reach the running worker's control API at %s: start the worker, or set BEAM_WORKER_ADDR (or --addr) to its control API address", strings.TrimPrefix(client.base, "http://"))
 	}
 	defer response.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(response.Body, 1<<16))

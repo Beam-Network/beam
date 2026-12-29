@@ -1,0 +1,31 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 167 (k): a circuit identity without an endpoint comes with the seat class relay_only (an AR reading seatReachability would take it for direct otherwise).",
+	"message_type": "seat_provisioned",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_provisioned",
+	"payload": {
+		"type": "seat_provisioned",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_4",
+		"run_id": "drun_7f3a9c",
+		"offer_id": "off_1",
+		"provisioned_at": "2026-10-31T12:00:00Z",
+		"seats": [
+			{
+				"seat_id": "seat_stage_2",
+				"attempt_id": "att_2",
+				"worker_id": "worker-2",
+				"circuit": {
+					"node_id": "node_Omqa5aULtNULve6Ecqaaka_mU4Y",
+					"node_public_key": "tY1zkD32aocr/iRi3GkFt4Wl184zQ0BhQWOZS01eLxQ="
+				},
+				"lane_key": "WNRXtw9/Lmc8bTnvM0P8Mo4r1pFYtAFf1oANnETzQ74="
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "seats.0.reachability"
+	}
+}

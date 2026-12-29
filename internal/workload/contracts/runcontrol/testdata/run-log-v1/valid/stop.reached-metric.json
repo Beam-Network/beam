@@ -1,0 +1,27 @@
+{
+	"contract": "run-log/v1",
+	"description": "The rounds stopped on metric.",
+	"message_type": "stop.reached",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stop_reached",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "stop.reached",
+		"payload": {
+			"reason": "metric",
+			"round": 12,
+			"clock": 4096,
+			"control_sequence": null
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -196,6 +196,7 @@ func encryptFragment(fragment []byte, key *cbcsKey, video, h265 bool) ([]byte, e
 				nalu := payload[offset+4 : offset+total]
 				protected := 0
 				if vcl(nalu, h265) {
+
 					const clearPrefix = 4 + 64
 					if total > clearPrefix {
 						protected = (total - clearPrefix) / 16 * 16
@@ -228,6 +229,7 @@ func encryptFragment(fragment []byte, key *cbcsKey, video, h265 bool) ([]byte, e
 		payloads[i] = payload
 	}
 	count := uint32(len(samples))
+
 	var sencBody []byte
 	sencBody = binary.BigEndian.AppendUint32(sencBody, count)
 	infoSizes := make([]byte, len(samples))
@@ -271,11 +273,13 @@ func encryptFragment(fragment []byte, key *cbcsKey, video, h265 bool) ([]byte, e
 		}
 		return body
 	}
+
 	saioPlaceholder := fullBox("saio", 0, 0, binary.BigEndian.AppendUint32(nil, 1), binary.BigEndian.AppendUint32(nil, 0))
 	trun := fullBox("trun", 1, trunFlags, trunBody(0))
 	traf := box("traf", tfhd, tfdt, trun, saiz, saioPlaceholder, senc)
 	moof := box("moof", mfhd, traf)
 	moofSize := len(moof)
+
 	sencDataOffset := 8 + len(mfhd) + 8 + len(tfhd) + len(tfdt) + len(trun) + len(saiz) + len(saioPlaceholder) + 16
 	saio := fullBox("saio", 0, 0, binary.BigEndian.AppendUint32(nil, 1), binary.BigEndian.AppendUint32(nil, uint32(sencDataOffset)))
 	var mdatBody []byte

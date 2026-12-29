@@ -1,0 +1,81 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A serve seat of a private Beam Hub model (item 193): seat_offer.serve.hub_access grant, copied from the plan's binding. The orchestrator places it only on a Worker listing run.serve.grant, which prepares no model at seat start and reads the model's Beam Hub files with the serve grant of serve.start.",
+	"message_type": "seat_offer",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_offer",
+	"payload": {
+		"type": "seat_offer",
+		"schema_version": "run-orch/v1",
+		"message_id": "of-serve-grant-1-m",
+		"run_id": "drun_serve_grant_1",
+		"offer_id": "of-serve-grant-1",
+		"group_id": "g-serve-grant-1",
+		"role": "serve",
+		"lifetime": "session",
+		"runtime": "oci",
+		"trust_level": "verified",
+		"resources": {
+			"cpu_millis": 2000,
+			"memory_bytes": 1610612736,
+			"scratch_bytes": 2147483648
+		},
+		"slots": [
+			{
+				"slot": "serve",
+				"package": "@beam/predict-llamacpp",
+				"version": "0.2.1",
+				"artifact_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+			}
+		],
+		"offer_expires_at": "2026-11-12T12:00:15Z",
+		"seats": [
+			{
+				"seat_id": "seat_serve_grant_1",
+				"execution_id": "x-seat_serve_grant_1",
+				"attempt_id": "seat_serve_grant_1-a1",
+				"attempt": 1,
+				"rank": 0,
+				"serve_ticket": {
+					"ticket_id": "stk_seat_serve_grant_1_a1",
+					"sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+					"expires_at": "2026-11-13T00:00:00Z"
+				}
+			}
+		],
+		"serve": {
+			"protocol": "beam-predict-program/v2",
+			"slot": "serve",
+			"model": {
+				"source": "beam-hub",
+				"endpoint": "https://hub.example.com",
+				"repo": "acme-labs/support-ticket-classifier",
+				"revision": "4c8e1f2a3b5d6e7f8091a2b3c4d5e6f708192a3b",
+				"format": "transformers",
+				"entry": "config.json",
+				"files": [
+					{
+						"path": "config.json",
+						"size_bytes": 912,
+						"sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+					},
+					{
+						"path": "model.safetensors",
+						"size_bytes": 267832560,
+						"sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+					},
+					{
+						"path": "tokenizer.json",
+						"size_bytes": 711396,
+						"sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+					}
+				]
+			},
+			"predict_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+			"hub_access": "grant"
+		},
+		"spread_key": "dep_7kq2m4x9w3c5v8b6n1p0r2t4"
+	},
+	"expect": {
+		"valid": true
+	}
+}

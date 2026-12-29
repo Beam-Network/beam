@@ -1,0 +1,35 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "No producer-directed delivery goes to storage (decision 4): AR asks the output's transfer_request once the artifact is reported.",
+	"message_type": "delivery_request",
+	"payload": {
+		"transfer_request_id": "trq_d3",
+		"run_id": "drun_7f3a9c",
+		"source": {
+			"from": {
+				"kind": "seat",
+				"seat_id": "seat_server",
+				"backend": "room-members"
+			},
+			"occurrence": {
+				"phase": "after",
+				"round": 0,
+				"step_id": "export"
+			},
+			"port": "model"
+		},
+		"to": [
+			{
+				"kind": "storage",
+				"storage_ref": "btr_storage_3f6c0e2a9b1d4c5e8f7a6b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e:outputs/final-model"
+			}
+		],
+		"transport": "tr-transfer",
+		"deadline_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "to.0.kind"
+	}
+}

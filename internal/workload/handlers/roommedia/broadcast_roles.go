@@ -95,6 +95,7 @@ func broadcastConfig(node *Node) (broadcast.Config, error) {
 	}
 	config.TURNSecret, config.TURNCredentialTTL, config.TURNUsernamePrefix =
 		handler.TURNSecret, handler.TURNCredentialTTL, handler.TURNUsernamePrefix
+
 	if config.PublisherReconnectGrace <= 0 && handler.PublisherReconnectGrace > 0 {
 		config.PublisherReconnectGrace = handler.PublisherReconnectGrace
 	}
@@ -102,6 +103,7 @@ func broadcastConfig(node *Node) (broadcast.Config, error) {
 		operator := fleet.Config()
 		config.RTMPPort, config.RTMPSPort, config.SRTPort = operator.RTMPPort, operator.RTMPSPort, operator.SRTPort
 		config.CacheDir, config.CacheBytes, config.CacheMemoryBytes = operator.CacheDir, operator.CacheBytes, operator.CacheMemoryBytes
+
 		if domain := fleet.EdgeDomain(); domain != "" {
 			config.EdgeDomain = domain
 		}
@@ -111,6 +113,7 @@ func broadcastConfig(node *Node) (broadcast.Config, error) {
 		if operator.RecordingCheckpointS > 0 {
 			config.RecordingCheckpoint = time.Duration(operator.RecordingCheckpointS) * time.Second
 		}
+
 		devices, all := fleet.EncoderGPUs()
 		config.Transcode.FleetGPUs, config.Transcode.GPUAllDevices = true, all
 		config.Transcode.GPUDevices = nil
@@ -121,6 +124,7 @@ func broadcastConfig(node *Node) (broadcast.Config, error) {
 		if operator.GPUEncoderSessions > 0 {
 			config.Transcode.EncoderSessions = operator.GPUEncoderSessions
 		} else if capacity := fleet.Capacity(); capacity != nil && capacity.GPU != nil && capacity.GPU.MaxEncoderSessions > 0 {
+
 			config.Transcode.EncoderSessions = int(capacity.GPU.MaxEncoderSessions)
 		}
 	}
@@ -128,6 +132,7 @@ func broadcastConfig(node *Node) (broadcast.Config, error) {
 }
 
 func runBroadcastNode(ctx context.Context, runtime *Node) (string, error) {
+
 	decoded, err := broadcast.DecodeSpec(runtime.spec, time.Now().UTC())
 	if err != nil {
 		return "worker_failed", err
@@ -148,6 +153,7 @@ func runBroadcastNode(ctx context.Context, runtime *Node) (string, error) {
 	if err != nil {
 		return "worker_failed", err
 	}
+
 	node.Apply(runtime.View())
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -181,6 +187,7 @@ func runBroadcastNode(ctx context.Context, runtime *Node) (string, error) {
 	if state := runtime.AttemptState(); state != nil {
 		env.StateDir, env.Resumed, env.Redelivery = state.Dir, state.Resumed, state.Redelivery
 	}
+
 	if recording := decoded.Details.Recording; (node.Role == mc.RolePackage || node.Role == mc.RoleRecord) && recording != nil {
 		env.Bucket, env.BucketErr = broadcast.OpenRecordingBucket(decoded.Details.BucketAccess, *recording,
 			decoded.Details.VODPackage(decoded.Topology), config.Bucket, decoded.Identity.ExpiresAt)
@@ -203,6 +210,7 @@ func runBroadcastNode(ctx context.Context, runtime *Node) (string, error) {
 		err = errors.New("unsupported broadcast role")
 	}
 	if err != nil && ctx.Err() == nil {
+
 		switch {
 		case errors.Is(err, packager.ErrPackagerStateLost):
 			return "packager_state_lost", err

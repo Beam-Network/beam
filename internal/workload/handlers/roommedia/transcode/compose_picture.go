@@ -18,7 +18,8 @@ const pictureQuality = 90
 type stagePicture struct {
 	jpeg   []byte
 	height int
-	tags   []*bandTag
+
+	tags []*bandTag
 }
 
 type bandTag struct {
@@ -67,6 +68,7 @@ func paintStage(width, height int, l layout, screen rect, places []rect) (*image
 		place := places[i]
 		fillRect(img, place, borderColor)
 		fillRect(img, insideBorder(place, width, height), tileColor)
+
 		size := max(24, place.h*initialsSide/initialsTileHeight)
 		x, y := place.x+(place.w-size)/2, place.y+(place.h-size)/2
 		fillRect(img, rect{x, y, size, size}, initialsFill)
@@ -113,7 +115,8 @@ func (t *nameTag) draw(img *image.RGBA, face font.Face, box rect) {
 }
 
 type tagBand struct {
-	top, width      int
+	top, width int
+
 	x, y, rowHeight int
 	used            bool
 }

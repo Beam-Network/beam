@@ -223,8 +223,6 @@ func peerObservations(batch contracts.RoomTaskOfferBatch, offer contracts.RoomSo
 	return contracts.SelectRoomPeerObservations(bound)
 }
 
-// verifyTargetFailure accepts a target agent's signed persist failure only for
-// a member, lease and chunk of this lane, signed with that member's lease key.
 func verifyTargetFailure(batch contracts.RoomTaskOfferBatch, offer contracts.RoomSourceLane, lane LaneRecord,
 	failure contracts.RoomFailure, now time.Time) error {
 	receipt := failure.TargetFailureReceipt

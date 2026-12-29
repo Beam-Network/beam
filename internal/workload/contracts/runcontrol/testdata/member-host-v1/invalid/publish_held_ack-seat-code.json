@@ -1,0 +1,24 @@
+{
+	"contract": "member-host/v1",
+	"description": "publish_held_ack codes are invalid_payload, seat_unknown, artifact_unavailable, channel_unavailable.",
+	"message_type": "publish_held_ack",
+	"payload": {
+		"type": "publish_held_ack",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_pha_1",
+		"acked_message_id": "msg_ph_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"accepted": false,
+		"publication": null,
+		"error": {
+			"code": "lease_expired",
+			"detail": null
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "error.code"
+	}
+}

@@ -13,23 +13,31 @@ import (
 )
 
 type Hooks struct {
-	URL            func(path string) (string, error)
-	Hostname       func() *string
-	SetEndpoints   func([]mc.TopologyEndpoint)
-	Event          func(body any)
-	SetLoad        func(func() mc.NodeLoad)
+	URL func(path string) (string, error)
+
+	Hostname func() *string
+
+	SetEndpoints func([]mc.TopologyEndpoint)
+
+	Event func(body any)
+
+	SetLoad func(func() mc.NodeLoad)
+
 	GetCertificate func(*tls.ClientHelloInfo) (*tls.Certificate, error)
 }
 
 type Env struct {
-	Config     Config
-	Router     *Router
-	Node       *Node
-	Emitter    *Emitter
-	Usage      *Usage
-	Hooks      Hooks
-	Bucket     Bucket
-	BucketErr  error
+	Config  Config
+	Router  *Router
+	Node    *Node
+	Emitter *Emitter
+	Usage   *Usage
+	Hooks   Hooks
+
+	Bucket Bucket
+
+	BucketErr error
+
 	StateDir   string
 	Resumed    bool
 	Redelivery bool
@@ -38,7 +46,10 @@ type Env struct {
 	Subscribers atomic.Int64
 	IngressB    atomic.Int64
 	EgressB     atomic.Int64
-	Players     func(now time.Time) int64
+
+	Players func(now time.Time) int64
+
+	Metrics func(now time.Time, load *mc.NodeLoad)
 
 	hostsMu sync.Mutex
 	hosts   map[string]func()
@@ -104,9 +115,13 @@ func (e *Env) RunLoad(ctx context.Context, interval time.Duration, reannounce fu
 		if e.Players != nil {
 			subscribers += e.Players(time.Now())
 		}
-		return mc.NodeLoad{Publishers: e.Publishers.Load(), Subscribers: subscribers,
+		load := mc.NodeLoad{Publishers: e.Publishers.Load(), Subscribers: subscribers,
 			IngressBPS: int64(float64(in-lastIn.Swap(in)) * 8 / seconds), EgressBPS: int64(float64(out-lastOut.Swap(out)) * 8 / seconds),
 			CPURatio: CPURatio()}
+		if e.Metrics != nil {
+			e.Metrics(time.Now(), &load)
+		}
+		return load
 	})
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()

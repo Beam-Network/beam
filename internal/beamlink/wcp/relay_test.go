@@ -5,17 +5,14 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
-	"crypto/rsa"
 	"crypto/tls"
 	"crypto/x509"
-	"crypto/x509/pkix"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
 	"log"
-	"math/big"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -47,8 +44,6 @@ type relayTestBed struct {
 	workers      map[string]context.CancelFunc
 }
 
-// newRelayTestBed runs an Orchestrator WCP server whose Workers relay to a
-// loopback TLS server standing in for a storage host on a public address.
 func newRelayTestBed(t *testing.T) *relayTestBed {
 	t.Helper()
 	publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
@@ -58,7 +53,7 @@ func newRelayTestBed(t *testing.T) *relayTestBed {
 	storage := httptest.NewUnstartedServer(http.HandlerFunc(func(response http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(response, "storage-answer")
 	}))
-	// Relays torn down mid-handshake are expected here.
+
 	storage.Config.ErrorLog = log.New(io.Discard, "", 0)
 	storage.StartTLS()
 	t.Cleanup(storage.Close)
@@ -87,7 +82,7 @@ func newRelayTestBed(t *testing.T) *relayTestBed {
 	go func() { _ = orchestrator.Serve(ctx, listener) }()
 	bed.startWorker(t, ctx, registry, listener.Addr().String(), clientTLS, "worker-relay", base64.RawURLEncoding.EncodeToString(publicKey))
 	bed.startWorker(t, ctx, registry, listener.Addr().String(), clientTLS, "worker-plain", "")
-	// A Worker still on the v1 relay contract is not relay-capable.
+
 	bed.startWorker(t, ctx, registry, listener.Addr().String(), clientTLS, "worker-v1", "", "storage.probe.relay.v1")
 	return bed
 }
@@ -113,7 +108,7 @@ func (b *relayTestBed) startWorker(t *testing.T, parent context.Context, registr
 	if relayKey != "" {
 		capabilities = append(capabilities, contracts.StorageProbeRelayCapability)
 		service, err := storageprobe.New(storageprobe.Config{
-			WorkerID: workerID, PublicKey: relayKey,
+			Environment: "dev", WorkerID: workerID, PublicKeys: []string{relayKey},
 			Resolve: func(context.Context, string) ([]netip.Addr, error) {
 				return []netip.Addr{relayTestPublicAddress}, nil
 			},
@@ -163,7 +158,7 @@ func (b *relayTestBed) openTarget(t *testing.T, workerID, host string, port int6
 	now := time.Now()
 	expiresAt := now.Add(20 * time.Second)
 	intent := contracts.StorageProbeRelayIntent{
-		SchemaVersion: contracts.StorageProbeRelayIntentSchema, KeyID: b.keyID, Environment: "prod",
+		SchemaVersion: contracts.StorageProbeRelayIntentSchema, KeyID: b.keyID, Environment: "dev",
 		RelayID:            id[0:8] + "-" + id[8:12] + "-" + id[12:16] + "-" + id[16:20] + "-" + id[20:32],
 		OrchestratorHotkey: relayTestHotkey, WorkerID: workerID, Host: host, Port: port,
 		IssuedAt: now.UTC().Format("2006-01-02T15:04:05.000Z"), ExpiresAt: expiresAt.UTC().Format("2006-01-02T15:04:05.000Z"),
@@ -188,8 +183,6 @@ func (b *relayTestBed) nextEvent(t *testing.T) StorageProbeRelayEvent {
 	}
 }
 
-// beamCoreRelayConn is BeamCore's view of a relay: a byte stream made of
-// sequenced data frames, over which it runs TLS with the storage host.
 type beamCoreRelayConn struct {
 	server    *Server
 	relayID   string
@@ -370,40 +363,4 @@ func TestStorageProbeRelayRoutingRefusalsAndLinkLoss(t *testing.T) {
 		}
 	}
 	waitFor(t, 3*time.Second, func() bool { return !bed.orchestrator.StorageProbeRelayAvailable() })
-}
-
-func waitFor(t *testing.T, timeout time.Duration, condition func() bool) {
-	t.Helper()
-	deadline := time.Now().Add(timeout)
-	for time.Now().Before(deadline) {
-		if condition() {
-			return
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	t.Fatal("condition was not met")
-}
-
-func testTLSConfigs(t *testing.T) (*tls.Config, *tls.Config) {
-	t.Helper()
-	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
-	if err != nil {
-		t.Fatal(err)
-	}
-	template := &x509.Certificate{
-		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "localhost"},
-		NotBefore: time.Now().Add(-time.Minute), NotAfter: time.Now().Add(time.Hour),
-		KeyUsage:    x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
-		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, DNSNames: []string{"localhost"},
-	}
-	der, err := x509.CreateCertificate(rand.Reader, template, template, &privateKey.PublicKey, privateKey)
-	if err != nil {
-		t.Fatal(err)
-	}
-	certificate := tls.Certificate{Certificate: [][]byte{der}, PrivateKey: privateKey}
-	pool := x509.NewCertPool()
-	parsed, _ := x509.ParseCertificate(der)
-	pool.AddCert(parsed)
-	return &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{certificate}, NextProtos: []string{ALPN}},
-		&tls.Config{MinVersion: tls.VersionTLS13, RootCAs: pool, ServerName: "localhost"}
 }

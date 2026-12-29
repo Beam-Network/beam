@@ -21,6 +21,7 @@ const (
 	RouteIngest = "ingest"
 	RoutePull   = "pull"
 	RouteHLS    = "hls"
+
 	RouteRecord = "rec"
 )
 
@@ -28,14 +29,16 @@ type Route struct {
 	Kind      string
 	SessionID string
 	Node      *Node
-	Match     func(rest string) bool
-	Handler   http.Handler
+
+	Match   func(rest string) bool
+	Handler http.Handler
 }
 
 type Router struct {
 	mu     sync.RWMutex
 	routes []*Route
-	left   map[string]int64
+
+	left map[string]int64
 }
 
 func (s *Router) Handle(route *Route) func() {
@@ -101,6 +104,7 @@ func (s *Router) ServeHTTP(response http.ResponseWriter, request *http.Request) 
 	}
 	s.mu.RLock()
 	var candidates []*Route
+
 	for index := len(s.routes) - 1; index >= 0; index-- {
 		route := s.routes[index]
 		if route.Kind == kind && route.SessionID == session && (route.Match == nil || route.Match(rest)) {
@@ -274,6 +278,7 @@ func UpstreamClient(config Config, pin *string) *http.Client {
 		tlsConfig.InsecureSkipVerify = true
 	}
 	transport := &http.Transport{Proxy: nil, TLSClientConfig: tlsConfig, ForceAttemptHTTP2: true,
+
 		DialContext:         shared.TransportDial((&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext),
 		TLSHandshakeTimeout: 10 * time.Second, ResponseHeaderTimeout: 45 * time.Second, MaxIdleConnsPerHost: 64,
 		IdleConnTimeout: 90 * time.Second}

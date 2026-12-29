@@ -1,7 +1,9 @@
 package domain
 
 import (
+	"crypto/ed25519"
 	"errors"
+	"regexp"
 	"strings"
 	"time"
 
@@ -31,14 +33,21 @@ type Membership struct {
 	NodeID         string
 	Role           string
 	Status         string
-	Delegation     []byte
-	JoinedAt       time.Time
-	ExpiresAt      time.Time
+
+	Reservation string `json:",omitempty"`
+	Delegation  []byte
+	JoinedAt    time.Time
+	ExpiresAt   time.Time
 }
+
+var reservationName = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
 
 func (m Membership) Validate(now time.Time) error {
 	if strings.TrimSpace(m.OrchestratorID) == "" || strings.TrimSpace(m.WorkerID) == "" {
 		return errors.New("orchestrator_id and worker_id are required")
+	}
+	if m.Reservation != "" && !reservationName.MatchString(m.Reservation) {
+		return errors.New("reservation is a lowercase name of at most 32 characters")
 	}
 	if !m.ExpiresAt.IsZero() && !now.Before(m.ExpiresAt) {
 		return errors.New("orchestrator membership has expired")
@@ -47,8 +56,10 @@ func (m Membership) Validate(now time.Time) error {
 }
 
 type WorkerObservation struct {
-	WorkerID        string
-	NodeID          string
+	WorkerID string
+	NodeID   string
+
+	NodePublicKey   ed25519.PublicKey
 	Region          string
 	Status          string
 	Capabilities    []string
@@ -57,7 +68,11 @@ type WorkerObservation struct {
 	ObservedAt      time.Time
 	PlanVersion     uint64
 	CircuitEndpoint string
-	Media           *mediacontracts.WorkerCapacity `json:"-"`
+
+	Declared *workload.DeclaredCapacity `json:",omitempty"`
+	Usage    *workload.Usage            `json:"-"`
+
+	Media *mediacontracts.WorkerCapacity `json:"-"`
 }
 
 type Manifest struct {

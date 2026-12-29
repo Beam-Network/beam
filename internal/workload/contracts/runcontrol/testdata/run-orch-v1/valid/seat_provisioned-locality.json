@@ -1,0 +1,58 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Seats of a sharded lane role provisioned with the locality their Workers' operator declares (item 152): AR writes site and region into each seat's member.placed, the directory's site and region labels. Two seats share worker-0 (item 141).",
+	"message_type": "seat_provisioned",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_provisioned",
+	"payload": {
+		"type": "seat_provisioned",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_2",
+		"run_id": "drun_7f3a9c",
+		"offer_id": "off_1",
+		"provisioned_at": "2026-10-31T12:00:00Z",
+		"seats": [
+			{
+				"seat_id": "seat_stage_0",
+				"attempt_id": "att_0",
+				"worker_id": "worker-0",
+				"lane_key": "ygkiv7yG4tcLDqbLt5rn2ptZqAzcWTrhApj12EC/9B8=",
+				"locality": {
+					"site": "eu-west-1a",
+					"region": "eu-west"
+				}
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"attempt_id": "att_1",
+				"worker_id": "worker-0",
+				"lane_key": "ygkiv7yG4tcLDqbLt5rn2ptZqAzcWTrhApj12EC/9B8=",
+				"locality": {
+					"site": "eu-west-1a",
+					"region": "eu-west"
+				}
+			},
+			{
+				"seat_id": "seat_stage_2",
+				"attempt_id": "att_2",
+				"worker_id": "worker-0",
+				"lane_key": "ygkiv7yG4tcLDqbLt5rn2ptZqAzcWTrhApj12EC/9B8=",
+				"locality": {
+					"site": "eu-west-1a",
+					"region": "eu-west"
+				}
+			},
+			{
+				"seat_id": "seat_stage_3",
+				"attempt_id": "att_3",
+				"worker_id": "worker-1",
+				"lane_key": "bSCiieFvf5A4hB+35xyggOlgTVr8uJBPB50c0VX/VAM=",
+				"locality": {
+					"region": "eu-west"
+				}
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

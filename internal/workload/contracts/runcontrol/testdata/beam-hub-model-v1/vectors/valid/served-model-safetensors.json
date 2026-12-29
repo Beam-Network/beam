@@ -1,0 +1,29 @@
+{
+  "kind": "served-model",
+  "description": "A multi-file safetensors model on Beam Hub, a file in a folder included; every file carries its SHA-256.",
+  "value": {
+    "source": "beam-hub",
+    "endpoint": "https://hub.example.com",
+    "repo": "acme-labs/resnet-18-finetuned",
+    "revision": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "format": "safetensors",
+    "entry": "model.safetensors",
+    "files": [
+      {
+        "path": "config.json",
+        "size_bytes": 1024,
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "path": "model.safetensors",
+        "size_bytes": 46827520,
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "path": "preprocessor/config.json",
+        "size_bytes": 266,
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ]
+  }
+}

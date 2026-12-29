@@ -1,0 +1,17 @@
+{
+	"contract": "member-run/v3",
+	"description": "A version to install.",
+	"message_type": "version.available",
+	"direction": "host",
+	"payload": {
+		"type": "version.available",
+		"object": "model",
+		"version": 11,
+		"path": "versions/model/11.bin",
+		"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+		"size_bytes": 1048576
+	},
+	"expect": {
+		"valid": true
+	}
+}

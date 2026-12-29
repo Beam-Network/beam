@@ -91,6 +91,7 @@ func hpkeSealWith(ephemeral *ecdh.PrivateKey, recipient, info, aad, plaintext []
 	if err != nil {
 		return nil, err
 	}
+
 	dh, err := ephemeral.ECDH(public)
 	if err != nil {
 		return nil, err

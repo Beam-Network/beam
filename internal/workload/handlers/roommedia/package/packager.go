@@ -34,6 +34,8 @@ type Role struct {
 	players    *broadcast.Players
 	holds      broadcast.HoldLimiter
 	maxPart    int64
+
+	timings *publishTimings
 }
 
 func Run(ctx context.Context, env *broadcast.Env) error {
@@ -45,7 +47,8 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		return runVOD(ctx, env)
 	}
 	role := &Role{env: env, node: env.Node, ladder: topology.Ladder, packaging: *topology.Packaging, renditions: map[string]*rendition{},
-		maxPart: broadcast.MaxPartIndex(topology), players: broadcast.NewPlayers(env.Usage.Reporter(), env.Node, env.StateDir)}
+		maxPart: broadcast.MaxPartIndex(topology), players: broadcast.NewPlayers(env.Usage.Reporter(), env.Node, env.StateDir),
+		timings: &publishTimings{}}
 	defer role.players.Start(ctx)()
 	if keys := env.Node.Spec.Details.ContentKeys; len(keys) > 0 {
 		kid, _ := mc.DecodeHex(keys[0].KeyID)
@@ -70,6 +73,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 	for _, audio := range role.ladder.Audio {
 		order = append(order, audio.RenditionID)
 	}
+
 	if recording := env.Node.Spec.Details.Recording; recording != nil {
 		role.recorder = newRecorder(env, *recording, order)
 		role.recorder.master = role.master
@@ -89,10 +93,12 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 	}
 	sessionStart := sessionStartMSN(env, role.node.StartedAt)
 	target := int(mc.HLSTargetDurationS(role.ladder, role.packaging))
+
 	var starts *segmentStarts
 	if mc.IsSourceLadder(role.ladder) {
 		starts = &segmentStarts{}
 	}
+
 	clock := &programClock{}
 	recordCtx, stopRecording := context.WithCancel(context.Background())
 	defer stopRecording()
@@ -118,7 +124,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 			}
 		}
 		rend.startAt(sequences.start(id, sessionStart), sequences.sequenceStart(id))
-		rend.published = role.published
+		rend.published, rend.timings = role.published, role.timings
 		rend.onMSN = func(rend *rendition, msn int64) { sequences.useMSN(rend.id, msn) }
 		rend.onSequence = func(rend *rendition, sequence int64) { sequences.useSequence(rend.id, sequence) }
 		if role.recorder != nil {
@@ -141,21 +147,23 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		Handler: http.HandlerFunc(role.serve)})
 	defer remove()
 	role.announce()
-	env.Players = role.viewers.Players
+	env.Players, env.Metrics = role.viewers.Players, role.timings.fill
 	go env.RunLoad(ctx, 2*time.Second, role.announce)
 	for _, rend := range role.order {
 		go role.pullLoop(ctx, rend)
 	}
 	for ctx.Err() == nil {
+		changed := role.node.Changed()
+		if _, present := role.node.Self(); !present {
+			role.stop()
+			return nil
+		}
 		select {
 		case <-ctx.Done():
-		case <-role.node.Changed():
-			if _, present := role.node.Self(); !present {
-				role.stop()
-				return nil
-			}
+		case <-changed:
 		}
 	}
+
 	role.stop()
 	return nil
 }
@@ -238,6 +246,7 @@ func (r *Role) pullLoop(ctx context.Context, rend *rendition) {
 	backoff := time.Second
 	for ctx.Err() == nil {
 		started := time.Now()
+		changed := r.node.Changed()
 		err := r.pull(ctx, rend)
 		if ctx.Err() != nil {
 			return
@@ -253,7 +262,7 @@ func (r *Role) pullLoop(ctx context.Context, rend *rendition) {
 		select {
 		case <-ctx.Done():
 			return
-		case <-r.node.Changed():
+		case <-changed:
 		case <-time.After(backoff):
 		}
 		backoff = min(backoff*2, 10*time.Second)
@@ -266,22 +275,11 @@ func (r *Role) pull(ctx context.Context, rend *rendition) error {
 	if !ok || endpoint == "" {
 		return errNoParentEndpoint
 	}
-	runCtx, cancel := context.WithCancel(ctx)
+	runCtx, cancel := r.node.WatchView(ctx, func() bool {
+		current, ok := r.node.Parent()
+		return ok && current.NodeID == parent.NodeID && broadcast.Endpoint(current, "pull") == endpoint
+	})
 	defer cancel()
-	go func() {
-		for {
-			select {
-			case <-runCtx.Done():
-				return
-			case <-r.node.Changed():
-				current, ok := r.node.Parent()
-				if !ok || current.NodeID != parent.NodeID || broadcast.Endpoint(current, "pull") != endpoint {
-					cancel()
-					return
-				}
-			}
-		}
-	}()
 	request, err := http.NewRequestWithContext(runCtx, http.MethodGet, strings.TrimRight(endpoint, "/")+"/"+rend.id, nil)
 	if err != nil {
 		return err
@@ -416,6 +414,7 @@ func (r *Role) serveMaster(response http.ResponseWriter, request *http.Request) 
 	answer, written := r.players.Multivariant(&access, arrived), 0
 	defer func() { answer.Done(written) }()
 	broadcast.Hold(response, 5*time.Second)
+
 	deadline := time.After(5 * time.Second)
 	for _, rend := range r.order {
 		select {
@@ -562,6 +561,7 @@ func (r *Role) serveObject(response http.ResponseWriter, request *http.Request, 
 	defer func() { answer.Done(written) }()
 	body, ok := rend.object(name)
 	if !ok {
+
 		var msn, index int64 = -1, -1
 		if _, err := fmt.Sscanf(name, "seg_%d.%d.m4s", &msn, &index); err != nil {
 			index = -1

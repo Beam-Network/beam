@@ -1,0 +1,48 @@
+{
+	"contract": "member-host/v1",
+	"description": "The epoch-1 directory of a cohort of three org-agent seats whose plan has a lane collective (cohort-avg, allreduce over group cohort) and no lane, sent to the second seat: its grants are its two pairs of the collective's ring (seat_cohort_0 to seat_cohort_1, seat_cohort_1 to seat_cohort_2), named by the collective, over the peer carrier.",
+	"message_type": "seat_streams",
+	"payload": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_cohort_1",
+		"run_id": "drun_cohort_1",
+		"seat_id": "seat_cohort_1",
+		"epoch": 1,
+		"directory": {
+			"sha256": "a25618abd72f59375b28da640ad879df448e8613afd4c748940cab21d0bdc47b",
+			"size_bytes": 593,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_cohort_1/directories/a25618abd72f59375b28da640ad879df448e8613afd4c748940cab21d0bdc47b?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": [
+			{
+				"type": "pair_grant",
+				"run_id": "drun_cohort_1",
+				"epoch": 1,
+				"lane": "cohort-avg",
+				"from_seat": "seat_cohort_0",
+				"to_seat": "seat_cohort_1",
+				"carrier": "peer",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "7ElHdrp3YJ28i9jnHjIH4tjzTDkLzqME3K+ZPxwWdAZ/VtXYaXNvPY75gaPRu3zGq24XmjdNU5azPN98bOAWDQ=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_cohort_1",
+				"epoch": 1,
+				"lane": "cohort-avg",
+				"from_seat": "seat_cohort_1",
+				"to_seat": "seat_cohort_2",
+				"carrier": "peer",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "GHFtIfMDbjTmN4L8gzjujIVnebUEmg8lnOllfrh5ZpIpuB2cEDb36c/QXz2PWOoEBvVuotG0GeFOwONau6wvAA=="
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

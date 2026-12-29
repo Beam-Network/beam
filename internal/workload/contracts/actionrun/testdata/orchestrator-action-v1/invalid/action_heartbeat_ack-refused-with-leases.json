@@ -1,0 +1,28 @@
+{
+	"contract": "action-run/v1",
+	"description": "A refused heartbeat ack renews nothing.",
+	"message_type": "action_heartbeat_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_heartbeat_ack",
+	"payload": {
+		"type": "action_heartbeat_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": null,
+		"accepted": false,
+		"error": {
+			"code": "invalid_payload",
+			"detail": "payload did not decode"
+		},
+		"leases": [
+			{
+				"attempt_id": "att_r0_1",
+				"renewed": true,
+				"lease_expires_at": "2026-10-29T14:01:00Z"
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "leases"
+	}
+}

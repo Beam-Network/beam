@@ -14,7 +14,8 @@ import (
 )
 
 const (
-	maxSourceLevelIDC  = 52
+	maxSourceLevelIDC = 52
+
 	fpsWindowTicks     = 2 * 90000
 	bitrateWindowTicks = 10 * 90000
 )
@@ -79,8 +80,9 @@ type sourceCheck struct {
 	bytesStart  int64
 	bytes       int64
 	haveWindows bool
-	keyAt       atomic.Int64
-	videoAt     atomic.Int64
+
+	keyAt   atomic.Int64
+	videoAt atomic.Int64
 }
 
 func (c *sourceCheck) lastVideoAt() time.Time {
@@ -122,6 +124,7 @@ func (c *sourceCheck) video(unit Unit) string {
 	}
 	dts := unit.DTS
 	if !c.started || dts < c.last || dts-c.last > 10*90000 {
+
 		c.started, c.haveWindows = true, false
 		c.lastKey = dts
 	}
@@ -141,6 +144,7 @@ func (c *sourceCheck) video(unit Unit) string {
 	c.bytes += int64(unit.size())
 	caps := c.ladder.Video[0]
 	if span := dts - c.fpsStart; span >= fpsWindowTicks {
+
 		fps := float64(c.frames-1) * 90000 / float64(span)
 		if fps > float64(caps.FPSMax)*1.1 {
 			return fmt.Sprintf("frame rate %.1f above fps_max %d", fps, caps.FPSMax)
@@ -220,5 +224,6 @@ func profileRefusal(fmtp string) string {
 		}
 		return ""
 	}
+
 	return ""
 }

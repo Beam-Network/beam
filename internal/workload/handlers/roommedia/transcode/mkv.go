@@ -11,7 +11,8 @@ type mkvWriter struct {
 	w           io.Writer
 	cluster     int64
 	haveCluster bool
-	video       map[uint64]bool
+
+	video map[uint64]bool
 }
 
 type mkvTrack struct {

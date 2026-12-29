@@ -1,0 +1,39 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision run.planned.",
+	"message_type": "run.planned",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_run_planned",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "run.planned",
+		"payload": {
+			"room_id": "room_7f3a",
+			"run_room": false,
+			"roles": {
+				"server": {
+					"backend": "room-members",
+					"lifetime": "task",
+					"min": 1,
+					"max": 1
+				},
+				"client": {
+					"backend": "external-workers",
+					"lifetime": "task",
+					"min": 2,
+					"max": 8
+				}
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

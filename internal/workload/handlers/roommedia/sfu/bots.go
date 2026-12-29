@@ -97,6 +97,7 @@ func payloadTypeOf(rtpmap, codec string) uint8 {
 func (c *subscriberConn) setActivities(command mediacontracts.SetActivitiesCommand) *HTTPError {
 	s := c.session
 	if s.opts.Role == mediacontracts.RoleRelay {
+
 		return commandError("forbidden", "set_activities is served by the origin sfu, not relay "+s.opts.NodeID)
 	}
 	if c.participant == nil {
@@ -107,6 +108,7 @@ func (c *subscriberConn) setActivities(command mediacontracts.SetActivitiesComma
 	if command.Activities == nil {
 		return commandError("invalid_command", "activities is required")
 	}
+
 	switch mediacontracts.SetActivitiesError(c.participant.info.Kind, command.Activities) {
 	case "invalid_command":
 		return commandError("invalid_command", "activities are at most 4 unique values of recording, transcribing, translating, assisting")
@@ -136,6 +138,7 @@ func (s *Session) setActivitiesLocked(participant *Participant, activities []str
 		s.broadcastLocked(mediacontracts.ParticipantEvent{EventHeader: header("participant_updated"), Participant: participant.info}, nil)
 		return
 	}
+
 	s.refreshParticipantLocked(participant)
 	if participant.whep != nil && participant.whep.ev().isReady() {
 		participant.whep.ev().pushValue(mediacontracts.ParticipantEvent{EventHeader: header("participant_updated"), Participant: participant.info})

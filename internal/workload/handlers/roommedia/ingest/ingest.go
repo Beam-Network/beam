@@ -54,15 +54,19 @@ var ErrSuperseded = errors.New("a newer ingest node of this session took over on
 func (r *Role) supersede() { r.supersededOnce.Do(func() { close(r.superseded) }) }
 
 type publisherState struct {
-	usage                *broadcast.Connection
-	keySHA256            string
-	check                *sourceCheck
-	videoTrack           int
-	tracks               []TrackInfo
-	refused              atomic.Bool
-	ended                chan struct{}
+	usage     *broadcast.Connection
+	keySHA256 string
+
+	check      *sourceCheck
+	videoTrack int
+	tracks     []TrackInfo
+	refused    atomic.Bool
+	ended      chan struct{}
+
 	videoSeen, audioSeen atomic.Int64
 	width, height        atomic.Int64
+
+	keyframes keyframeIntervals
 }
 
 func (s *publisherState) mediaClass(since time.Time) string {
@@ -82,6 +86,7 @@ func (s *publisherState) saw(unit Unit, track TrackInfo) {
 		return
 	}
 	s.videoSeen.Store(now)
+	s.keyframes.observe(unit.Track, unit.DTS, unit.Key, time.Unix(0, now))
 	if !unit.Key {
 		return
 	}
@@ -160,6 +165,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 	}
 	role.whip = whip
 	ensureListeners(env)
+
 	active.Lock()
 	if previous := active.bySession[role.node.SessionID]; previous != nil {
 		if !newerNode(role.node, previous.node) {
@@ -188,6 +194,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 	defer whip.closeAll()
 	defer role.hub.CloseAll()
 
+	env.Metrics = role.metrics
 	go env.RunLoad(ctx, 2*time.Second, role.announce)
 	go role.watchReceipts(ctx)
 	for {
@@ -196,6 +203,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		case <-ctx.Done():
 			return nil
 		case <-role.superseded:
+
 			removeWHIP()
 			removePull()
 			log.Printf("media ingest %s: %v; this one ends", role.node.WorkloadID, ErrSuperseded)
@@ -229,6 +237,7 @@ func (r *Role) announce() {
 		endpoints = append(endpoints, mc.TopologyEndpoint{Kind: "srt", URL: "srt://" + hostPort(host, config.SRTPort)})
 	}
 	endpoints = append(endpoints, mc.TopologyEndpoint{Kind: "pull", URL: r.env.URL("/v1/pull/" + session)})
+
 	r.env.Announce(endpoints)
 }
 
@@ -243,6 +252,7 @@ func (r *Role) allows(protocol string) bool {
 func (r *Role) accepting() string {
 	select {
 	case <-r.superseded:
+
 		return "draining"
 	default:
 	}
@@ -410,11 +420,13 @@ func (r *Role) startPublisher(protocol, keyID, keySHA string, admitted admission
 	r.mu.Lock()
 	r.publishers[publisher] = state
 	r.mu.Unlock()
+
 	if r.credentialRevoked(publisher, state, time.Now()) {
 		publisher.Stop("revoked")
 		return publisher, false
 	}
 	if refusal != "" {
+
 		r.refuseSource(publisher, state, refusal)
 		return publisher, true
 	}
@@ -486,6 +498,7 @@ func (r *Role) write(publisher *Publisher, unit Unit) {
 	if state != nil {
 		size := unit.size()
 		if publisher.Protocol == ProtocolWHIP {
+
 			state.usage.AddV1(size)
 		} else {
 			state.usage.Add(size)

@@ -7,8 +7,10 @@ import (
 )
 
 const (
-	sendBatchMax   = 64
-	sendQueueMax   = 1024
+	sendBatchMax = 64
+
+	sendQueueMax = 1024
+
 	sendBufferSize = 2048
 )
 

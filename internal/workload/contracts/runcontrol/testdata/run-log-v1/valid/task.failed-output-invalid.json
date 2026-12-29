@@ -1,0 +1,52 @@
+{
+	"contract": "run-log/v1",
+	"description": "A member's own command broke the interface's port contract: output_invalid (\u00a7 4.2.1).",
+	"message_type": "task.failed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_task_failed_member",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_trainer_1",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_miner01",
+				"agent_id": "agent_miner01"
+			},
+			"key_id": "agentkey_33333333333333333333333333333333"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "task.failed",
+		"payload": {
+			"phase": "round",
+			"round": 1,
+			"step_id": "train",
+			"invocation_id": "inv_7",
+			"seat_id": "seat_trainer_1",
+			"wall_seconds": 12.5,
+			"implementation": {
+				"protocol": "member-impl/v1",
+				"kind": "local-command",
+				"implementation_id": "miner02-trainer@1",
+				"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+				"file_set_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+				"image_digest": null,
+				"fallback_reason": null,
+				"validator": null,
+				"termination": "exited",
+				"exit_code": 0
+			},
+			"failure": {
+				"code": "output_invalid",
+				"detail": "Output candidate/model.bin is empty",
+				"retryable": false
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

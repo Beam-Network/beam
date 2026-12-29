@@ -50,9 +50,11 @@ type Manager struct {
 	command       *service[contracts.CommandUnitDetails, contracts.CommandProgressDetails]
 	stream        *service[contracts.StreamUnitDetails, contracts.StreamResultDetails]
 	media         *service[contracts.MediaUnitDetails, contracts.MediaResultDetails]
+	net           *service[contracts.NetUnitDetails, contracts.NetResultDetails]
 	provisioner   Provisioner
 	sink          Sink
-	mediaNodes    *mediaNodes
+
+	mediaNodes *mediaNodes
 }
 
 func OpenManager(stateDirectory string, dispatcher *dispatch.Service) (*Manager, error) {
@@ -73,6 +75,10 @@ func OpenManager(stateDirectory string, dispatcher *dispatch.Service) (*Manager,
 		return nil, err
 	}
 	streamStore, err := roomworkload.OpenFileStore[contracts.RoomWorkloadDefinition[contracts.StreamUnitDetails], contracts.RoomWorkloadDefinition[contracts.StreamUnitDetails], contracts.RoomPathIntent, contracts.RoomPathLease, contracts.RoomGenericProgress, contracts.StreamResultDetails](filepath.Join(stateDirectory, "stream.json"))
+	if err != nil {
+		return nil, err
+	}
+	netStore, err := roomworkload.OpenFileStore[contracts.RoomWorkloadDefinition[contracts.NetUnitDetails], contracts.RoomWorkloadDefinition[contracts.NetUnitDetails], contracts.RoomPathIntent, contracts.RoomPathLease, contracts.RoomGenericProgress, contracts.NetResultDetails](filepath.Join(stateDirectory, "net.json"))
 	if err != nil {
 		return nil, err
 	}
@@ -97,26 +103,25 @@ func OpenManager(stateDirectory string, dispatcher *dispatch.Service) (*Manager,
 	if err != nil {
 		return nil, err
 	}
+	relays, err := roomworkload.NewRoomWorkloadService(roomworkload.Config{Now: now}, dispatcher, netStore, newNetStrategy(dispatcher))
+	if err != nil {
+		return nil, err
+	}
 	nodes := newMediaNodes(dispatcher, now)
 	media, err := roomworkload.NewRoomWorkloadService(roomworkload.Config{Now: now}, dispatcher, mediaStore, newMediaStrategyWith(nodes))
 	if err != nil {
 		return nil, err
 	}
 	manager := &Manager{now: now, dispatcher: dispatcher, datagram: datagram, message: message, command: command, stream: stream, media: media,
-		mediaNodes: nodes}
+		net: relays, mediaNodes: nodes}
 	nodes.records = media.Records
 	return manager, nil
 }
 
-// CapabilityAvailable keeps capability advertisement aligned with live
-// placement and provisioning. Adding a strategy does not make it routable
-// until a compatible Worker and a room path provisioner are both present.
 func (m *Manager) CapabilityAvailable(kind domain.Kind) bool {
 	return m.CapacityCapabilityAvailable(kind, string(kind))
 }
 
-// CapacityCapabilityAvailable reports whether the Orchestrator can place a
-// workload requiring a specific, optionally versioned Worker capability.
 func (m *Manager) CapacityCapabilityAvailable(kind domain.Kind, capability string) bool {
 	if m == nil || !contracts.IsLogicalRoomWorkloadKind(kind) || m.currentProvisioner() == nil {
 		return false
@@ -133,11 +138,28 @@ func (m *Manager) RegisterProvisioner(value Provisioner) {
 	m.mu.Lock()
 	m.provisioner = value
 	m.mu.Unlock()
+	m.registerPathProvisioners()
+}
+
+func (m *Manager) ReplaceProvisioner(current, next Provisioner) bool {
+	m.mu.Lock()
+	if m.provisioner != current {
+		m.mu.Unlock()
+		return false
+	}
+	m.provisioner = next
+	m.mu.Unlock()
+	m.registerPathProvisioners()
+	return true
+}
+
+func (m *Manager) registerPathProvisioners() {
 	m.datagram.RegisterProvisioner(pathProvisioner[contracts.DatagramUnitDetails, contracts.DatagramResultDetails]{manager: m})
 	m.message.RegisterProvisioner(pathProvisioner[contracts.MessageUnitDetails, contracts.MessageProgressDetails]{manager: m})
 	m.command.RegisterProvisioner(pathProvisioner[contracts.CommandUnitDetails, contracts.CommandProgressDetails]{manager: m})
 	m.stream.RegisterProvisioner(pathProvisioner[contracts.StreamUnitDetails, contracts.StreamResultDetails]{manager: m})
 	m.media.RegisterProvisioner(pathProvisioner[contracts.MediaUnitDetails, contracts.MediaResultDetails]{manager: m})
+	m.net.RegisterProvisioner(pathProvisioner[contracts.NetUnitDetails, contracts.NetResultDetails]{manager: m})
 }
 
 func (m *Manager) RegisterSink(value Sink) {
@@ -149,11 +171,13 @@ func (m *Manager) RegisterSink(value Sink) {
 	m.command.RegisterSink(resultSink[contracts.CommandUnitDetails, contracts.CommandProgressDetails]{manager: m})
 	m.stream.RegisterSink(resultSink[contracts.StreamUnitDetails, contracts.StreamResultDetails]{manager: m})
 	m.media.RegisterSink(resultSink[contracts.MediaUnitDetails, contracts.MediaResultDetails]{manager: m})
+	m.net.RegisterSink(resultSink[contracts.NetUnitDetails, contracts.NetResultDetails]{manager: m})
 	m.datagram.RegisterProgressSink(progressSink[contracts.DatagramUnitDetails, contracts.DatagramResultDetails]{manager: m})
 	m.message.RegisterProgressSink(progressSink[contracts.MessageUnitDetails, contracts.MessageProgressDetails]{manager: m})
 	m.command.RegisterProgressSink(progressSink[contracts.CommandUnitDetails, contracts.CommandProgressDetails]{manager: m})
 	m.stream.RegisterProgressSink(progressSink[contracts.StreamUnitDetails, contracts.StreamResultDetails]{manager: m})
 	m.media.RegisterProgressSink(progressSink[contracts.MediaUnitDetails, contracts.MediaResultDetails]{manager: m})
+	m.net.RegisterProgressSink(progressSink[contracts.NetUnitDetails, contracts.NetResultDetails]{manager: m})
 }
 
 func (m *Manager) Submit(ctx context.Context, encoded []byte) error {
@@ -177,6 +201,7 @@ func (m *Manager) Submit(ctx context.Context, encoded []byte) error {
 	}
 	defer m.workloadLocks.Lock(envelope.WorkloadID)()
 	if envelope.Kind == domain.KindRoomMedia {
+
 		if err := contracts.ValidateRoomMediaMessage(envelope.Type, encoded, m.now()); err != nil {
 			return err
 		}
@@ -211,7 +236,11 @@ func requireCanonicalDetails(encoded []byte, messageType string, kind domain.Kin
 		} else {
 			fields = []string{"session_id", "protocol", "backpressure_policy", "max_buffer_bytes", "heartbeat_timeout_ms"}
 		}
+	case domain.KindRoomNet:
+
+		fields = []string{"session_id", "protocol", "heartbeat_timeout_ms"}
 	case domain.KindRoomMedia:
+
 		return nil
 	default:
 		return fmt.Errorf("unsupported generic room workload kind %s", kind)
@@ -263,6 +292,15 @@ func (m *Manager) submitOffer(ctx context.Context, kind domain.Kind, encoded []b
 			return err
 		}
 		return submitOfferedTyped(ctx, m, m.stream, fromOffer(value))
+	case domain.KindRoomNet:
+		var value contracts.RoomWorkloadOfferWire[contracts.NetUnitDetails]
+		if err := decodeCanonical(encoded, &value); err != nil {
+			return err
+		}
+		if err := value.Validate(m.now(), false); err != nil {
+			return err
+		}
+		return submitOfferedTyped(ctx, m, m.net, fromOffer(value))
 	case domain.KindRoomMedia:
 		var value contracts.RoomWorkloadOfferWire[contracts.MediaUnitDetails]
 		if err := decodeCanonical(encoded, &value); err != nil {
@@ -338,6 +376,15 @@ func (m *Manager) submitDefinition(ctx context.Context, kind domain.Kind, encode
 			BackpressurePolicy: value.Details.BackpressurePolicy, MaxBufferBytes: value.Details.MaxBufferBytes,
 			HeartbeatTimeoutMS: value.Details.HeartbeatTimeoutMS}
 		return submitTyped(ctx, m, m.stream, fromSubmit(value, details))
+	case domain.KindRoomNet:
+		var value contracts.RoomWorkloadSubmitWire[contracts.NetDefinitionDetails]
+		if err := decodeCanonical(encoded, &value); err != nil {
+			return err
+		}
+		if err := value.Validate(m.now(), false); err != nil {
+			return err
+		}
+		return submitTyped(ctx, m, m.net, fromSubmit(value, value.Details))
 	case domain.KindRoomMedia:
 		var value contracts.RoomWorkloadSubmitWire[contracts.MediaDefinitionDetails]
 		if err := decodeCanonical(encoded, &value); err != nil {
@@ -379,6 +426,7 @@ func submitOfferedTyped[T, R any](ctx context.Context, manager *Manager, target 
 		return err
 	}
 	if errors.Is(err, dispatch.ErrAdmissionRejected) {
+
 		if cancelErr := target.Cancel(ctx, definitionID, "refused by its Worker"); cancelErr != nil {
 			log.Printf("room workload offer %s refused by its Worker not ended: %v", definition.Identity.WorkloadID, cancelErr)
 		}
@@ -452,6 +500,8 @@ func (m *Manager) Cancel(ctx context.Context, cancel contracts.RoomWorkloadCance
 		status, err = cancelWorkload(ctx, m.stream, cancel.WorkloadID)
 	case domain.KindRoomMedia:
 		status, err = cancelWorkload(ctx, m.media, cancel.WorkloadID)
+	case domain.KindRoomNet:
+		status, err = cancelWorkload(ctx, m.net, cancel.WorkloadID)
 	default:
 		return fmt.Errorf("unsupported generic room workload kind %s", cancel.Kind)
 	}
@@ -576,6 +626,8 @@ func initialStatusDetails(value any, targets int) any {
 		return contracts.CommandStatusDetails{Pending: int64(targets)}
 	case contracts.StreamUnitDetails:
 		return contracts.StreamStatusDetails{Sequence: details.ResumeFromSequence, BackpressurePolicy: details.BackpressurePolicy}
+	case contracts.NetUnitDetails:
+		return contracts.NetStatusDetails{}
 	case contracts.MediaUnitDetails:
 		tracks := make([]contracts.MediaTrackCounters, 0, len(details.Tracks))
 		for _, track := range details.Tracks {
@@ -616,6 +668,7 @@ func (m *Manager) Replay(ctx context.Context) {
 	m.command.Replay(ctx)
 	m.stream.Replay(ctx)
 	m.media.Replay(ctx)
+	m.net.Replay(ctx)
 }
 
 func decodeCanonical(encoded []byte, value any) error {

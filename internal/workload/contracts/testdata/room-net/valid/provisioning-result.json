@@ -1,0 +1,22 @@
+{
+  "schema": "room.net",
+  "message": "room_workload_provisioning_result",
+  "description": "The orchestrator admits the attempt on a Worker.",
+  "payload": {
+    "type": "room_workload_provisioning_result",
+    "schema_version": "room-workload/v1",
+    "kind": "room.net",
+    "workload_id": "rnet_0f3a9c2b7d14e6a8",
+    "unit_id": "rnet_0f3a9c2b7d14e6a8:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "provisioning_id": "rnet_0f3a9c2b7d14e6a8:unit/epoch-1/attempt-1/provisioning",
+    "worker_id": "worker-weur-1",
+    "admitted": true,
+    "reason": null,
+    "reported_at": "2027-01-01T00:00:02Z"
+  },
+  "expect": {
+    "valid": true
+  }
+}

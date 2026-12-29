@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/Beam-Network/beam/internal/beamlink/wcp"
-	"github.com/Beam-Network/beam/internal/orchestrator/connectors"
+	mediaplane "github.com/Beam-Network/beam/internal/orchestrator/planes/media"
 	"github.com/Beam-Network/beam/internal/orchestrator/registry"
 	"github.com/Beam-Network/beam/internal/orchestrator/roomworkloads"
 	orchestratorserver "github.com/Beam-Network/beam/internal/orchestrator/server"
@@ -63,7 +63,7 @@ func wireMedia(flags mediaFlags, manager *roomworkloads.Manager, wcpServer *wcp.
 		log.Fatal("--media-capacity-report-interval must be at least 5s")
 	}
 	policy.MaxNodesPerRole, policy.HeadroomRatio = limits, *flags.headroom
-	connectors.MediaCapacityReportInterval = *flags.reportInterval
+	mediaplane.MediaCapacityReportInterval = *flags.reportInterval
 	if err := manager.ConfigureMedia(policy, filepath.Join(stateDirectory, "media-drain.json")); err != nil {
 		log.Fatal(err)
 	}

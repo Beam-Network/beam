@@ -97,6 +97,7 @@ func (c *rateCalculator) run(in <-chan []acknowledgment, onRateUpdate func(int))
 	for acks := range in {
 		for _, next := range acks {
 			if next.Arrival.IsZero() {
+
 				continue
 			}
 			if !history.add(next, c.window) {
@@ -105,6 +106,7 @@ func (c *rateCalculator) run(in <-chan []acknowledgment, onRateUpdate func(int))
 
 			if !init {
 				init = true
+
 				onRateUpdate(next.Size * 8)
 
 				continue

@@ -1,0 +1,17 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 167 (i): the orchestrator took the route.",
+	"message_type": "relay_route_ack",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_route_ack",
+	"payload": {
+		"type": "relay_route_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "rm_w2",
+		"accepted": true,
+		"error": null,
+		"relay_id": "rl_7c1e2a90d4b35f6e8a0b1c2d3e4f5a6b"
+	},
+	"expect": {
+		"valid": true
+	}
+}

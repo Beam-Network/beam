@@ -1,0 +1,136 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "Lane collective rings: per instance of the group (per shard with by: shard), the seats in directory order, each paired with the next and the last with the first; an instance of one seat (y, and shard 1 of x has two seats: both ways), a seat without a shard under by: shard, and a seat outside the group pair with none. Lane collectives add no degree.",
+	"directory": {
+		"seats": [
+			{
+				"seat_id": "s/0",
+				"role": "stage",
+				"shard": 0,
+				"groups": {
+					"cohort": "x"
+				}
+			},
+			{
+				"seat_id": "s/1",
+				"role": "stage",
+				"shard": 1,
+				"groups": {
+					"cohort": "x"
+				}
+			},
+			{
+				"seat_id": "s/2",
+				"role": "stage",
+				"shard": 0,
+				"groups": {
+					"cohort": "x"
+				}
+			},
+			{
+				"seat_id": "s/3",
+				"role": "stage",
+				"shard": 1,
+				"groups": {
+					"cohort": "x"
+				}
+			},
+			{
+				"seat_id": "s/4",
+				"role": "stage",
+				"shard": 0,
+				"groups": {
+					"cohort": "x"
+				}
+			},
+			{
+				"seat_id": "s/5",
+				"role": "stage",
+				"shard": 1,
+				"groups": {
+					"cohort": "y"
+				}
+			},
+			{
+				"seat_id": "s/6",
+				"role": "stage",
+				"shard": null,
+				"groups": {
+					"cohort": "x"
+				}
+			},
+			{
+				"seat_id": "h/0",
+				"role": "head",
+				"shard": null,
+				"groups": {}
+			}
+		],
+		"shards": {
+			"stage": 2
+		}
+	},
+	"streams": {},
+	"collectives": {
+		"avg": {
+			"group": "cohort",
+			"by": "shard"
+		},
+		"all": {
+			"group": "cohort"
+		}
+	},
+	"expect": {
+		"pairs": {
+			"avg": [
+				[
+					"s/0",
+					"s/2"
+				],
+				[
+					"s/1",
+					"s/3"
+				],
+				[
+					"s/2",
+					"s/4"
+				],
+				[
+					"s/3",
+					"s/1"
+				],
+				[
+					"s/4",
+					"s/0"
+				]
+			],
+			"all": [
+				[
+					"s/0",
+					"s/1"
+				],
+				[
+					"s/1",
+					"s/2"
+				],
+				[
+					"s/2",
+					"s/3"
+				],
+				[
+					"s/3",
+					"s/4"
+				],
+				[
+					"s/4",
+					"s/6"
+				],
+				[
+					"s/6",
+					"s/0"
+				]
+			]
+		},
+		"max_degree": 0
+	}
+}

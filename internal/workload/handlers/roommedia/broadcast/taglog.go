@@ -25,8 +25,9 @@ type tagEntry struct {
 }
 
 type tagLog struct {
-	path      string
-	queue     chan tagEntry
+	path  string
+	queue chan tagEntry
+
 	compactAt int
 	lost      atomic.Int64
 }
@@ -70,6 +71,7 @@ func readTags(path string, at int64) ([]tagEntry, int) {
 		}
 		var entry tagEntry
 		if lines++; !long && json.Unmarshal(line, &entry) == nil && entry.Nonce != "" {
+
 			entry.SeenMS = min(entry.SeenMS, at)
 			if at-entry.SeenMS < tagTTL.Milliseconds() && entry.SeenMS >= latest[entry.Nonce].SeenMS {
 				latest[entry.Nonce] = entry

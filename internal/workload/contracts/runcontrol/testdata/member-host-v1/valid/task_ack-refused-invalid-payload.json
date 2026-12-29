@@ -1,0 +1,23 @@
+{
+	"contract": "member-host/v1",
+	"description": "The host refused the invocation: invalid_payload.",
+	"message_type": "task_ack",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.task_ack",
+	"payload": {
+		"type": "task_ack",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_h5",
+		"acked_message_id": null,
+		"run_id": null,
+		"seat_id": null,
+		"invocation_id": null,
+		"accepted": false,
+		"error": {
+			"code": "invalid_payload",
+			"detail": null
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

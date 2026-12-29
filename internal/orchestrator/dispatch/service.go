@@ -37,9 +37,6 @@ type ResultSink interface {
 	DeliverResult(context.Context, Record, domain.Result) error
 }
 
-// TerminalDeliveryError records a final upstream disposition that must not be
-// replayed. The error text remains on the durable dispatch record for operator
-// visibility even though delivery has reached a terminal state.
 type TerminalDeliveryError struct {
 	cause error
 }
@@ -54,8 +51,6 @@ func TerminalDelivery(cause error) error {
 	return &TerminalDeliveryError{cause: cause}
 }
 
-// ProgressSink is optional. Existing dispatch sinks remain result-only, while
-// composite workloads may validate and persist workload-specific progress.
 type ProgressSink interface {
 	DeliverProgress(context.Context, Record, domain.Progress) error
 }
@@ -74,11 +69,11 @@ type Service struct {
 	control     Control
 	store       Store
 	recordLocks [64]sync.Mutex
-	// Serialize upstream events separately. A callback may enter room state
-	// whose lock is held by a concurrent Dispatch or CancelWorkload call.
+
 	deliveryLocks [64]sync.Mutex
 
-	mu               sync.RWMutex
+	mu sync.RWMutex
+
 	cancelledBatches map[string]time.Time
 	sinks            map[Source]ResultSink
 	subscribers      map[uint64]chan Event
@@ -144,8 +139,7 @@ func (s *Service) Dispatch(ctx context.Context, request DispatchRequest) (Record
 	} else {
 		now := s.config.Now().UTC()
 		record = Record{Source: request.Source, ExternalID: request.ExternalID, WorkloadKey: key, BatchID: request.BatchID,
-			TransferID: request.TransferID,
-			State:      StateReceived, Spec: request.Spec, CreatedAt: now, UpdatedAt: now}
+			TransferID: request.TransferID, State: StateReceived, Spec: request.Spec, CreatedAt: now, UpdatedAt: now}
 		if err := s.stage(record, "external task received"); err != nil {
 			return Record{}, err
 		}
@@ -161,6 +155,7 @@ func (s *Service) Dispatch(ctx context.Context, request DispatchRequest) (Record
 		nodeID = request.NodeID
 	}
 	if workerID == "" {
+
 		now := s.config.Now().UTC()
 		var disconnected []string
 		for workerID == "" {
@@ -233,10 +228,10 @@ func (s *Service) Dispatch(ctx context.Context, request DispatchRequest) (Record
 		return record, err
 	}
 	expiresAt := s.config.Now().Add(s.config.AssignmentTTL).UTC()
-	// A room media node runs for Core's lease (at most 23 h), which Core ends by
-	// placing a successor before it expires.
+
 	if !record.Spec.Lease.AssignmentExpiresAt.IsZero() &&
-		(record.Spec.Lease.AssignmentExpiresAt.Before(expiresAt) || record.Source == SourceRoomMedia) {
+		(record.Spec.Lease.AssignmentExpiresAt.Before(expiresAt) || record.Source == SourceAction || record.Source == SourceRun ||
+			record.Source == SourceRoomMedia) {
 		expiresAt = record.Spec.Lease.AssignmentExpiresAt
 	}
 	commit := domain.Commit{WorkloadID: record.Spec.WorkloadID, AttemptID: record.Spec.AttemptID,
@@ -294,7 +289,7 @@ func (s *Service) HandleProgressContext(ctx context.Context, workerID string, pr
 			return err
 		}
 	}
-	// Cancellation can advance the record while the external callback runs.
+
 	current, _ := s.store.Get(key)
 	if current.State == StateCompleted || current.State == StateFailed || current.State == StateCancelled || current.State == StateRejected {
 		return nil
@@ -304,6 +299,14 @@ func (s *Service) HandleProgressContext(ctx context.Context, workerID string, pr
 }
 
 func (s *Service) HandleResult(ctx context.Context, result domain.Result) error {
+	return s.handleResult(ctx, result, time.Time{})
+}
+
+func (s *Service) HandleWorkerResult(ctx context.Context, result domain.Result, receivedAt time.Time) error {
+	return s.handleResult(ctx, result, receivedAt)
+}
+
+func (s *Service) handleResult(ctx context.Context, result domain.Result, receivedAt time.Time) error {
 	key := result.WorkloadID + "/" + result.AttemptID
 	delivery := &s.deliveryLocks[lockIndex(key)]
 	delivery.Lock()
@@ -336,6 +339,9 @@ func (s *Service) HandleResult(ctx context.Context, result domain.Result) error 
 	}
 	if err := s.save(record, "Worker produced terminal result"); err != nil {
 		return err
+	}
+	if record.WorkerID != "" && !receivedAt.IsZero() {
+		s.scheduler.Free(record.WorkerID, key, record.Spec.Resources, receivedAt)
 	}
 	lock.Unlock()
 	err := s.deliver(ctx, record, result)
@@ -444,12 +450,19 @@ func (s *Service) ExtendWorkload(ctx context.Context, workloadKey, capability st
 	return s.save(record, "BeamCore renewed the workload lease")
 }
 
-// SelectWorker exposes the same placement policy used by Dispatch to composite
-// orchestration services which must provision Worker-bound external resources
-// before sending a workload offer.
 func (s *Service) SelectWorker(required []string, resources domain.Resources, excluded []string) (scheduling.Placement, error) {
 	return s.scheduler.Select(scheduling.Request{RequiredCapabilities: required, Resources: resources,
 		MaxObservationAge: s.config.MaxObservationAge, ExcludedWorkerIDs: excluded}, s.config.Now().UTC())
+}
+
+func (s *Service) SelectWorkerFor(reservation string, required []string, resources domain.Resources, excluded []string) (scheduling.Placement, error) {
+	return s.scheduler.Select(scheduling.Request{RequiredCapabilities: required, Resources: resources,
+		MaxObservationAge: s.config.MaxObservationAge, ExcludedWorkerIDs: excluded, Reservation: reservation}, s.config.Now().UTC())
+}
+
+func (s *Service) SelectWorkerNear(required []string, resources domain.Resources, excluded, regions []string) (scheduling.Placement, error) {
+	return s.scheduler.Select(scheduling.Request{RequiredCapabilities: required, Resources: resources,
+		MaxObservationAge: s.config.MaxObservationAge, ExcludedWorkerIDs: excluded, PreferredRegions: regions}, s.config.Now().UTC())
 }
 
 func (s *Service) SelectMediaWorker(required []string, resources domain.Resources, excluded []string,
@@ -462,7 +475,16 @@ func (s *Service) WorkerObservations() []orchestratordomain.WorkerObservation {
 	return s.registry.Observations()
 }
 
+func (s *Service) WorkerObservation(workerID string) (orchestratordomain.WorkerObservation, bool) {
+	return s.registry.Observation(workerID)
+}
+
 func (s *Service) WorkerConnected(workerID string) bool { return s.control.Connected(workerID) }
+
+func (s *Service) WorkerFits(workerID, reservation string, required []string, resources, extra domain.Resources) bool {
+	return s.scheduler.Fits(workerID, scheduling.Request{RequiredCapabilities: required, Resources: resources,
+		MaxObservationAge: s.config.MaxObservationAge, Reservation: reservation}, extra, s.config.Now().UTC())
+}
 
 func (s *Service) CapabilityAvailable(capability string, resources domain.Resources) bool {
 	_, err := s.SelectWorker([]string{capability}, resources, nil)

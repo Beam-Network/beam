@@ -38,10 +38,13 @@ type Config struct {
 	MaxViewers              int
 	PublisherReconnectGrace time.Duration
 
-	Fleet         Fleet
+	Fleet Fleet
+
 	WatchTopology TopologyWatch
-	NodeTLS       *NodeTLS
-	StateDir      string
+
+	NodeTLS *NodeTLS
+
+	StateDir string
 }
 
 type Handler struct {
@@ -90,9 +93,11 @@ func NewHandler(config Config) *Handler {
 	if strings.TrimSpace(config.TURNUsernamePrefix) == "" {
 		config.TURNUsernamePrefix = "beam"
 	}
+
 	config.PublisherReconnectGrace, _ = sfuv2.ClampPublisherGrace(config.PublisherReconnectGrace)
 	handler := &Handler{config: config, now: time.Now, sessions: map[*sfuv2.Session]struct{}{}, attempts: map[string]uint64{},
 		stopPrune: make(chan struct{})}
+
 	if strings.TrimSpace(config.StateDir) != "" {
 		go handler.runStatePrune(handler.stopPrune)
 	}
@@ -247,8 +252,6 @@ func (h *Handler) Execute(ctx context.Context, spec domain.Spec) (domain.Result,
 	}
 }
 
-// PrepareListener binds the pinned TLS signaling listener before the worker
-// advertises WebRTC media. Configuration or port conflicts fail startup closed.
 func (h *Handler) PrepareListener() error {
 	_, err := h.sharedServer()
 	return err
@@ -294,6 +297,7 @@ func (h *Handler) sharedServer() (*sharedServer, error) {
 		_ = listener.Close()
 		return nil, err
 	}
+
 	var shared *sharedServer
 	secure, certificates := pinnedListener(listener, h.now, nil, func() bool { return shared.hasMounts() }, false)
 	shared = &sharedServer{listener: secure, baseURL: baseURL, certificates: certificates,
@@ -301,6 +305,7 @@ func (h *Handler) sharedServer() (*sharedServer, error) {
 	shared.http = &http.Server{Handler: shared, ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute}
 	h.server = shared
+
 	planeshared.Go(shared.serve)
 	return shared, nil
 }
@@ -341,6 +346,7 @@ func (h *Handler) nodeListener() (*sharedServer, error) {
 			baseURL = "https://[" + host + "]"
 		}
 	}
+
 	secure, certificates := pinnedListener(listener, h.now, h.config.NodeTLS.GetCertificate, func() bool { return true }, true)
 	shared := &sharedServer{listener: secure, baseURL: baseURL, certificates: certificates,
 		sessions: make(map[string]http.Handler), mounts: make(map[string]mountEntry), done: make(chan struct{})}
@@ -351,6 +357,7 @@ func (h *Handler) nodeListener() (*sharedServer, error) {
 	shared.http = &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute}
 	h.nodeServer = shared
+
 	planeshared.Go(shared.serve)
 	return shared, nil
 }
@@ -359,6 +366,7 @@ func pinnedListener(listener net.Listener, now func() time.Time,
 	core func(*tls.ClientHelloInfo) (*tls.Certificate, error), anyPin func() bool, browser bool) (net.Listener, *workertls.Certificates) {
 	options := workertls.ListenerOptions{}
 	if browser {
+
 		options.MinVersion, options.NextProtos = tls.VersionTLS12, []string{"h2", "http/1.1"}
 	}
 	var certificates *workertls.Certificates
@@ -371,6 +379,7 @@ func pinnedListener(listener net.Listener, now func() time.Time,
 		if anyPin() {
 			current := certificates.Current()
 			if current == nil {
+
 				if _, err := certificates.ForLease(now().Add(time.Hour)); err == nil {
 					current = certificates.Current()
 				}
@@ -423,7 +432,8 @@ type mountEntry struct {
 }
 
 type mountOwner struct {
-	nodeID   string
+	nodeID string
+
 	instance string
 	attempt  uint64
 }
@@ -446,6 +456,7 @@ func (s *sharedServer) mount(prefix string, owner mountOwner, handler http.Handl
 	if s.err != nil {
 		return s.err
 	}
+
 	if existing, exists := s.mounts[prefix]; exists && (existing.owner.nodeID != owner.nodeID ||
 		existing.owner.instance == owner.instance && existing.owner.attempt > owner.attempt) {
 		return errors.New("room media node path is already served by another node on this Worker")
@@ -544,8 +555,6 @@ func reportProgress(ctx context.Context, details contracts.MediaProgressDetails)
 	workloadprogress.Report(ctx, map[string]string{"room_progress_details": string(encoded)})
 }
 
-// ValidateAdvertiseURL requires the clean HTTPS origin that agents reach with
-// the pinned worker certificate. {port} expands to the bound listener port.
 func ValidateAdvertiseURL(configured string) error {
 	parsed, err := url.Parse(strings.ReplaceAll(configured, "{port}", "1"))
 	if err != nil || parsed.Scheme != "https" || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {

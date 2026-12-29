@@ -21,12 +21,15 @@ import (
 
 const (
 	attemptStateDir = "media-attempts"
-	eventIDBlock    = 64
+
+	eventIDBlock = 64
 )
 
 type AttemptState struct {
-	Dir        string
-	Resumed    bool
+	Dir string
+
+	Resumed bool
+
 	Redelivery bool
 }
 
@@ -78,6 +81,7 @@ func (h *Handler) runStatePrune(stop <-chan struct{}) {
 type eventIDs struct {
 	prefix string
 	path   string
+
 	random bool
 
 	mu       sync.Mutex

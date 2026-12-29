@@ -1,0 +1,243 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_offer",
+  "description": "Only a live package node gets a media sequence floor.",
+  "payload": {
+    "type": "room_workload_offer",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_shield-weur-1",
+    "room_id": "mprj_test0000000000000000000000",
+    "channel_id": "msn_test0000000000000000000000",
+    "source_member_id": "media:mprj_test0000000000000000000000",
+    "destination_snapshot": {
+      "snapshot_version": 1,
+      "targets": []
+    },
+    "authorization_epoch": 1,
+    "plan_epoch": 3,
+    "unit_id": "mwl_shield-weur-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "required_capacity": {
+      "capability": "room.media.shield.v1",
+      "units": 1
+    },
+    "path_authorizations": {
+      "source": {
+        "path_id": "mwl_shield-weur-1:unit/epoch-1/attempt-1/source",
+        "role": "source",
+        "protocol": "beam.media.node/1",
+        "expires_at": "2027-01-01T01:00:00Z",
+        "coordinator_signature": "sig-fixture"
+      },
+      "targets": []
+    },
+    "offer_expires_at": "2027-01-01T00:01:00Z",
+    "details": {
+      "session_id": "msn_test0000000000000000000000",
+      "profile": "edge-http-v1",
+      "node_id": "shield-weur-1",
+      "role": "shield",
+      "topology": {
+        "delivery_profile": "broadcast",
+        "epoch": 3,
+        "expires_at_ms": 1798765200000,
+        "ingest": null,
+        "issued_at_ms": 1798761600000,
+        "ladder": {
+          "audio": [
+            {
+              "bitrate_bps": 128000,
+              "channels": 2,
+              "codec": "aac",
+              "rendition_id": "audio",
+              "sample_rate": 48000
+            }
+          ],
+          "gop_ms": 2000,
+          "video": [
+            {
+              "bitrate_bps": 6000000,
+              "codec": "h264",
+              "fps_max": 60,
+              "height": 1080,
+              "rendition_id": "1080p",
+              "width": 1920
+            },
+            {
+              "bitrate_bps": 3000000,
+              "codec": "h264",
+              "fps_max": 60,
+              "height": 720,
+              "rendition_id": "720p",
+              "width": 1280
+            },
+            {
+              "bitrate_bps": 1200000,
+              "codec": "h264",
+              "fps_max": 30,
+              "height": 480,
+              "rendition_id": "480p",
+              "width": 854
+            },
+            {
+              "bitrate_bps": 700000,
+              "codec": "h264",
+              "fps_max": 30,
+              "height": 360,
+              "rendition_id": "360p",
+              "width": 640
+            }
+          ]
+        },
+        "links": [
+          {
+            "child": "shield-weur-1",
+            "parent": "package-1"
+          },
+          {
+            "child": "edge-weur-1",
+            "parent": "shield-weur-1"
+          },
+          {
+            "child": "edge-weur-2",
+            "parent": "shield-weur-1"
+          }
+        ],
+        "nodes": [
+          {
+            "endpoints": [
+              {
+                "kind": "hls",
+                "url": "https://worker-package-1.edge.example.net/v1/hls/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-package-1.edge.example.net",
+            "node_id": "package-1",
+            "node_key": "MMsOZpF_QBdgLnDCnHGnbtxKTDypdnpXyHLrOulBiTM",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "package-llhls-v1",
+            "region": "enam",
+            "role": "package",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-package-1",
+            "workload_id": "mwl_package-1"
+          },
+          {
+            "endpoints": [
+              {
+                "kind": "hls",
+                "url": "https://worker-shield-weur-1.edge.example.net/v1/hls/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-shield-weur-1.edge.example.net",
+            "node_id": "shield-weur-1",
+            "node_key": "QRqY8-zVDMyXkC4G8LYV48k-8jekdF79RzBD9nWUccU",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "edge-http-v1",
+            "region": "weur",
+            "role": "shield",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-shield-weur-1",
+            "workload_id": "mwl_shield-weur-1"
+          },
+          {
+            "endpoints": [
+              {
+                "kind": "hls",
+                "url": "https://worker-edge-weur-1.edge.example.net/v1/hls/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-edge-weur-1.edge.example.net",
+            "node_id": "edge-weur-1",
+            "node_key": "fndVQzVj0FC4Yg12MI6VRlFhNkF3fVsj6ZEDeRU1rzo",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "edge-http-v1",
+            "region": "weur",
+            "role": "edge",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-edge-weur-1",
+            "workload_id": "mwl_edge-weur-1"
+          },
+          {
+            "endpoints": [
+              {
+                "kind": "hls",
+                "url": "https://worker-edge-weur-2.edge.example.net/v1/hls/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-edge-weur-2.edge.example.net",
+            "node_id": "edge-weur-2",
+            "node_key": "-6o1A8L3jHatLbpLgD3I-_-cZseufy2XXBZqhH6JMVk",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "edge-http-v1",
+            "region": "weur",
+            "role": "edge",
+            "state": "draining",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-edge-weur-2",
+            "workload_id": "mwl_edge-weur-2"
+          }
+        ],
+        "packaging": {
+          "dvr_window_s": 7200,
+          "part_ms": 500,
+          "recording": true,
+          "segment_ms": 2000
+        },
+        "project_id": "mprj_test0000000000000000000000",
+        "protection": {
+          "frame_scheme": null,
+          "key_provider": null,
+          "mode": "protected",
+          "segment_encryption": "cbcs"
+        },
+        "revision": 7,
+        "room": null,
+        "schema_version": "media-topology/v1",
+        "session_id": "msn_test0000000000000000000000",
+        "tokens": {
+          "audience": "beam-media",
+          "deny": {
+            "identities": [],
+            "nonces": [
+              {
+                "exp": 1798762200,
+                "nonce": "n0nce-revoked-00009"
+              }
+            ]
+          },
+          "keys": [
+            {
+              "kid": "test-k1",
+              "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A"
+            },
+            {
+              "kid": "beam-svc-1",
+              "public_key": "StZypS2Q8j61hx_TizYHe4Xj5MaFoTcWBPY9xz4QheA"
+            }
+          ]
+        },
+        "view": {
+          "node_id": "shield-weur-1"
+        }
+      },
+      "service_token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoiYmVhbS1zdmMtMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6Im5vZGU6c2hpZWxkLXdldXItMSIsImlhdCI6MTc5ODc2MTU0MCwiZXhwIjoxNzk4NzY1MTQwLCJub25jZSI6InN2Yy1zaGllbGQtd2V1ci0xLTAwMDAwMDAwMDAifQ.ZK-T3DK3h_Jc2d1awuv3lwyK0JyingsN5dxKDrGFsm1CeNLO_8SDhZq7CNyZ-rbdVYeyPUyqP5V1zQgJX7NZBQ",
+      "content_keys": null,
+      "playback_secret": "a428b45d20fda1a6adb856ba89ff465ab86642db3674e24a7fbed170533300ba",
+      "recording": null,
+      "resume_from_sequence": 0,
+      "replay": false,
+      "heartbeat_timeout_ms": 30000,
+      "media_sequence_floor": 17987616000
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "details.media_sequence_floor"
+  }
+}

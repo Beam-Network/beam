@@ -1,0 +1,43 @@
+{
+	"contract": "member-run/v3",
+	"description": "init for an org-agent holder: duties per step, config in a file.",
+	"message_type": "init",
+	"direction": "host",
+	"payload": {
+		"type": "init",
+		"protocol": "member-run/v3",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"role": "holder",
+		"permissions": [
+			"state.write:model",
+			"state.write:outer-optimizer"
+		],
+		"steps": [
+			{
+				"phase": "round",
+				"step_id": "sync-model",
+				"slot": "outer",
+				"duty": "merge"
+			},
+			{
+				"phase": "round",
+				"step_id": "send-model",
+				"slot": null,
+				"duty": "send"
+			}
+		],
+		"features": [
+			"controls",
+			"config-versions",
+			"contributions-file"
+		],
+		"config_path": "config/slots.json",
+		"config_version": 0,
+		"state_directory": "state",
+		"output_directory": "out"
+	},
+	"expect": {
+		"valid": true
+	}
+}

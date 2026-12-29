@@ -38,6 +38,7 @@ func (u *upstream) onEvent(data []byte) {
 			u.participants[event.Participant.ParticipantID] = event.Participant
 		}
 		u.mu.Unlock()
+
 		if participant, ok := timelineParticipant(event.Participant); ok && welcomed && head.Type == "participant_joined" {
 			u.writer.event(mc.RecordTimelineEvent{Type: mc.RecordEventParticipantJoined, Participant: &participant})
 		}

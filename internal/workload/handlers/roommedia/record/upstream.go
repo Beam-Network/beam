@@ -22,8 +22,10 @@ import (
 
 const (
 	commandTimeout = 10 * time.Second
-	layerSilence   = 2 * time.Second
-	pliInterval    = time.Second
+
+	layerSilence = 2 * time.Second
+
+	pliInterval = time.Second
 )
 
 type upstream struct {
@@ -37,7 +39,8 @@ type upstream struct {
 	resource string
 	meter    *usage.Connection
 
-	mu           sync.Mutex
+	mu sync.Mutex
+
 	tracks       map[string]mc.Track
 	participants map[string]mc.Participant
 	welcomed     bool
@@ -61,7 +64,8 @@ type binding struct {
 	spatial uint8
 	kind    webrtc.RTPCodecType
 	ssrc    atomic.Uint32
-	fresh   atomic.Bool
+
+	fresh atomic.Bool
 }
 
 type commandReply struct {

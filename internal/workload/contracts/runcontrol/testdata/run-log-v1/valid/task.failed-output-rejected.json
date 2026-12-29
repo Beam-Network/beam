@@ -1,0 +1,59 @@
+{
+	"contract": "run-log/v1",
+	"description": "A member-provided slot whose default implementation's outputs the validator rejected: output_rejected (\u00a7 4.2.1).",
+	"message_type": "task.failed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_task_failed_member",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_trainer_1",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_miner01",
+				"agent_id": "agent_miner01"
+			},
+			"key_id": "agentkey_33333333333333333333333333333333"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "task.failed",
+		"payload": {
+			"phase": "round",
+			"round": 1,
+			"step_id": "train",
+			"invocation_id": "inv_7",
+			"seat_id": "seat_trainer_1",
+			"wall_seconds": 12.5,
+			"implementation": {
+				"protocol": "member-impl/v1",
+				"kind": "default",
+				"implementation_id": null,
+				"sha256": null,
+				"file_set_sha256": null,
+				"image_digest": null,
+				"fallback_reason": null,
+				"validator": {
+					"package": "@beam/train-candidate-validator",
+					"version": "1.0.0",
+					"verdict": "rejected",
+					"reasons": [
+						"candidate is not a safetensors file"
+					]
+				},
+				"termination": null,
+				"exit_code": null
+			},
+			"failure": {
+				"code": "output_rejected",
+				"detail": "the validator rejected the outputs: candidate is not a safetensors file",
+				"retryable": false
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

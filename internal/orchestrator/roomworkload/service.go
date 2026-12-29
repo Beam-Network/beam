@@ -22,18 +22,21 @@ const (
 )
 
 type RoomWorkloadService[D, U, I, C, P, R, O any] struct {
-	mu             sync.RWMutex
-	locks          KeyedLocks
-	config         Config
-	dispatcher     *dispatch.Service
-	store          Store[D, U, I, C, P, R]
-	strategy       Strategy[D, U, I, C, P, R, O]
-	provisioner    Provisioner[D, U, I, C]
-	sink           ResultSink[O]
-	progressSink   ProgressSink[P]
-	cooldowns      map[string]time.Time
-	started        time.Time
-	refreshing     map[string]bool
+	mu           sync.RWMutex
+	locks        KeyedLocks
+	config       Config
+	dispatcher   *dispatch.Service
+	store        Store[D, U, I, C, P, R]
+	strategy     Strategy[D, U, I, C, P, R, O]
+	provisioner  Provisioner[D, U, I, C]
+	sink         ResultSink[O]
+	progressSink ProgressSink[P]
+	cooldowns    map[string]time.Time
+
+	started time.Time
+
+	refreshing map[string]bool
+
 	refreshBackoff map[string]refreshBackoff
 }
 
@@ -122,9 +125,6 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 			record.Attempts[unit.ID] = RoomAttempt[U, I, C, P, R]{Unit: unit, State: AttemptPending,
 				Source: source, Targets: targetByID}
 		}
-		if err := s.store.Put(record); err != nil {
-			return err
-		}
 	}
 	if record.UpstreamDelivered || record.Lifecycle == "cancelled" {
 		return nil
@@ -133,9 +133,6 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 	cooling := s.coolingDown(now)
 	record.Lifecycle = "planning"
 	record.UpdatedAt = now
-	if err := s.store.Put(record); err != nil {
-		return err
-	}
 	for _, attempt := range record.Attempts {
 		if attempt.WorkerID != "" {
 			excluded = append(excluded, attempt.WorkerID)
@@ -175,6 +172,7 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 			excluded = append(excluded, placement.WorkerID)
 			record.Attempts[unit.ID] = attempt
 			record.UpdatedAt = now
+
 			if err := s.store.Put(record); err != nil {
 				return err
 			}
@@ -190,9 +188,6 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 			attempt.Source.State = "ready"
 			record.Attempts[unit.ID] = attempt
 			record.UpdatedAt = now
-			if err := s.store.Put(record); err != nil {
-				return err
-			}
 		}
 		_, targetPaths, err := s.strategy.Paths(record.Definition, unit)
 		if err != nil {
@@ -242,14 +237,16 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 		}
 		record.Attempts[unit.ID] = attempt
 		record.UpdatedAt = now
-		if err := s.store.Put(record); err != nil {
-			return err
-		}
 		if redemptionErr != nil {
+
+			if err := s.store.Put(record); err != nil {
+				return err
+			}
 			return redemptionErr
 		}
 		refreshed := false
 		if reason, again := s.deliveredBefore(record.Definition, record.CreatedAt, attempt); again {
+
 			if !s.dispatcher.WorkerConnected(attempt.WorkerID) {
 				return fmt.Errorf("room execution unit %s: Worker %s is not connected: its fresh offer waits", unit.ID, attempt.WorkerID)
 			}
@@ -264,6 +261,7 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 				s.refreshSettled(record.Definition.ID)
 				return s.withhold(ctx, record, unit.ID, attempt, refused)
 			case errors.Is(err, ErrRefreshLater):
+
 				s.refreshDeferred(record.Definition.ID, now)
 				s.retryRefresh(ctx, record.Definition.ID)
 				return fmt.Errorf("room execution unit %s: %w", unit.ID, err)
@@ -289,6 +287,7 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 			if !replaced {
 				return fmt.Errorf("fresh offer for room execution unit %s names another unit", unit.ID)
 			}
+
 			record.Definition, unit = candidate, attempt.Unit
 			attempt.Redelivered, refreshed = true, true
 		}
@@ -297,8 +296,7 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Submit(ctx context.Context, d
 		if err != nil {
 			return err
 		}
-		// The Worker may report progress as soon as Dispatch commits. Bind its
-		// deterministic key durably before the Worker can start.
+
 		attempt.WorkloadKey = spec.Key()
 		record.Lifecycle = "ready"
 		record.Attempts[unit.ID] = attempt
@@ -351,6 +349,7 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) deliveredBefore(definition Ro
 	case existing.UpdatedAt.Before(s.started):
 		return RefreshOrchestratorRestarted, true
 	case strings.HasPrefix(existing.UpstreamError, "WCP "):
+
 		return RefreshWorkerReconnected, true
 	default:
 		return RefreshRedelivery, true
@@ -361,6 +360,7 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) withhold(ctx context.Context,
 	attempt RoomAttempt[U, I, C, P, R], refused *RefreshRefused) error {
 	attempt.Withheld = refused.Reason
 	if refused.KeepRunning {
+
 		record.Lifecycle = "running"
 	} else {
 		attempt.State = AttemptCancelled
@@ -372,7 +372,9 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) withhold(ctx context.Context,
 		record.Lifecycle = "cancelled"
 		record.UpstreamDelivered = true
 		if key := attempt.WorkloadKey; key != "" {
+
 			go func() {
+
 				_ = s.dispatcher.CancelRecorded(context.WithoutCancel(ctx), key, "fresh offer refused: "+refused.Reason)
 			}()
 		}
@@ -485,16 +487,15 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) DeliverProgress(ctx context.C
 	record.Attempts[unitID] = attempt
 	record.Lifecycle = "running"
 	record.UpdatedAt = s.config.Now().UTC()
-	if err := s.store.Put(record); err != nil {
-		return err
-	}
 	s.mu.RLock()
 	progressSink := s.progressSink
 	s.mu.RUnlock()
 	if progressSink != nil {
-		return progressSink.DeliverRoomWorkloadProgress(ctx, value)
+		if err := progressSink.DeliverRoomWorkloadProgress(ctx, value); err != nil {
+			return err
+		}
 	}
-	return nil
+	return s.store.Put(record)
 }
 
 func (s *RoomWorkloadService[D, U, I, C, P, R, O]) DeliverResult(ctx context.Context, task dispatch.Record, result domain.Result) error {
@@ -617,13 +618,18 @@ func (s *RoomWorkloadService[D, U, I, C, P, R, O]) deliverTerminal(ctx context.C
 	sink := s.sink
 	s.mu.RUnlock()
 	if sink == nil {
-		record.UpstreamError = "room workload result sink is not connected"
-		_ = s.store.Put(record)
-		return errors.New(record.UpstreamError)
+		err := errors.New("room workload result sink is not connected")
+		if record.UpstreamError != err.Error() {
+			record.UpstreamError = err.Error()
+			_ = s.store.Put(record)
+		}
+		return err
 	}
 	if err := sink.DeliverRoomWorkloadResult(ctx, output); err != nil {
-		record.UpstreamError = err.Error()
-		_ = s.store.Put(record)
+		if record.UpstreamError != err.Error() {
+			record.UpstreamError = err.Error()
+			_ = s.store.Put(record)
+		}
 		return err
 	}
 	record.Lifecycle = terminalLifecycle(record.Attempts)
@@ -645,24 +651,13 @@ func terminalLifecycle[U, I, C, P, R any](attempts map[string]RoomAttempt[U, I, 
 }
 
 func (s *RoomWorkloadService[D, U, I, C, P, R, O]) findByWorkload(key string) (Record[D, U, I, C, P, R], string, bool) {
-	for _, record := range s.store.List() {
-		for unitID, attempt := range record.Attempts {
-			if attempt.WorkloadKey == key {
-				return record, unitID, true
-			}
-		}
-	}
-	var zero Record[D, U, I, C, P, R]
-	return zero, "", false
+	return s.store.FindByWorkload(key)
 }
 
 func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Record(definitionID string) (Record[D, U, I, C, P, R], bool) {
 	return s.store.Get(definitionID)
 }
 
-// Records returns an immutable snapshot for logical-workload operations that
-// may span more than one execution attempt. Callers must still use the
-// definition ID for mutations.
 func (s *RoomWorkloadService[D, U, I, C, P, R, O]) Records() []Record[D, U, I, C, P, R] {
 	return s.store.List()
 }

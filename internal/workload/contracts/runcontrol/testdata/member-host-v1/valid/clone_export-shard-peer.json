@@ -1,0 +1,18 @@
+{
+	"contract": "member-host/v1",
+	"description": "AR asks a live seat of shard 1 to export its program's state for a clone of it (seat-socket export.request); the host holds the file and appends clone.exported.",
+	"message_type": "clone_export",
+	"payload": {
+		"type": "clone_export",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ce_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1",
+		"epoch": 3,
+		"request_id": "cl_4f1d2a",
+		"for_seat": "seat_stage_1b"
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -135,3 +135,16 @@ func TestSignedIntentDeadlineSurvivesForwarding(t *testing.T) {
 		})
 	}
 }
+
+func TestRoomTaskOfferBatchDecodesMemberRegions(t *testing.T) {
+	var batch RoomTaskOfferBatch
+	encoded := `{"type":"room_task_offer_batch","source":{"region":"apac"},` +
+		`"targets":[{"member_id":"a","receipt_public_key":"k","region":"oc"},{"member_id":"b","receipt_public_key":"k","region":null}]}`
+	if err := json.Unmarshal([]byte(encoded), &batch); err != nil {
+		t.Fatal(err)
+	}
+	if batch.Source == nil || batch.Source.Region == nil || *batch.Source.Region != "apac" ||
+		batch.Targets[0].Region == nil || *batch.Targets[0].Region != "oc" || batch.Targets[1].Region != nil {
+		t.Fatalf("room offer regions were not decoded: %+v", batch)
+	}
+}

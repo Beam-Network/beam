@@ -6,8 +6,6 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/contracts"
 )
 
-// StorageProbeRelayEvent is one relay message for BeamCore: a Worker's opened,
-// data or close frame, or a close the Orchestrator originates.
 type StorageProbeRelayEvent struct {
 	Type    string
 	RelayID string
@@ -17,10 +15,8 @@ type StorageProbeRelayEvent struct {
 }
 
 const (
-	// maxStorageProbeRelays bounds the relays one Orchestrator routes at once.
 	maxStorageProbeRelays = 64
-	// A relay is forgotten shortly after expires_at so the Worker's own
-	// timeout close still reaches BeamCore.
+
 	storageProbeRelayForgetGrace = 2 * time.Second
 )
 
@@ -33,8 +29,6 @@ func advertisesStorageProbeRelay(manifest *contracts.CapabilityManifest) bool {
 	return manifest != nil && contracts.AdvertisesCapabilityProtocol(*manifest, contracts.StorageProbeRelayCapability)
 }
 
-// StorageProbeRelayAvailable reports whether a connected Worker advertises
-// storage.probe.relay.v2.
 func (s *Server) StorageProbeRelayAvailable() bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -46,8 +40,6 @@ func (s *Server) StorageProbeRelayAvailable() bool {
 	return false
 }
 
-// SetStorageProbeRelaySink installs the publisher of relay messages to
-// BeamCore. Clearing it ends every active relay.
 func (s *Server) SetStorageProbeRelaySink(sink func(StorageProbeRelayEvent)) {
 	s.relayMu.Lock()
 	s.relaySink = sink
@@ -67,9 +59,6 @@ func (s *Server) SetStorageProbeRelaySink(sink func(StorageProbeRelayEvent)) {
 	}
 }
 
-// OpenStorageProbeRelay forwards a BeamCore open, unchanged, to the Worker it
-// names. A non-empty result is the close reason to report instead. Opens of a
-// relay that is already active are ignored.
 func (s *Server) OpenStorageProbeRelay(workerID string, open contracts.StorageProbeRelayOpen, expiresAt time.Time) string {
 	s.mu.RLock()
 	session := s.sessions[workerID]
@@ -101,20 +90,16 @@ func (s *Server) OpenStorageProbeRelay(workerID string, open contracts.StoragePr
 	return ""
 }
 
-// ForwardStorageProbeRelayData passes one BeamCore frame to the relay's Worker.
 func (s *Server) ForwardStorageProbeRelayData(frame contracts.StorageProbeRelayData) {
 	s.relayMu.Lock()
 	relay := s.relays[frame.RelayID]
 	s.relayMu.Unlock()
 	if relay != nil {
-		// A failed send means the session is closing; its teardown reports worker_unavailable.
+
 		_, _ = relay.session.send(TypeStorageProbeRelayData, "", frame)
 	}
 }
 
-// CloseStorageProbeRelay forwards a close to the relay's Worker and forgets
-// the relay. notifyBeamCore also publishes the close, for closes the
-// Orchestrator originates.
 func (s *Server) CloseStorageProbeRelay(request contracts.StorageProbeRelayClose, notifyBeamCore bool) {
 	s.relayMu.Lock()
 	relay := s.relays[request.RelayID]
@@ -131,8 +116,6 @@ func (s *Server) CloseStorageProbeRelay(request contracts.StorageProbeRelayClose
 	_, _ = relay.session.send(TypeStorageProbeRelayClose, "", request)
 }
 
-// handleStorageProbeRelay publishes a Worker relay frame when the relay is
-// active on that Worker's session; frames for other relays are dropped.
 func (s *Server) handleStorageProbeRelay(session *Session, envelope Envelope) error {
 	var event StorageProbeRelayEvent
 	switch envelope.Type {
@@ -159,7 +142,7 @@ func (s *Server) handleStorageProbeRelay(session *Session, envelope Envelope) er
 		}
 		event = StorageProbeRelayEvent{Type: contracts.StorageProbeRelayCloseType, RelayID: request.RelayID, Reason: reason}
 	}
-	// Publishing under the lock keeps every frame of a relay ahead of its close.
+
 	s.relayMu.Lock()
 	defer s.relayMu.Unlock()
 	relay := s.relays[event.RelayID]
@@ -176,8 +159,6 @@ func (s *Server) handleStorageProbeRelay(session *Session, envelope Envelope) er
 	return nil
 }
 
-// dropStorageProbeRelays reports worker_unavailable for the relays of a
-// Worker session that has ended.
 func (s *Server) dropStorageProbeRelays(session *Session) {
 	s.relayMu.Lock()
 	defer s.relayMu.Unlock()
@@ -194,7 +175,6 @@ func (s *Server) dropStorageProbeRelays(session *Session) {
 	}
 }
 
-// expireStorageProbeRelay forgets a relay past its lifetime, closing it on both sides.
 func (s *Server) expireStorageProbeRelay(relayID string, relay *serverRelay) {
 	s.relayMu.Lock()
 	if s.relays[relayID] != relay {
@@ -212,8 +192,6 @@ func (s *Server) expireStorageProbeRelay(relayID string, relay *serverRelay) {
 	})
 }
 
-// forgetStorageProbeRelay removes a relay without notifying anyone and reports
-// whether it was still active.
 func (s *Server) forgetStorageProbeRelay(relayID string, relay *serverRelay) bool {
 	s.relayMu.Lock()
 	defer s.relayMu.Unlock()

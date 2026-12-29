@@ -1,0 +1,18 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Offer rejected: no_capacity.",
+	"message_type": "seat_offer_rejected",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_offer_rejected",
+	"payload": {
+		"type": "seat_offer_rejected",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_1",
+		"run_id": "drun_7f3a9c",
+		"offer_id": "off_1",
+		"reason": "no_capacity",
+		"detail": null
+	},
+	"expect": {
+		"valid": true
+	}
+}

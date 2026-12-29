@@ -7,9 +7,6 @@ import (
 	"strings"
 )
 
-// ResolveOrchestratorID treats an explicit value as a migration/recovery override,
-// otherwise it restores the persisted identity or generates a new one. The
-// generated value becomes durable when NewWithStore initializes the registry.
 func ResolveOrchestratorID(configured string, store StateStore) (orchestratorID string, generated bool, err error) {
 	if value := strings.TrimSpace(configured); value != "" {
 		return value, false, nil

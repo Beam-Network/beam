@@ -1,0 +1,24 @@
+{
+  "kind": "served-model",
+  "reason": "The endpoint is the origin exactly as serialized, without a trailing slash.",
+  "value": {
+    "source": "beam-hub",
+    "endpoint": "https://hub.example.com/",
+    "repo": "acme-labs/qwen2.5-0.5b-instruct-gguf",
+    "revision": "3f1c2a9b7d4e5f60718293a4b5c6d7e8f9012345",
+    "format": "gguf",
+    "entry": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "files": [
+      {
+        "path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "size_bytes": 491400032,
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+      },
+      {
+        "path": "README.md",
+        "size_bytes": 5340,
+        "sha256": "0b5c3f2e9a8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b"
+      }
+    ]
+  }
+}

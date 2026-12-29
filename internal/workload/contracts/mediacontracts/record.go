@@ -186,9 +186,11 @@ var ErrSFrameChunk = errors.New("mediacontracts: invalid beam-sframe-chunk/v1")
 type SFrameChunkRecord struct {
 	AtUS         uint64
 	RTPTimestamp uint32
-	Layer        uint8
-	Flags        uint8
-	Frame        []byte
+
+	Layer uint8
+	Flags uint8
+
+	Frame []byte
 }
 
 func EncodeSFrameChunk(records []SFrameChunkRecord) []byte {

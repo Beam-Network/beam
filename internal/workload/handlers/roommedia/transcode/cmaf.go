@@ -17,7 +17,8 @@ import (
 type Fragment struct {
 	Data        []byte
 	Independent bool
-	Duration    time.Duration
+
+	Duration time.Duration
 }
 
 func samplesDuration(samples []*fmp4.Sample, rate int64) time.Duration {
@@ -35,15 +36,17 @@ type output struct {
 	id    string
 	video bool
 
-	mu        sync.Mutex
-	init      []byte
-	ready     chan struct{}
-	recent    []Fragment
-	bytes     int
-	subs      map[*outputSub]struct{}
+	mu     sync.Mutex
+	init   []byte
+	ready  chan struct{}
+	recent []Fragment
+	bytes  int
+	subs   map[*outputSub]struct{}
+
 	delivered bool
 	rerun     bool
-	encoded   func(time.Duration)
+
+	encoded func(time.Duration)
 }
 
 type outputSub struct {
@@ -72,6 +75,7 @@ func (o *output) setInit(init []byte) {
 	}
 	o.init = init
 	o.recent, o.bytes = nil, 0
+
 	o.rerun = false
 	slow := o.deliver(Fragment{Data: init})
 	o.mu.Unlock()
@@ -93,6 +97,7 @@ func (o *output) push(fragment Fragment) {
 	o.mu.Lock()
 	var slow []*outputSub
 	if o.rerun && o.init != nil {
+
 		o.rerun = false
 		o.recent, o.bytes = nil, 0
 		slow = o.deliver(Fragment{Data: o.init})
@@ -178,11 +183,13 @@ func marshalPart(sequence uint32, baseTime uint64, samples []*fmp4.Sample) ([]by
 }
 
 type videoFragmenter struct {
-	out          *output
-	h265         bool
-	partTicks    int64
+	out       *output
+	h265      bool
+	partTicks int64
+
 	segmentTicks int64
 	targetTicks  int64
+
 	segmentStart int64
 	segmentIndex int64
 	segmented    bool
@@ -275,6 +282,7 @@ func (f *videoFragmenter) write(pts, dts int64, au [][]byte) {
 		return
 	}
 	if key && f.segmentTicks > 0 {
+
 		if index := (dts + f.segmentTicks/4) / f.segmentTicks; !f.segmented || index > f.segmentIndex {
 			f.segmentStart, f.segmentIndex, f.segmented = dts, index, true
 		}

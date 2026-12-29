@@ -1,0 +1,26 @@
+{
+	"contract": "member-host/v1",
+	"description": "Live progress of a task invocation: fetching its model (256 of 475 MiB) and the program has no step count yet. Unsigned, at most one every 5 s per seat.",
+	"message_type": "seat_progress",
+	"payload": {
+		"type": "seat_progress",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_prog_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_client_1",
+		"sent_at": "2026-11-07T05:00:40Z",
+		"invocation_id": "inv_1",
+		"phase": "fetch",
+		"transfers": [
+			{
+				"port": "model",
+				"direction": "in",
+				"done_bytes": 268435456,
+				"total_bytes": 498073600
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

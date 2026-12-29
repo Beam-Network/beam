@@ -1,0 +1,20 @@
+{
+  "schema": "room.media",
+  "message": "media_node_offer_request",
+  "description": "After a Worker reconnects, the orchestrator asks for a fresh offer of the attempt instead of replaying the one it holds.",
+  "payload": {
+    "type": "media_node_offer_request",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_package-1",
+    "unit_id": "mwl_package-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "worker_id": "worker-package-1",
+    "reason": "worker_reconnected",
+    "requested_at": "2027-01-01T00:10:00Z"
+  },
+  "expect": {
+    "valid": true
+  }
+}

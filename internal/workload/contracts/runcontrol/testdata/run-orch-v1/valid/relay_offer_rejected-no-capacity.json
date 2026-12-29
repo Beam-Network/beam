@@ -1,0 +1,18 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 162: no Worker of this orchestrator can relay now; AR offers the relay to the next orchestrator advertising run.relay.",
+	"message_type": "relay_offer_rejected",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_offer_rejected",
+	"payload": {
+		"type": "relay_offer_rejected",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_r2",
+		"run_id": "drun_7f3a9c",
+		"relay_id": "rl_2be0574ec30aae89b39b8267af865766",
+		"reason": "no_capacity",
+		"detail": "no live Worker with a TLS listener"
+	},
+	"expect": {
+		"valid": true
+	}
+}

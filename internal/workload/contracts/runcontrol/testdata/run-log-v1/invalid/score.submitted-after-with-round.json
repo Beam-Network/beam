@@ -1,0 +1,41 @@
+{
+	"contract": "run-log/v1",
+	"description": "An after-phase score has round 0.",
+	"message_type": "score.submitted",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_score_a3",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_eval_1",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_eval01"
+			},
+			"key_id": "agent_key_eval01"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "score.submitted",
+		"payload": {
+			"seat_id": "seat_eval_1",
+			"phase": "after",
+			"step_id": "pick-init",
+			"round": 3,
+			"scores": [
+				{
+					"contribution_sequence": 41,
+					"value": 910000
+				}
+			],
+			"method": "heldout-loss"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.round"
+	}
+}

@@ -19,20 +19,23 @@ type Players struct {
 	tags     *tagLog
 	tagged   *tagCache
 
-	mu                 sync.Mutex
-	byNonce            map[string]*viewerNonce
-	byTag              map[string]*viewerNonce
-	learned            *list.List
-	current            map[*player]struct{}
-	links              map[string]*usage.Connection
-	noViewer           *usage.Connection
-	sizes              map[string]mc.VideoSize
+	mu       sync.Mutex
+	byNonce  map[string]*viewerNonce
+	byTag    map[string]*viewerNonce
+	learned  *list.List
+	current  map[*player]struct{}
+	links    map[string]*usage.Connection
+	noViewer *usage.Connection
+
+	sizes map[string]mc.VideoSize
+
 	addresses, signers minuteLimiter
 	maxNonces          int
 }
 
 const (
-	tagTTL             = 24 * time.Hour
+	tagTTL = 24 * time.Hour
+
 	maxTags            = 200_000
 	maxPlayersPerNonce = 8
 	maxMinted          = 512
@@ -46,22 +49,26 @@ type viewerNonce struct {
 	seen                 int64
 	saved                int64
 	players              []*player
-	minted               map[int64]*player
-	issued               []int64
-	credentials          map[int64]int64
-	late                 *player
-	lateIAT              int64
-	asked                *player
-	element              *list.Element
+
+	minted map[int64]*player
+	issued []int64
+
+	credentials map[int64]int64
+	late        *player
+	lateIAT     int64
+	asked       *player
+	element     *list.Element
 }
 
 type player struct {
-	viewer                                          *viewerNonce
-	key                                             string
-	connection                                      *usage.Connection
-	active                                          int64
-	grant                                           string
-	foreign                                         bool
+	viewer     *viewerNonce
+	key        string
+	connection *usage.Connection
+	active     int64
+
+	grant   string
+	foreign bool
+
 	signed, signedAt, openedAt, answered, renewedAt int64
 	refused                                         string
 }
@@ -175,6 +182,7 @@ func (p *Players) end(target *player) {
 	}
 	target.connection = nil
 	if target.key == "" {
+
 		p.rebase(target.viewer)
 	}
 }
@@ -207,6 +215,7 @@ func (p *Players) open(target *player, id string, proof *mc.UsageProof) *usage.C
 	if target.key != "" {
 		p.note(viewer)
 	}
+
 	if len(viewer.players) > 2*maxPlayersPerNonce {
 		kept := viewer.players[:0]
 		for _, other := range viewer.players {
@@ -258,6 +267,7 @@ func (p *Players) Multivariant(access *HLSAccess, at int64) *Answer {
 		defer p.mu.Unlock()
 		return p.link(access.Child, DirectionEgress, TransportChild, at)
 	}
+
 	grant, bound := p.reporter.BindGrant(grantText, p.node.Topology().Usage, mc.TokenClaims{Nonce: access.Nonce,
 		Identity: access.Identity, Role: access.Role, Kind: &access.Kind}, at)
 	id := usage.NewConnectionID()
@@ -276,6 +286,7 @@ func (p *Players) Multivariant(access *HLSAccess, at int64) *Answer {
 	if bound {
 		target.grant = grantText
 	}
+
 	p.receiptRefusal(target, at)
 	target.refused = ""
 	if p.live(target, at) == nil {
@@ -297,6 +308,7 @@ func (p *Players) mint(viewer *viewerNonce, target *player, access *HLSAccess) {
 		return
 	}
 	issued := access.IssuedMS
+
 	for viewer.minted[issued] != nil {
 		issued++
 	}
@@ -343,6 +355,7 @@ func (p *Players) Playlist(access HLSAccess, renditionID string, at int64) (answ
 
 func (p *Players) foreign(viewer *viewerNonce, issued int64) *player {
 	if viewer.late != nil && viewer.lateIAT == 0 {
+
 		viewer.lateIAT = issued
 	}
 	if viewer.late != nil && viewer.lateIAT == issued {
@@ -376,6 +389,7 @@ func (p *Players) Object(request *http.Request, access HLSAccess, renditionID st
 	opens := p.live(target, at) == nil
 	answer := p.request(target, at, class, media)
 	if opens {
+
 		target.foreign = viewer.asked == nil
 	}
 	return answer
@@ -388,6 +402,7 @@ func (p *Players) Record(access HLSAccess, class string, media bool, at int64) *
 		defer p.mu.Unlock()
 		return p.link(access.Child, DirectionEgress, TransportChild, at)
 	}
+
 	id := usage.NewConnectionID()
 	var proof *mc.UsageProof
 	if p.opens(access.Nonce, at) {
@@ -427,6 +442,7 @@ func (p *Players) class(renditionID string) string {
 	if class := mc.RenditionClass(ladder, renditionID, size); class != "" {
 		return class
 	}
+
 	if learned {
 		return mc.VideoClass(known.Width, known.Height)
 	}

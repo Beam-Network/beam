@@ -1,6 +1,8 @@
 package broadcast
 
 import (
+	"crypto/ed25519"
+	"crypto/rand"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,6 +11,35 @@ import (
 
 	mc "github.com/Beam-Network/beam/internal/workload/contracts/mediacontracts"
 )
+
+func TestPickRouteIgnoresAuthorizationWithAGrant(t *testing.T) {
+	_, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().Unix()
+	token, err := mc.MintToken(mc.TokenClaims{Audience: mc.DefaultTokenAudience, KeyID: "beam-svc-test", Project: "mprj_test",
+		Session: "msn_route", Role: mc.RoleSubscribe, Identity: mc.NodeIdentityPrefix + "transcode-1", IssuedAt: now, Expires: now + 600,
+		Nonce: "nonce-route-000000001"}, private)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := &Node{NodeID: "ingest-old", Role: mc.RoleIngest, SessionID: "msn_route",
+		topology: &mc.Topology{Links: []mc.TopologyLink{{Parent: "ingest-old", Child: "transcode-1"}}}}
+	newest := &Node{NodeID: "ingest-new", Role: mc.RoleIngest, SessionID: "msn_route", topology: &mc.Topology{}}
+	candidates := []*Route{{Kind: "ingest", SessionID: "msn_route", Node: newest}, {Kind: "ingest", SessionID: "msn_route", Node: parent}}
+
+	child := httptest.NewRequest("GET", "/v1/ingest/msn_route/whip", nil)
+	child.Header.Set("Authorization", "Bearer "+token)
+	if got := pickRoute(candidates, child); got.Node != parent {
+		t.Fatalf("a child's service token routes to %s, want its parent", got.Node.NodeID)
+	}
+	granted := httptest.NewRequest("POST", "/v1/ingest/msn_route/whip?grant=x", nil)
+	granted.Header.Set("Authorization", "Bearer "+token)
+	if got := pickRoute(candidates, granted); got.Node != newest {
+		t.Fatalf("a request with a grant was routed by its Authorization header to %s", got.Node.NodeID)
+	}
+}
 
 func hlsRoute(nodeID, role string) *Route {
 	node := &Node{NodeID: nodeID, Role: role, SessionID: "msn_route", topology: &mc.Topology{}}

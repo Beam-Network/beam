@@ -1,0 +1,32 @@
+{
+	"contract": "member-run/v3",
+	"description": "A part index is below the part count, as in step.open.",
+	"message_type": "step.result",
+	"direction": "program",
+	"payload": {
+		"type": "step.result",
+		"phase": "round",
+		"round": 3,
+		"step_id": "score-shards",
+		"outputs": [
+			{
+				"port": "scores",
+				"path": "out/scores-3-2.json"
+			}
+		],
+		"metrics": {
+			"accuracy": 0.91
+		},
+		"units": 0,
+		"base_version": 2,
+		"part": {
+			"index": 4,
+			"count": 4
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "part.index"
+	}
+}

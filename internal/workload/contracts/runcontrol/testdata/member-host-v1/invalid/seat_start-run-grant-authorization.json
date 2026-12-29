@@ -1,0 +1,127 @@
+{
+	"contract": "member-host/v1",
+	"description": "seat_start never carries a run grant's Beam Hub authorization (item 195).",
+	"message_type": "seat_start",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_start",
+	"payload": {
+		"type": "seat_start",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_client_1",
+		"role": "client",
+		"lifetime": "task",
+		"backend": "external-workers",
+		"holder": {
+			"kind": "orchestrator",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"attempt_id": "att_1"
+		},
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"epoch": 1,
+		"key_id": "orchkey_5fhnew46xgxgs5mu",
+		"engine_key_id": "enginekey_1",
+		"object_channel_id": null,
+		"permissions": [],
+		"slots": [
+			{
+				"slot": "train",
+				"package": "@acme/fedavg-train",
+				"version": "1.2.0",
+				"artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"descriptor": {
+					"entrypoint": "dist/main.js",
+					"sandbox": {
+						"runtime": "oci",
+						"oci_image": "ghcr.io/acme/fedavg@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+						"command": [
+							"node",
+							"dist/main.js"
+						]
+					},
+					"timeout_seconds": 3600,
+					"registry_artifact": {
+						"url": "https://registry.beam.example/v1/artifacts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"media_type": "application/vnd.beam.action+tar",
+						"size_bytes": 4194304
+					},
+					"manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+				},
+				"consumes": [
+					{
+						"port": "model",
+						"cardinality": "one",
+						"action_port": "model",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"produces": [
+					{
+						"port": "update",
+						"optional": false,
+						"action_port": "update",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "report",
+						"optional": false,
+						"action_port": "report",
+						"kind": "json",
+						"format": "application/json"
+					}
+				],
+				"config": {
+					"epochs": 1,
+					"batchSize": 64
+				},
+				"models": {
+					"baseModel": {
+						"source": "beam-hub",
+						"endpoint": "https://hub.example.com",
+						"repo": "acme-labs/gated-base",
+						"revision": "4c8e1f2a3b5d6e7f8091a2b3c4d5e6f708192a3b",
+						"format": "transformers",
+						"entry": "config.json",
+						"files": [
+							{
+								"path": "config.json",
+								"size_bytes": 659,
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							{
+								"path": "model.safetensors",
+								"size_bytes": 269060552,
+								"sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							{
+								"path": "tokenizer.json",
+								"size_bytes": 2104556,
+								"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							}
+						],
+						"hub_access": "grant",
+						"hub_authorization": "hsa_2k7q4m6x3c5v7b6n4p2r7t5w"
+					}
+				}
+			}
+		],
+		"resources": {
+			"cpu_millis": 4000,
+			"memory_bytes": 8589934592,
+			"scratch_bytes": 22462934963
+		},
+		"session": null,
+		"install": [],
+		"log_after": 4,
+		"lease_expires_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": [
+			"slots.0.models.baseModel.hub_authorization"
+		]
+	}
+}

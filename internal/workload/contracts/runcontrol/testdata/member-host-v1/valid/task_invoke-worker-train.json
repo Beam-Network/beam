@@ -1,0 +1,80 @@
+{
+	"contract": "member-host/v1",
+	"description": "A train invocation on a Worker seat; its update goes to the room member by TR.",
+	"message_type": "task_invoke",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.task_invoke",
+	"payload": {
+		"type": "task_invoke",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_3",
+		"run_id": "drun_7f3a9c",
+		"phase": "round",
+		"round": 3,
+		"step_id": "train",
+		"seat_id": "seat_client_1",
+		"epoch": 3,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_client_1",
+			"backend": "external-workers",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+		},
+		"invocation_id": "inv_1",
+		"attempt": 1,
+		"slot": "train",
+		"invoked_sequence": 288,
+		"inputs": [
+			{
+				"port": "model",
+				"artifacts": [
+					{
+						"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream",
+						"location": {
+							"kind": "room-object",
+							"publication_id": "btr_pub_v2",
+							"channel_id": "btr_channel_run01"
+						}
+					}
+				]
+			}
+		],
+		"outputs": [
+			{
+				"port": "update",
+				"deliveries": [
+					{
+						"transport": "tr-transfer",
+						"transfer_id": "tr_update_0",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_server",
+								"backend": "room-members"
+							}
+						]
+					}
+				]
+			},
+			{
+				"port": "report",
+				"deliveries": []
+			}
+		],
+		"config": {
+			"epochs": 1,
+			"batchSize": 64
+		},
+		"context": {
+			"member_index": 0,
+			"cohort_size": 8,
+			"config_version": 0
+		},
+		"deadline_at": null,
+		"lease_expires_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

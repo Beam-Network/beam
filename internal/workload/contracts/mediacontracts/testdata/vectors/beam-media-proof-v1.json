@@ -1,0 +1,1068 @@
+{
+  "context": {
+    "grant_keys": [
+      {
+        "kid": "rgk-1",
+        "public_key": "PsonoaAu8wnptTjfkQu8YVM9IDZVJWc7vWyag4hytrA"
+      }
+    ],
+    "node_id": "sfu-1",
+    "session_id": "msn_test0000000000000000000000",
+    "token": {
+      "audience": "beam-media",
+      "deny": {
+        "nonces": [
+          {
+            "nonce": "n0nce-revoked-00009",
+            "exp": 1798762200
+          }
+        ],
+        "identities": [
+          {
+            "identity": "user-17",
+            "until": 1798765200
+          }
+        ]
+      },
+      "keys": [
+        {
+          "kid": "test-k1",
+          "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A"
+        }
+      ],
+      "project": "mprj_test0000000000000000000000"
+    },
+    "workload_id": "mwl_sfu-1"
+  },
+  "covers": [
+    {
+      "covers": true,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "skew-before-iat",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798761240000,
+      "transport": "whep"
+    },
+    {
+      "covers": false,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "too-early",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798761239999,
+      "transport": "whep"
+    },
+    {
+      "covers": true,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "during",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798761600000,
+      "transport": "whip"
+    },
+    {
+      "covers": true,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "rtc-connecting-at-expiry",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798765079999,
+      "transport": "whep"
+    },
+    {
+      "covers": false,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "rtc-after",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798765080000,
+      "transport": "whep"
+    },
+    {
+      "covers": true,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "hls-playing-on",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798765080000,
+      "transport": "hls"
+    },
+    {
+      "covers": true,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "hls-last-millisecond",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798851359999,
+      "transport": "hls"
+    },
+    {
+      "covers": false,
+      "deny": {
+        "nonces": [],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "hls-credential-over",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798851360000,
+      "transport": "hls"
+    },
+    {
+      "covers": false,
+      "deny": {
+        "nonces": [
+          {
+            "nonce": "n0nce-subscribe-0001",
+            "exp": 1798761660
+          }
+        ],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "nonce-denied",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798761600000,
+      "transport": "hls"
+    },
+    {
+      "covers": false,
+      "deny": {
+        "nonces": [],
+        "identities": [
+          {
+            "identity": "user-42",
+            "until": 1798761601
+          }
+        ]
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "identity-denied",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798761600000,
+      "transport": "whep"
+    },
+    {
+      "covers": true,
+      "deny": {
+        "nonces": [],
+        "identities": [
+          {
+            "identity": "user-42",
+            "until": 1798761600
+          }
+        ]
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "identity-denial-over",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798761600000,
+      "transport": "whep"
+    },
+    {
+      "covers": true,
+      "deny": {
+        "nonces": [
+          {
+            "nonce": "n0nce-revoked-00009",
+            "exp": 1798761660
+          }
+        ],
+        "identities": []
+      },
+      "exp": 1798764900,
+      "iat": 1798761300,
+      "identity": "user-42",
+      "name": "another-nonce-denied",
+      "nonce": "n0nce-subscribe-0001",
+      "start_ms": 1798761600000,
+      "transport": "whep"
+    }
+  ],
+  "description": "Admission proofs (section 11.6). rfc9180: appendix A.1.1 (DHKEM X25519, HKDF-SHA256, AES-128-GCM, base mode, sequence 0): sealing plaintext with the ephemeral private key gives `sealed` (enc then ciphertext), opening gives plaintext. seal_keys: X25519 private and public keys. sealed: sealing `token` for `binding` with `ephemeral` gives `proof` exactly (aad is the associated data in hex); opening it with the key gives the token. not_opened: the proof does not open with usk-1 for `binding`. proofs: verifyUsageProof / VerifyUsageProof of `row` in `context` (the report message's workload, or the case's `workload_id`, session and node, both seal keys, the grant keys, the token context as it stood at verified_ms, `reported_before` when the case says so) gives `admission` or the error code `expect`. covers: admissionCovers / AdmissionCovers with the deny list as it stood 60 s before the start.",
+  "not_opened": [
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "One bit of the ciphertext.",
+      "name": "ciphertext-modified",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6efFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "One bit of the tag.",
+      "name": "tag-modified",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCC"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "One bit of enc.",
+      "name": "enc-modified",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEk18-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "A small-order enc (an all-zero shared secret).",
+      "name": "enc-zero",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "Shorter than enc and a tag.",
+      "name": "truncated",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKU"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_other000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "The proof replayed in another report or row: the associated data differs.",
+      "name": "other-session",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "relay-weur-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "The proof replayed in another report or row: the associated data differs.",
+      "name": "other-node",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1-g2",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "The proof replayed in another report or row: the associated data differs.",
+      "name": "other-workload",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_8XN-ySdxeiKd65DH",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "The proof replayed in another report or row: the associated data differs.",
+      "name": "other-connection",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0002"
+      },
+      "description": "The proof replayed in another report or row: the associated data differs.",
+      "name": "other-nonce",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "Sealed to usk-2, opened with usk-1.",
+      "name": "sealed-to-another-key",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "X4gEOxLe0MjIOPVGzGmUPbuT8Caq9HEmJFUzxPvtXz2rihHIzuIm-oupIlR8-mVK2c2c288zFrolNaYmSUSNgAFIlA3DPAfbV6V-nOr2U9ueH1Ml2ZP5hx_ops9vMamw9__dYhWorld7nZhWC6D_HXS_kEVWutYfMz3g6m9JZacmeW8pmz2jS0jhGFYEFFK0UhM6ijmI8JGvPRGy0OZz_j2tVWEjMxTbnQ7iXTBt9b4uYDiXX9_YYXZO1f_2Ka1P9lD_FxYB1QBNcz_nCriOTwn1P2UjrnYAbc4XezMQsIT__ahLS8RoVKFlv26EafuU0ucUInow_SXuxp76xOW3PHp4ocN2g2KR75SXkpkpvF8uk9Ty5M_K9AtCLfyzFM1hUEXUhsgHiQoH_f_tBDKhLLQfjxfxKIhJGtwn0noJ45-H8MJPs0-gKwLUzz3bMGG4Ji7ytFFMEn_FWFiGrK1zODDW_YwwV31sqzfFIsrnQU2TW6UJyjJjNz5yENRg2DjeG0MXkAOVCb9CsqC__PnOZO2jn6rDOLWqe2qdF1grVZunw5AZJFusz_s7Q2PEdaV_5uPGW0spyfJUKfki"
+      }
+    },
+    {
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "The token merely encoded, not sealed.",
+      "name": "token-in-base64",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "Ym10MS5leUpoZFdRaU9pSmlaV0Z0TFcxbFpHbGhJaXdpYTJsa0lqb2lkR1Z6ZEMxck1TSXNJbkJ5YjJwbFkzUWlPaUp0Y0hKcVgzUmxjM1F3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd0lpd2ljMlZ6YzJsdmJpSTZJbTF6Ymw5MFpYTjBNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TUNJc0luSnZiR1VpT2lKemRXSnpZM0pwWW1VaUxDSnBaR1Z1ZEdsMGVTSTZJblZ6WlhJdE5ESWlMQ0pwWVhRaU9qRTNPVGczTmpFek1EQXNJbVY0Y0NJNk1UYzVPRGMyTkRrd01Dd2libTl1WTJVaU9pSnVNRzVqWlMxemRXSnpZM0pwWW1VdE1EQXdNU0o5LlFPU0RON2JiVlNNOTFpWUhGNEdMTTNSNFp1UnEtSDRBUVFZaHJlUFB0emN1Q1RQVC1WU1I0WEpYZnY3N3BkdndwbVRiWXFUMUJTNm9wYzNMTDZzVkFB"
+      }
+    }
+  ],
+  "proofs": [
+    {
+      "admission": {
+        "session": "msn_test0000000000000000000000",
+        "nonce": "n0nce-subscribe-0001",
+        "identity": "user-42",
+        "role": "subscribe",
+        "kind": "human",
+        "iat": 1798761300,
+        "exp": 1798764900,
+        "receipt_key": null
+      },
+      "description": "The sealed token of a subscriber: its claims, no receipt key.",
+      "expect": "ok",
+      "name": "sealed-token",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "admission": {
+        "session": "msn_test0000000000000000000000",
+        "nonce": "n0nce-subscribe-0001",
+        "identity": "user-42",
+        "role": "subscribe",
+        "kind": "human",
+        "iat": 1798761300,
+        "exp": 1798764900,
+        "receipt_key": "T4l2F1q9QAaU6Py0rmDOe_TOm9WubTI4QiEDltwn-OM"
+      },
+      "description": "A receipt grant: its claims and the receipt key.",
+      "expect": "ok",
+      "name": "grant",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "grant",
+          "verified_ms": 1798761599100,
+          "grant": "brg1.eyJraWQiOiJyZ2stMSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwicm9sZSI6InN1YnNjcmliZSIsImtpbmQiOiJodW1hbiIsImlhdCI6MTc5ODc2MTMwMCwiZXhwIjoxNzk4NzY0OTAwLCJrZXkiOiJUNGwyRjFxOVFBYVU2UHkwcm1ET2VfVE9tOVd1YlRJNFFpRURsdHduLU9NIn0.aeFxCNPwY3JfCn3HWUCdTgbQ46YWv5B_Of3rVH5jlKlriIvwuejVfKvSeruzNa5h1PQwdM1u-zMYkDWHCAdlBg"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A grant presented after its token's expiry.",
+      "expect": "proof_grant_refused",
+      "name": "grant-after-expiry",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "grant",
+          "verified_ms": 1798764960000,
+          "grant": "brg1.eyJraWQiOiJyZ2stMSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwicm9sZSI6InN1YnNjcmliZSIsImtpbmQiOiJodW1hbiIsImlhdCI6MTc5ODc2MTMwMCwiZXhwIjoxNzk4NzY0OTAwLCJrZXkiOiJUNGwyRjFxOVFBYVU2UHkwcm1ET2VfVE9tOVd1YlRJNFFpRURsdHduLU9NIn0.aeFxCNPwY3JfCn3HWUCdTgbQ46YWv5B_Of3rVH5jlKlriIvwuejVfKvSeruzNa5h1PQwdM1u-zMYkDWHCAdlBg"
+        },
+        "start_ms": 1798764960000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A row without proof proves nothing (its admission may come from elsewhere).",
+      "expect": "proof_mismatch",
+      "name": "no-proof",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": null,
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "admission": {
+        "session": "msn_test0000000000000000000000",
+        "nonce": "n0nce-subscribe-0001",
+        "identity": "user-42",
+        "role": "subscribe",
+        "kind": "human",
+        "iat": 1798761300,
+        "exp": 1798764900,
+        "receipt_key": null
+      },
+      "description": "The most a credential may have been checked before the first instant.",
+      "expect": "ok",
+      "name": "checked-120-s-before",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761480000,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "1 ms more.",
+      "expect": "proof_mismatch",
+      "name": "checked-too-early",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761479999,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "admission": {
+        "session": "msn_test0000000000000000000000",
+        "nonce": "n0nce-subscribe-0001",
+        "identity": "user-42",
+        "role": "subscribe",
+        "kind": "human",
+        "iat": 1798761300,
+        "exp": 1798764900,
+        "receipt_key": null
+      },
+      "description": "HLS: the arrival of the request that opened the connection.",
+      "expect": "ok",
+      "name": "checked-at-the-start",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761600000,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "hls"
+      }
+    },
+    {
+      "description": "Checked after the first instant.",
+      "expect": "proof_mismatch",
+      "name": "checked-after-the-start",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761600001,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "admission": {
+        "session": "msn_test0000000000000000000000",
+        "nonce": "n0nce-subscribe-0001",
+        "identity": "user-42",
+        "role": "subscribe",
+        "kind": "human",
+        "iat": 1798761300,
+        "exp": 1798764900,
+        "receipt_key": null
+      },
+      "description": "The first v2 row of a connection an earlier report listed: its first instant is not the row's.",
+      "expect": "ok",
+      "name": "opened-under-v1",
+      "reported_before": true,
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761400000,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "Never after the row's first instant.",
+      "expect": "proof_mismatch",
+      "name": "opened-under-v1-in-the-future",
+      "reported_before": true,
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761600001,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "admission": {
+        "session": "msn_test0000000000000000000000",
+        "nonce": "n0nce-subscribe-0001",
+        "identity": "user-42",
+        "role": "subscribe",
+        "kind": "human",
+        "iat": 1798761300,
+        "exp": 1798764900,
+        "receipt_key": null
+      },
+      "description": "verified_ms is taken down to its second: 59.999 s after exp is 59 s.",
+      "expect": "ok",
+      "name": "last-millisecond",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798764959999,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798764960000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "60 s after exp.",
+      "expect": "proof_token_refused",
+      "name": "expired-second",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798764960000,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798764960000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A workload id no node can have sealed for.",
+      "expect": "proof_not_opened",
+      "name": "workload-not-printable",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      },
+      "workload_id": "mwl sfu"
+    },
+    {
+      "description": "A nonce on the deny list at verified_ms: the deny list applies to grants.",
+      "expect": "proof_grant_refused",
+      "name": "grant-revoked",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "grant",
+          "verified_ms": 1798761599100,
+          "grant": "brg1.eyJraWQiOiJyZ2stMSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub25jZSI6Im4wbmNlLXJldm9rZWQtMDAwMDkiLCJpZGVudGl0eSI6InVzZXItNDIiLCJyb2xlIjoic3Vic2NyaWJlIiwia2luZCI6Imh1bWFuIiwiaWF0IjoxNzk4NzYxMzAwLCJleHAiOjE3OTg3NjQ5MDAsImtleSI6IlQ0bDJGMXE5UUFhVTZQeTBybURPZV9UT205V3ViVEk0UWlFRGx0d24tT00ifQ.j8tVT811b2oTNmpqN7MrXu9nUaJjsBf4pe2CRPwURjdr8U6dfQRumWEbqGMdmix2ZsblbRfQTLOXNvxK9BliCw"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-revoked-00009",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "An identity on the deny list at verified_ms.",
+      "expect": "proof_grant_refused",
+      "name": "grant-identity-denied",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-17",
+        "kind": "human",
+        "proof": {
+          "type": "grant",
+          "verified_ms": 1798761599100,
+          "grant": "brg1.eyJraWQiOiJyZ2stMSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTE3Iiwicm9sZSI6InN1YnNjcmliZSIsImtpbmQiOiJodW1hbiIsImlhdCI6MTc5ODc2MTMwMCwiZXhwIjoxNzk4NzY0OTAwLCJrZXkiOiJUNGwyRjFxOVFBYVU2UHkwcm1ET2VfVE9tOVd1YlRJNFFpRURsdHduLU9NIn0.XyYDKzZnh5NUTHPFHWv364eaEHi5ptSRA_YwRNa87rHAxlwK8q8clcOav2qLYYWYvQ4sRpPckZ3mGuzs9RvmCQ"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A key Core no longer holds.",
+      "expect": "proof_key_unknown",
+      "name": "unknown-seal-key",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-9",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "The proof of another connection.",
+      "expect": "proof_not_opened",
+      "name": "moved-to-another-row",
+      "row": {
+        "connection_id": "c_8XN-ySdxeiKd65DH",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "The token had expired when the node says it checked it.",
+      "expect": "proof_token_refused",
+      "name": "token-expired-before",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "X2XtHv__H8ysVE3UGxHzpZBn4Gb9_ViKMJuGC91wdnq6f84_yoloLzdDEkyebugA3xmU5XgAv970kMuqeBL8PXci4zYQHSDgNAGC6ZlrwBcEnezKcIvHeDagrTnwNqoR7xNW5r5vwEhmu5cWCqUR188ZorYW8mM308017hZ2mt92BFO8xL3OELtV_9g0ST1RPxQvzHPJsx29obIl2whbqypzD2hStUhivgvUlIyEPCaTQr_LjsX-sZkvcvXLSGvPkiwB93EIaUc5rDky1MTd0D7i0yDtX7d5FWHLWGg7HrjmbQVQmVnHRsgDeVPOD5Us6oAqP86WbO9-pV8IeiiYBG7jRkoGbErVQySTbz_THZO2KjazUyoxmVETK4QL6pzum2nQyrFR4LtARJPVWGzLOqzvJk_adMLlSppxmEDuGLw7vMs43mipL__HMvv8l_zV168p-tB22OMHTQavuwSc_8YdiWiD6hNXeAYHw05TQnJgTy3QlYoqVZSBQ6ZHI3uavJYtmvFxxrnm938cauVxRL-H9hFtMwwPsbq4jwKCvmmnRXdFt8pYQuTR_ZOp39BLVTnZVo0dgLwow0JA"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A token the node made up: not signed by a key of the project.",
+      "expect": "proof_token_refused",
+      "name": "token-forged",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "X2XtHv__H8ysVE3UGxHzpZBn4Gb9_ViKMJuGC91wdnq6f84_yoloLzdDEkyebugA3xmU5XgAv970kMuqeBL8PXci4zYQHSDgNAGC6ZlrwBcEnezKcIvHeDagrTnwNqoR7xNW5r5vwEhmu5cWCqUR188ZorYW8mM308017hZ2mt92BFO8xL3OELtV_9g0ST1RPxQvzHPJsx29obIl2whbqypzD2hStUhivgvUlIyEPCaTQr_LjsX-sZkvcvXLSGvPkiwB93EIaUc5rDky1MTd0D7i0yDtX7d5FWHLWGg7HrjmbQVQmVnHRsgDeVPOD5Us6oAqP86WbO9-pV8IeiiYBG7jRkoGbErVQySTbz_TI7X-KjazUyoxmVETK4QL6pzum2nQyrFS8JlARJPVWGzLOqzvJk_adMLlSppxmEDuGLw7vMs43mipL__HMvv8l_zV168p-tB23sgmYAy-zzbZ3sVksBKmpjhxV154wzQraEpjbQvBkPM8NfKEdoxDI26yi7gjnNZ-4NS74kYBP-MJSrbf80leLxwn6pe9i1GMpHjCTlxZm5hDYNHo_4O01NWBMzZn-5MMs27K2fiV"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A nonce on the deny list at verified_ms.",
+      "expect": "proof_token_refused",
+      "name": "token-revoked",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "CaBJZKg2AdwsAhpHbsK7Yiyzk7CC42llUzA0ep5cFnmqVIvyStF5rYJqZWjw1Kpet3LWol9bP35v_eT1LrSa0t9RK5YcuA_NRLSwsyDpNR4209H8XG1BW8XqISpXii-h3q-9zNj2FYbf7KPAi0qbseMBcrMbQnZqWj1nK_JTNEh9Pc-3-zZUyaVuaOH_rEOFQOwOnZd8IXaCr4jbrO3hvD44_7kk1raMJKDq_lqMhC0ZDbM5Or-f7l-vF4iO7jExbBbSf8EUlIjn0jEZIVwSho7XepvOFhEgs7TAerm4WHsBxklR29b5X-OVW-zcHMRDza9ToGjU0rz-sIBHrlmhbs_7opMY4IdFW_spX87jazWg3ATEe9gfaNc1QC09iMT-kFOgXIb99vCP98739uWAqtj-5x32R2RNxx8Ahrkess9wL8I5ITOT2ylDICzEkuqshXKZpUBpchvGdFVc2_uVriKZfkK-vLD7T3w0VCdN4j0cEJ29kQISQDuG19wggWkl1vHua_aRDyPWiX8q-jKd2Wj6IGafCXWmLZDBmsZ8rIw2MQ_Z4EQVpgXNQ_hs6phXt_bQe-Dj6m2Vt60"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-revoked-00009",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A token of another session, sealed for this one.",
+      "expect": "proof_token_refused",
+      "name": "token-of-another-session",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "X2XtHv__H8ysVE3UGxHzpZBn4Gb9_ViKMJuGC91wdnq6f84_yoloLzdDEkyebugA3xmU5XgAv970kMuqeBL8PXci4zYQHSDgNAGC6ZlrwBcEnezKcIvHeDagrTnwNqoR7xNW5r5vwEhmu5cWCqUR188ZorYW8mM308017hZ2mt92BFO8xL3OELtV_9g0ST1RPxQvzHPJsx29obIl2whbqypzD2gUi1dE4iX6lIyEPCaTQr_LjsX-sZkvcvXLSGvPkiwB93EIaUc5rDky1MTd0D7i0yDtX7d5FWHLWGg7HrjmbQVQmVnHRsgDeVPOD5Us6oAqP86WbO9-pV8IeiiYBG7jRkoGbErVQySTbz_TI7X-KjazUyoxmVETK4QL6pzum2nQyrFS8JlARJPVWGzLOqzvJk_adMLlSppxmEDuGLw7vMs43mipL__HMvv8l_zV168p-tB26ucGRCm1uHTt4vZm0TuJxhRnQjkGpQgkamp5cDikp41nUtWcdbYEYArapqkPysBFzYr4tEwMQ-5VSoGe2VJpXQMR1ovFnF2bu0vdVlUUu4tFZcvp_4PboHSEh9NulRiQESbks4v8"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "Another viewer's token sealed under this row's nonce.",
+      "expect": "proof_mismatch",
+      "name": "token-of-another-viewer",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "X2XtHv__H8ysVE3UGxHzpZBn4Gb9_ViKMJuGC91wdnq6f84_yoloLzdDEkyebugA3xmU5XgAv970kMuqeBL8PXci4zYQHSDgNAGC6ZlrwBcEnezKcIvHeDagrTnwNqoR7xNW5r5vwEhmu5cWCqUR188ZorYW8mM308017hZ2mt92BFO8xL3OELtV_9g0ST1RPxQvzHPJsx29obIl2whbqypzD2hStUhivgvUlIyEPCaTQr_LjsX-sZkvcvXLSGvPkiwB93EIaUc5rDky1MTd0D7i0yDtX7d5FWHLWGg7HrjmbQVQmVnHRsgDeVPOD5Us6oAqP86WbO9-pV8IeiiYBG7jRkoGbErVQySTbz_TI7X-KjazUyoxmVETK4QL6pzum2nQyrFS8JlARJPVWGzLOqzvJk_adMLlSppxmEDuGLw7vMs43mipL__HMvv8l_zV168T-tB2hblBWxv02hj9_-hnohKB8y5PYjVGszRLIWUhdmzOvpgJSOm8QYdHJW26lL8S3sZ6mdbOxxIaM6FVOLmOwWtgGw8Jz4myuiPZnQ-kEUhgnJwGYrvv-rXyCKMUltqgf5pe9b0StHA0"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "The row's identity is the token's.",
+      "expect": "proof_mismatch",
+      "name": "row-names-another-identity",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-43",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "The row's kind is the token's.",
+      "expect": "proof_mismatch",
+      "name": "row-names-another-kind",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "bot",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    },
+    {
+      "description": "A subscribe token cannot open a WHIP connection.",
+      "expect": "proof_mismatch",
+      "name": "subscriber-publishing",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whip"
+      }
+    },
+    {
+      "description": "An ingest grant is not a viewer's token (a stream key row has no proof).",
+      "expect": "proof_token_refused",
+      "name": "ingest-grant",
+      "row": {
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "identity": "user-42",
+        "kind": "human",
+        "proof": {
+          "type": "sealed_token",
+          "verified_ms": 1798761599100,
+          "key_id": "usk-1",
+          "sealed": "X2XtHv__H8ysVE3UGxHzpZBn4Gb9_ViKMJuGC91wdnq6f84_yoloLzdDEkyebugA3xmU5XgAv970kMuqeBL8PXci4zYQHSDgNAeSzJdCx2MPncXSMozDWXuNyA_1NqsS6gZSyKVt33JlgeN1E6QRx9EYpb0W3EpP1dom4VFytPFoK0-_ypHmaPxC49dzTRBnITpZ237nxTC8jp8tmgxy2ydcJxAVolRt-QvTnIiAFimIbMjEieqIxIctX_7IZh27gwUC4Hwhbk89qBM51evexCDg_ivgdqRyGHW8U28vN6z4bAJbgE_DWsQFDEeSI6wKtaoMP92uc8pwilgIYC22InXgSS5fQnjCRSKtZ2X-eqL9PSW0VDtuuwkVPL1JxPr5yGvQ7PpRzqMGR7rBBUHxRbDvJkjfYcbLULZh3VjWDLw0uq8zzX3ZL_vEB_zgk9L7yYMthYcC6sFcWTuc4gDvx_MJuACD0D19HCVjkkhSZkRpSh3XjIIzVo2xZakDW2mI57wBy7F4_YL6zGQvYvZXSqS0kWlPJjMX_IC76A-yugrrRFprgqsBfPj_06GHVg6e2wOxmfuWiy3tbaXpeA5FqLnzbpuOo93VYythFthVsfiHnooLh6rV4LJiVKANxHwhgriyb1lEdk4wnzYp7Bf5eMHoQkeNlB06m6bofXcYlTG__r4jt6NKFAfxEb00XoFZmRHw6xBKN7cCjQBL"
+        },
+        "start_ms": 1798761600000,
+        "token_nonce": "n0nce-subscribe-0001",
+        "transport": "whep"
+      }
+    }
+  ],
+  "rfc9180": {
+    "aad": "436f756e742d30",
+    "ephemeral": "52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736",
+    "info": "4f6465206f6e2061204772656369616e2055726e",
+    "plaintext": "4265617574792069732074727574682c20747275746820626561757479",
+    "private_key": "4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8",
+    "public_key": "3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d",
+    "sealed": "37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431f938558b5d72f1a23810b4be2ab4f84331acc02fc97babc53a52ae8218a355a96d8770ac83d07bea87e13c512a"
+  },
+  "schema": "beam-media-proof/v1",
+  "seal_keys": [
+    {
+      "key_id": "usk-1",
+      "private_key": "fe5897504f0a4ab2d2a8e1c475c8060a55350748d6e92fa947c22c000169cb8e",
+      "public_key": "028vZwhaidRHaMreHtTAg3pQORAGKOguNcQUbVOJvTM"
+    },
+    {
+      "key_id": "usk-2",
+      "private_key": "a241f35d3ec718091e2467cad6929b2a52426f89520920e2d965c4ed63259cb7",
+      "public_key": "18f1X-mrJe___3lw3gM_yjsm-7QlaFpRlAZHFn4y8gY"
+    }
+  ],
+  "sealed": [
+    {
+      "aad": "6265616d2d6d656469612d7365616c65642d746f6b656e2f76310a6d736e5f74657374303030303030303030303030303030303030303030300a7366752d310a6d776c5f7366752d310a635f355771306d5962316b5433785a3861520a6e306e63652d7375627363726962652d30303031",
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "The subscribe token sealed to usk-1.",
+      "ephemeral": "7d7f795c97616af7c1a4f567da5c774c8fe6c8f30a13f5931c369bc0b3495d49",
+      "name": "subscriber",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "_CKEkl8-lCVyTV5wFbjSGKqHRSJRwFOD9_427xyaagW-oXeqflGAD6afFIGPyKVcd5IUT3zTCM30BbRZIQD7VPIafVmjQUxtRU0W7krJi5hbfxwht_gReuXFrMvN6YU060fVvbEtFgqwq0dkjAGW7zJjGe5RJlumMDz9ARIVRZ79aDwX6rMz2pUPrnjVrGII2BLRmJQlI7Lk_vM5_xPmaGd4Jsjl65V2QzlZGaU3mBOIOwHd_4FdMlD5tIz0L6m8OPpa5gveGHUBTPKpvJOtZodTmbSeGPw6PrLZztdfk0aMNbhacM_sd0dVMGZ27jFIUSMTPENJBhfI_v7Eo6r4PO8aE0D6T-1s1ie7g5p_Sr8rm_1HhCYcBhSPGRT4dGhyHvzXq4wE6-J6LQt-pM2Mia735IAFhK2eUZILhYGUhPU2k32g2-xufYnlWqblngroEintiZQP9nJvQdrCWtDYaQLBfjY6JG4fPZDnmxECiXuuxec8cNz6BAn2_Xz8pFyao2rszVziRRAy8TDwZf5HoPuEfDr8wt8uXwDrvf8VyHyfzieO9VauV2X6HX9Gx2f28nOWLQBgS0sXVeCD"
+      },
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA"
+    },
+    {
+      "aad": "6265616d2d6d656469612d7365616c65642d746f6b656e2f76310a6d736e5f74657374303030303030303030303030303030303030303030300a7366752d310a6d776c5f7366752d310a635f355771306d5962316b5433785a3861520a6e306e63652d7375627363726962652d30303031",
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "n0nce-subscribe-0001"
+      },
+      "description": "The same token sealed to usk-2 with another ephemeral key.",
+      "ephemeral": "b769cd9d0042c5792784855cdd3d057edd385d7aba5a63522fab3c111a199c45",
+      "name": "second-key",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-2",
+        "sealed": "qXx_C3jB_amg-lBD-EpB93MKImjAjZV-IwnGIzx9Kxk425JU3xQBAPVEd0nvGMTM6ra7Ogv9TClNjnDEWGhaChafeM5a3OJRm8XkWTsryvu6zHgeRuqWxW9bscPM-dw4IvwpvlXTvRI4Anr3S0UXx7GfeejSDIL4F3fefkrj5QyguHLT7k92ZEhi76ylM7jxliciK-hIK408k94HXUVfQcYhlf6m_9kRY_7-iQTPOWudySosWSRGPRnQi2T2Rd5BUWxMZcPaYKcFTEFIFiYsk0a49U2gdjt2g8t95gg5or0Ok0EHP5X7LNv-oUcgLmpYgAPtAOtiszc9i8GHjv51w3v2x8BEYm1yceDz0XSPMYY-lSV1WBUIR9wUzjsRRs8-BZiR9JLpCX027uJYNEclKdEnb1R1EkS2Ae8WZOlnlNwqhCxp-oacDxTGSC0Kg7aZJfdeB1eq3W-OK33Bx0pl-m2QOx6OkaBYCd-VrRQz0ui2hHQ2cqOx8Yca89Uid0afHSk0TajlgESC0QoIxGeub14ughu-XAD2bWbn8NVL6HYQGQ1JJOvC7xYJBIianl2Hn0sQbogLrKI458y8"
+      },
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA"
+    },
+    {
+      "aad": "6265616d2d6d656469612d7365616c65642d746f6b656e2f76310a6d736e5f74657374303030303030303030303030303030303030303030300a7366752d310a6d776c5f7366752d310a635f355771306d5962316b5433785a3861520a6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e",
+      "binding": {
+        "session_id": "msn_test0000000000000000000000",
+        "node_id": "sfu-1",
+        "workload_id": "mwl_sfu-1",
+        "connection_id": "c_5Wq0mYb1kT3xZ8aR",
+        "token_nonce": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      },
+      "description": "A token with the largest claims.",
+      "ephemeral": "8a0581887dfbd8fdc44119bffff761d47b2fde7326529cc953bfce489fdf8366",
+      "name": "large-token",
+      "proof": {
+        "type": "sealed_token",
+        "verified_ms": 1798761599100,
+        "key_id": "usk-1",
+        "sealed": "zZAxgXMvPfPhgsQ7JAQYmibDjD3QBLZKe01bLfYdHHDDsXuE4wvgruGa0PiadUaTOKRPDeR6oQQhJZN8Gb6XujUF7QvttcU3TJL0npZN0-L1gYMDCIZHzXrXxXdrgKvjUlhxZp5SCp1M08QT6vldMhMP8wIh5BiTv9732TtypsSexOpAlj6N-vk1jtOSpOG4VsNNtaIKxgzKWQNvjNSOT5kjL90yahNYN7TsT2I3vI99vJ2DJF_egvFcBcwM_yXCkabhbw6k03DL4kBfG6PrC-LNLL755gUfYRhTNq2BcFxSaAPXLo1fBhkBZvO-zrmTvHeTyigCIDhRkKXC1i8aREK0M5r_NbcRBjparC_14MjLH3bU5w5io0-Y1rc2VfWI2CTnn56VyGa4yetUKl5oEZ5OOalgHN_aMeSW1TQQPWmDeilx68acI4msJKVFuAvzvi-nQybrrCK8u7qzaxrzlAGD08M3yTSfqx4utBT7SGaLdQbTaPORe0qYwXge8qiWUcIiiyQdwxvKbzD-GDbSDtajvrWPbo2gynLyv8s0MO0oNLuMOXVuwBVxwYNnHXBoAnOQax8MUBWlpNS_ohxElUepbxvs8E4FWUKbpf2JwM5aFyDX9BkCQAYU7nKzwtZ765FfVmwPh88u2CCQcwyW5FHHV5WUx-BfRBs3sas-X4qlk6PwYySNB5R69M4axEmn2QeLLAY2Sdh6CfJRmvn4leSm_M0EtbaB77Jl7hycduWt2gJlxyn5XtAWr3IJzfdJug3eMNL9gwz9txe3gNbFq4fUGn9sdv7vxjiVdFT4KcTCg7oUtWDZwjtUmu6z8F14EOjWsjNLW5ADB6iwdgtUSe7QfohuewTGlP1XBaUm5r7bZDytZNbim0y62mW_6he23b81pp-7mmotnv4xmgz7fG1RInPCUVHMoViwaFY9eIvZD5gjuEAhVRVQy94YQHJmJHa8gWcEtn7iFx_shb-Hvfdcx51iL8lOuXt5ouxSqPAgDIOcGu96Gxghto8NapRFks5Asvoc5QCYIuUF8cjf7PRp-oeGlYtcYvnLa0T62syjwe3XErz4NtNK-LElIfbku42nt-VQfWjBwmVU_7NLcWAWUqHx31rscgOa5UDpX6DCSuNg7NR11RQyfAu5JI_6f-KMVN7lsj3de4BnsiBzFddRLjAlmuLVPUS3mBT91rEfFsGw8E3FU4UJlWEa98BUoFlDj3VKxDCC2dbJqgP3GWEAZk8USS9Sp7mqdLH9SM8TXoe_fpQSM0DxhMYZgEkrJQ0FbM_YPZqxxvgWxskzh8PKU3LjzLx_TvYzhTWo2RX-JOEmp00gNDBPlYHIrA6aYwRvr7f7a7PE25KKOxa0zQLQLhA7MM_77bzPqAbMhJCQaENmbGPXhHcaOXMVxpkmTvxmlltRjLnFrPX8mMGFfWekaBDpK0tN3SfcpXYa9T8iHerXAv_O_66S6dMacZ5yqotlvRniiz9KzPEY8jQkF9DtcauKpMrLbYSzma0Uv4RSa8Q9Hipxtkl1ULk1NXpKw5OAmqWtQqFKFFaPxPtUbirW5CTZnWl20qAVewwvFzJgeBIwr-3qYI8jROS_3kGDlHmn4iqS28HCA5q5kYSKP_Pg4USMO9u02Ljg4OrbvR3Zbr3Az5DUzph1xkGo088iPCfJcSXg8GmR4Nl0fAaKerZFrR-ugzYRToJbfdSGPnglwVg1s9pe4h-JhQE3EviB5JKYR44fKckWfM6W8i8L2swBflnfz9nS-Z7B-kv9MTgPiv4C-YVAxnbHCWJDbSjFOLAtGj-JcH3XDbZd5k08Y7jLv1HU1L1OciPaJJ_nCZDjrDSGrsxhZOo41CZrJzaUvhNoRz6qb4Exf02FfUGlp-5fsGyIDmxtLWc3wE9zeF99P477reJ2SKtRS9Pp6kY_CT6Fp_7YT_7yf1SrF-AFxE6N9xWaEsHlN3IZgLVcsVX3QdX8DawXz9AB_t4TXkhHTsQKi3G0ylZ6hEaww4gNFlkyzw1Eo7htOBq9KytX"
+      },
+      "token": "bmt1.eyJhdWQiOiJhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYSIsImtpZCI6InRlc3QtazEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwiaWRlbnRpdHkiOiJpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaSIsIm1ldGEiOiJtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbSIsImlhdCI6MTc5ODc2MTMwMCwiZXhwIjoxNzk4NzY0OTAwLCJub25jZSI6Im5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm4ifQ.T1n740aZT4iTa_pLuGXNu-CybyXJvxgqOtHe1E076irD3q1tEjf-NO52HBKllfQUH52AZrJkjEyGeC3tkcFXDg"
+    }
+  ]
+}

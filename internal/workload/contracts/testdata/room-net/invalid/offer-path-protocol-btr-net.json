@@ -1,0 +1,64 @@
+{
+  "schema": "room.net",
+  "message": "room_workload_offer",
+  "description": "Relay paths use the room.net protocol (roomworkload.ProtocolForKind), not btr-net.",
+  "payload": {
+    "type": "room_workload_offer",
+    "schema_version": "room-workload/v1",
+    "kind": "room.net",
+    "workload_id": "rnet_0f3a9c2b7d14e6a8",
+    "room_id": "btr_room_7f3a9c2b",
+    "channel_id": "btr_channel_net7f3a",
+    "source_member_id": "btr_member_alice7f3a",
+    "destination_snapshot": {
+      "snapshot_version": 1,
+      "targets": [
+        {
+          "member_id": "btr_member_bob9c2b"
+        }
+      ]
+    },
+    "authorization_epoch": 40,
+    "plan_epoch": 7,
+    "unit_id": "rnet_0f3a9c2b7d14e6a8:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "required_capacity": {
+      "capability": "room.net.direct.v1",
+      "units": 1
+    },
+    "path_authorizations": {
+      "source": {
+        "path_id": "rnet_0f3a9c2b7d14e6a8:unit/epoch-1/attempt-1/source",
+        "role": "source",
+        "protocol": "btr-net",
+        "expires_at": "2027-01-01T01:00:00Z",
+        "coordinator_signature": "c2lnbmF0dXJlLXNvdXJjZQ"
+      },
+      "targets": [
+        {
+          "path_id": "rnet_0f3a9c2b7d14e6a8:unit/epoch-1/attempt-1/target/btr_member_bob9c2b",
+          "role": "target",
+          "target_member_id": "btr_member_bob9c2b",
+          "protocol": "btr-net",
+          "expires_at": "2027-01-01T01:00:00Z",
+          "coordinator_signature": "c2lnbmF0dXJlLXRhcmdldA"
+        }
+      ]
+    },
+    "offer_expires_at": "2027-01-01T00:01:00Z",
+    "details": {
+      "session_id": "rnet_0f3a9c2b7d14e6a8",
+      "protocol": "net-datagram/v1",
+      "heartbeat_timeout_ms": 30000,
+      "member_regions": [
+        "weur",
+        "enam"
+      ]
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "path_authorizations.source.protocol"
+  }
+}

@@ -1,0 +1,18 @@
+{
+	"contract": "member-host/v1",
+	"description": "Stop a seat: cancelled.",
+	"message_type": "seat_stop",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_stop",
+	"payload": {
+		"type": "seat_stop",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_client_1",
+		"reason": "cancelled",
+		"grace_seconds": 30
+	},
+	"expect": {
+		"valid": true
+	}
+}

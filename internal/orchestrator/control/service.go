@@ -1,6 +1,7 @@
 package control
 
 import (
+	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -97,21 +98,34 @@ func (s *Service) Accept(hello WorkerHello) (OrchestratorWelcome, error) {
 	}, nil
 }
 
-func (s *Service) Heartbeat(identity workload.Identity, status, region, circuitEndpoint string,
+type Measurements struct {
+	Declared *workload.DeclaredCapacity
+	Usage    *workload.Usage
+
+	Media *mediacontracts.WorkerCapacity
+}
+
+func (s *Service) Heartbeat(identity workload.Identity, nodePublicKey ed25519.PublicKey, status, region, circuitEndpoint string,
 	_ []string, capabilityManifest *contracts.CapabilityManifest,
-	total, available workload.Resources, planVersion uint64, media *mediacontracts.WorkerCapacity) error {
+	total, available workload.Resources, planVersion uint64, measured Measurements) error {
 	canonicalCapabilities, err := workerCapabilities(identity, capabilityManifest)
 	if err != nil {
 		return err
 	}
-	if media != nil && (media.WorkerID != identity.WorkerID || contracts.ValidateWorkerMediaCapacity(*media) != nil) {
-		media = nil
+	if measured.Declared != nil && measured.Declared.Validate() != nil {
+		measured.Declared = nil
+	}
+	if measured.Usage != nil && measured.Usage.Validate() != nil {
+		measured.Usage = nil
+	}
+	if measured.Media != nil && (measured.Media.WorkerID != identity.WorkerID || contracts.ValidateWorkerMediaCapacity(*measured.Media) != nil) {
+		measured.Media = nil
 	}
 	return s.registry.UpdateObservation(orchestratordomain.WorkerObservation{
-		WorkerID: identity.WorkerID, NodeID: identity.NodeID, Region: region,
+		WorkerID: identity.WorkerID, NodeID: identity.NodeID, NodePublicKey: nodePublicKey, Region: region,
 		Status: status, Capabilities: canonicalCapabilities, Total: total, Available: available,
 		ObservedAt: s.now(), PlanVersion: planVersion, CircuitEndpoint: circuitEndpoint,
-		Media: media,
+		Declared: measured.Declared, Usage: measured.Usage, Media: measured.Media,
 	}, s.now())
 }
 

@@ -1,0 +1,38 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "Worker to room member: a TR transfer.",
+	"message_type": "transfer_request",
+	"payload": {
+		"transfer_request_id": "trq_1",
+		"run_id": "drun_7f3a9c",
+		"artifact": {
+			"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size_bytes": 1048576,
+			"media_type": "application/octet-stream",
+			"location": {
+				"kind": "seat-workspace",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"attempt_id": "att_1",
+				"path": "outputs/update.bin"
+			}
+		},
+		"from": {
+			"kind": "seat",
+			"seat_id": "seat_client_1",
+			"backend": "external-workers",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+		},
+		"to": [
+			{
+				"kind": "seat",
+				"seat_id": "seat_server",
+				"backend": "room-members"
+			}
+		],
+		"transport": "tr-transfer",
+		"deadline_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

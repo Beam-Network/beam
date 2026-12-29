@@ -1,0 +1,33 @@
+{
+	"contract": "run-log/v1",
+	"description": "The clone, a Worker seat, imported the exported state; its orchestrator signs the entry.",
+	"message_type": "clone.imported",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_clone_imported",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_stage_1b",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-13T12:00:00Z",
+		"kind": "clone.imported",
+		"payload": {
+			"seat_id": "seat_stage_1b",
+			"request_id": "cl_4f1d2a",
+			"from_seat": "seat_stage_1",
+			"artifact": {
+				"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+				"size_bytes": 268435456,
+				"media_type": "application/octet-stream"
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

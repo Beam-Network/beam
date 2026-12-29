@@ -1,0 +1,61 @@
+{
+	"contract": "run-log/v1",
+	"description": "A whole-model seat's contribution to an all-reduce by shard (item 157): one artifact per part, in shard order, instead of one artifact.",
+	"message_type": "contribution.published",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_contribution_published",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_learner_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "contribution.published",
+		"payload": {
+			"phase": "round",
+			"round": 12,
+			"step_id": "sync-model",
+			"seat_id": "seat_learner_1",
+			"base_version": 11,
+			"units": 2,
+			"metrics": {
+				"loss": 2.31
+			},
+			"grant_ids": [],
+			"parts": [
+				{
+					"shard": 0,
+					"artifact": {
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream"
+					}
+				},
+				{
+					"shard": 1,
+					"artifact": {
+						"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream"
+					}
+				},
+				{
+					"shard": 2,
+					"artifact": {
+						"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream"
+					}
+				}
+			]
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

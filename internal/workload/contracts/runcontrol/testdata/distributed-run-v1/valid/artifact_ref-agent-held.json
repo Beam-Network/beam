@@ -1,0 +1,17 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "The raw file artifacts/<sha256> an agent seat holds because TR brought it there (C5, D1).",
+	"message_type": "artifact_ref",
+	"payload": {
+		"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+		"size_bytes": 1048576,
+		"media_type": "application/octet-stream",
+		"location": {
+			"kind": "agent-held",
+			"seat_id": "seat_holder"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

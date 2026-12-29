@@ -110,6 +110,7 @@ func modelTokens(name string) []string {
 
 func (c Config) validateGPUs() []string {
 	var problems []string
+
 	if gpulock.Supported && c.GPULockDirectory != "" && !filepath.IsAbs(c.GPULockDirectory) {
 		problems = append(problems, "--gpu-lock-dir must be an absolute path, the same for every GPU Worker of the host")
 	}
@@ -152,6 +153,7 @@ func resolveGPU(config Config, detected []DetectedGPU, probed bool) (gpu *GPUInf
 	}
 	seats := gpulock.Range(config.SeatGPUs)
 	if probed && len(detected) == 0 {
+
 		probed = false
 	}
 	if !probed {
@@ -163,6 +165,7 @@ func resolveGPU(config Config, detected []DetectedGPU, probed bool) (gpu *GPUInf
 		case len(seats) > 0:
 			return nil, "", fmt.Errorf("--media-gpu-encoder-sessions %d on a Worker with seat GPUs (--gpu-count %d) needs nvidia-smi to keep the transcoder on its own GPUs", override, config.SeatGPUs)
 		}
+
 		return &GPUInfo{Vendor: "nvidia", Model: "declared", MaxEncoderSessions: override}, "", nil
 	}
 	byIndex := map[int]DetectedGPU{}
@@ -209,6 +212,7 @@ func resolveGPU(config Config, detected []DetectedGPU, probed bool) (gpu *GPUInf
 	}
 	info := &GPUInfo{Vendor: "nvidia", Model: devices[0].Model, Devices: devices}
 	if override > 0 {
+
 		for i := range info.Devices {
 			info.Devices[i].Sessions = override
 		}
@@ -221,6 +225,7 @@ func resolveGPU(config Config, detected []DetectedGPU, probed bool) (gpu *GPUInf
 		}
 	}
 	if consumer {
+
 		info.MaxEncoderSessions += consumerNVENCSessions
 	}
 	return info, "", nil
@@ -265,6 +270,7 @@ func nvidiaSMI(parent context.Context, arguments ...string) ([]byte, error) {
 func (f *Fleet) prepareGPULocks() error {
 	directory := f.config.GPULockDirectory
 	if !gpulock.Supported {
+
 		f.config.GPULockDirectory = ""
 		return nil
 	}

@@ -18,10 +18,8 @@ type deliveryOutcome struct {
 	err     error
 }
 
-// Destination concurrency is independent of snapshot size. Every destination
-// uses current.payload; the source reader is never called by delivery retries.
 func (h *Handler) deliverChunk(ctx context.Context, workerID string, active *session, current *chunk,
-	index int64, resume *checkpointValue, checkpoints *laneCheckpoints) []contracts.RoomFailure {
+	index int64, resume *checkpointValue, chunkRoute routeWait, checkpoints *laneCheckpoints) []contracts.RoomFailure {
 	outcomes := make(chan deliveryOutcome, 8)
 	var workers sync.WaitGroup
 	storageTargets := make([]contracts.RoomTransferDestination, 0)
@@ -37,22 +35,24 @@ func (h *Handler) deliverChunk(ctx context.Context, workerID string, active *ses
 			agentTargets[target.MemberID] = target
 		}
 	}
-	// Agent receipts arrive over the session HTTP endpoint. One watcher observes
-	// them together; an unavailable agent cannot consume a provider upload slot.
+
 	if len(agentTargets) > 0 {
 		workers.Add(1)
 		go func() { defer workers.Done(); active.collectAgentReceipts(ctx, index, agentTargets, outcomes) }()
 	}
 	if len(storageTargets) > 0 {
-		digest := md5.Sum(current.payload) // Provider integrity header, not authentication.
+		digest := md5.Sum(current.payload)
 		contentMD5 := base64.StdEncoding.EncodeToString(digest[:])
 		jobs := make(chan contracts.RoomTransferDestination)
+		if chunkRoute.started.IsZero() {
+			chunkRoute.started = routeBusy.now()
+		}
 		for count := 0; count < min(8, len(storageTargets)); count++ {
 			workers.Add(1)
 			go func() {
 				defer workers.Done()
 				for target := range jobs {
-					result, err := writeStorageChunk(ctx, h.storageClient, transfer, workerID, target, index, current.payload, current.source.RangeSHA256, contentMD5, h.now)
+					result, err := writeStorageChunk(ctx, h.storageClient, transfer, workerID, target, index, current.payload, current.source.RangeSHA256, contentMD5, h.now, chunkRoute.forTarget())
 					outcomes <- deliveryOutcome{target: target, storage: result, err: err}
 				}
 			}()
@@ -170,14 +170,12 @@ func targetLeases(targets []contracts.RoomTransferDestination) []contracts.Tunne
 	return leases
 }
 
-// A single waiter avoids losing coalesced session notifications to unrelated
-// target waiters. It holds no payload copy and never starts a goroutine per member.
 func (s *session) collectAgentReceipts(ctx context.Context, index int64, pending map[string]contracts.RoomTransferDestination, outcomes chan<- deliveryOutcome) {
 	for len(pending) > 0 {
 		s.mu.Lock()
 		ready := make([]deliveryOutcome, 0)
 		for memberID := range pending {
-			// A member that signed a persist failure stops receiving; the lane result reports it.
+
 			if _, failed := s.targetFailures[memberID]; failed {
 				delete(pending, memberID)
 			}

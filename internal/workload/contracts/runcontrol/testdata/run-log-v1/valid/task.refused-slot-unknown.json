@@ -1,0 +1,31 @@
+{
+	"contract": "run-log/v1",
+	"description": "task.refused for a slot the host does not run, without detail.",
+	"message_type": "task.refused",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_task_refused_2",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "task.refused",
+		"payload": {
+			"phase": "round",
+			"round": 12,
+			"step_id": "local-train",
+			"invocation_id": "inv_r12_local-train_p3_a1",
+			"seat_id": "seat_client_3",
+			"attempt": 1,
+			"code": "slot_unknown",
+			"detail": null
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

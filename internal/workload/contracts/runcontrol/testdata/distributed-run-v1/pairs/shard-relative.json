@@ -1,0 +1,194 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "shard same, next, prev and +k over 3 shards of 2 seats: a shard outside the role gives no pair.",
+	"directory": {
+		"seats": [
+			{
+				"seat_id": "s/0",
+				"role": "s",
+				"shard": 0,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/1",
+				"role": "s",
+				"shard": 1,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/2",
+				"role": "s",
+				"shard": 2,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/3",
+				"role": "s",
+				"shard": 0,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/4",
+				"role": "s",
+				"shard": 1,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/5",
+				"role": "s",
+				"shard": 2,
+				"groups": {}
+			}
+		],
+		"shards": {
+			"s": 3
+		}
+	},
+	"streams": {
+		"same": {
+			"from": "s",
+			"to": "s",
+			"pair": {
+				"shard": "same"
+			}
+		},
+		"next": {
+			"from": "s",
+			"to": "s",
+			"pair": {
+				"shard": "next"
+			}
+		},
+		"prev": {
+			"from": "s",
+			"to": "s",
+			"pair": {
+				"shard": "prev"
+			}
+		},
+		"skip": {
+			"from": "s",
+			"to": "s",
+			"pair": {
+				"shard": "+2"
+			}
+		}
+	},
+	"expect": {
+		"pairs": {
+			"same": [
+				[
+					"s/0",
+					"s/3"
+				],
+				[
+					"s/1",
+					"s/4"
+				],
+				[
+					"s/2",
+					"s/5"
+				],
+				[
+					"s/3",
+					"s/0"
+				],
+				[
+					"s/4",
+					"s/1"
+				],
+				[
+					"s/5",
+					"s/2"
+				]
+			],
+			"next": [
+				[
+					"s/0",
+					"s/1"
+				],
+				[
+					"s/0",
+					"s/4"
+				],
+				[
+					"s/1",
+					"s/2"
+				],
+				[
+					"s/1",
+					"s/5"
+				],
+				[
+					"s/3",
+					"s/1"
+				],
+				[
+					"s/3",
+					"s/4"
+				],
+				[
+					"s/4",
+					"s/2"
+				],
+				[
+					"s/4",
+					"s/5"
+				]
+			],
+			"prev": [
+				[
+					"s/1",
+					"s/0"
+				],
+				[
+					"s/1",
+					"s/3"
+				],
+				[
+					"s/2",
+					"s/1"
+				],
+				[
+					"s/2",
+					"s/4"
+				],
+				[
+					"s/4",
+					"s/0"
+				],
+				[
+					"s/4",
+					"s/3"
+				],
+				[
+					"s/5",
+					"s/1"
+				],
+				[
+					"s/5",
+					"s/4"
+				]
+			],
+			"skip": [
+				[
+					"s/0",
+					"s/2"
+				],
+				[
+					"s/0",
+					"s/5"
+				],
+				[
+					"s/3",
+					"s/2"
+				],
+				[
+					"s/3",
+					"s/5"
+				]
+			]
+		},
+		"max_degree": 5
+	}
+}

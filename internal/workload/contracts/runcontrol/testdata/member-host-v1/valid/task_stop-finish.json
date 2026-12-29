@@ -1,0 +1,20 @@
+{
+	"contract": "member-host/v1",
+	"description": "A stop control's last round asks the running task to finish and return its result by deadline_at.",
+	"message_type": "task_stop",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.task_stop",
+	"payload": {
+		"type": "task_stop",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ts_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_worker_1",
+		"invocation_ids": [
+			"inv_1"
+		],
+		"deadline_at": "2026-12-23T10:10:00.000Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

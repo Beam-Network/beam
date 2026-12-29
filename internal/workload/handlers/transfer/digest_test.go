@@ -19,8 +19,6 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/domain"
 )
 
-// digestSource serves one object at /source. By default it declares the object's
-// Content-Length; chunked streams it without one, and declared overrides it.
 type digestSource struct {
 	server   *httptest.Server
 	object   []byte
@@ -55,7 +53,7 @@ func (source *digestSource) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if source.chunked {
-		// Flushing before the body forces chunked encoding without a Content-Length.
+
 		w.(http.Flusher).Flush()
 		for offset := 0; offset < len(source.object); offset += 64 << 10 {
 			_, _ = w.Write(source.object[offset:min(offset+64<<10, len(source.object))])

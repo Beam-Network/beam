@@ -1,0 +1,48 @@
+{
+  "kind": "served-model",
+  "reason": "A beam-hub base follows the beam-hub rules: every file carries its SHA-256.",
+  "value": {
+    "source": "beam-hub",
+    "endpoint": "https://hub.example.com",
+    "repo": "acme-labs/support-chat-lora",
+    "revision": "b1c2d3e4f5a60718293a4b5c6d7e8f9012345678",
+    "format": "peft-lora",
+    "entry": "adapter/beam-lora.json",
+    "files": [
+      {
+        "path": "adapter/adapter_config.json",
+        "size_bytes": 602,
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "path": "adapter/adapter_model.safetensors",
+        "size_bytes": 5879992,
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "path": "adapter/beam-lora.json",
+        "size_bytes": 484,
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ],
+    "base": {
+      "source": "beam-hub",
+      "endpoint": "https://hub.example.com",
+      "repo": "acme-labs/qwen2.5-0.5b-instruct",
+      "revision": "c2d3e4f5a6b70718293a4b5c6d7e8f9012345678",
+      "format": "transformers",
+      "entry": "config.json",
+      "files": [
+        {
+          "path": "config.json",
+          "size_bytes": 1284,
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+        },
+        {
+          "path": "model.safetensors",
+          "size_bytes": 988097824
+        }
+      ]
+    }
+  }
+}

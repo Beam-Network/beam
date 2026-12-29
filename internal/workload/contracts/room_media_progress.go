@@ -9,13 +9,13 @@ import (
 )
 
 type mediaProgressWire struct {
-	Sequence uint64                   `json:"sequence"`
-	Packets  int64                    `json:"packets"`
-	Bytes    int64                    `json:"bytes"`
-	Dropped  int64                    `json:"dropped"`
-	Tracks   []MediaTrackCounters     `json:"tracks"`
-	Runtime  json.RawMessage          `json:"runtime,omitempty"`
-	Load     *mediacontracts.NodeLoad `json:"load,omitempty"`
+	Sequence uint64               `json:"sequence"`
+	Packets  int64                `json:"packets"`
+	Bytes    int64                `json:"bytes"`
+	Dropped  int64                `json:"dropped"`
+	Tracks   []MediaTrackCounters `json:"tracks"`
+	Runtime  json.RawMessage      `json:"runtime,omitempty"`
+	Load     json.RawMessage      `json:"load,omitempty"`
 }
 
 type mediaResultWire struct {
@@ -28,8 +28,12 @@ func (v MediaProgressDetails) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	load, err := encodeMediaLoad(v.Load)
+	if err != nil {
+		return nil, err
+	}
 	return json.Marshal(mediaProgressWire{Sequence: v.Sequence, Packets: v.Packets, Bytes: v.Bytes, Dropped: v.Dropped,
-		Tracks: v.Tracks, Runtime: runtime, Load: v.Load})
+		Tracks: v.Tracks, Runtime: runtime, Load: load})
 }
 
 func (v *MediaProgressDetails) UnmarshalJSON(data []byte) error {
@@ -41,8 +45,12 @@ func (v *MediaProgressDetails) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
+	load, err := decodeMediaLoad(wire.Load)
+	if err != nil {
+		return err
+	}
 	*v = MediaProgressDetails{Sequence: wire.Sequence, Packets: wire.Packets, Bytes: wire.Bytes, Dropped: wire.Dropped,
-		Tracks: wire.Tracks, Runtime: legacy, NodeRuntime: node, Load: wire.Load}
+		Tracks: wire.Tracks, Runtime: legacy, NodeRuntime: node, Load: load}
 	return nil
 }
 
@@ -51,8 +59,12 @@ func (v MediaResultDetails) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	load, err := encodeMediaLoad(v.Load)
+	if err != nil {
+		return nil, err
+	}
 	return json.Marshal(mediaResultWire{mediaProgressWire: mediaProgressWire{Sequence: v.Sequence, Packets: v.Packets,
-		Bytes: v.Bytes, Dropped: v.Dropped, Tracks: v.Tracks, Runtime: runtime, Load: v.Load}, TerminalReason: v.TerminalReason})
+		Bytes: v.Bytes, Dropped: v.Dropped, Tracks: v.Tracks, Runtime: runtime, Load: load}, TerminalReason: v.TerminalReason})
 }
 
 func (v *MediaResultDetails) UnmarshalJSON(data []byte) error {
@@ -64,9 +76,31 @@ func (v *MediaResultDetails) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
+	load, err := decodeMediaLoad(wire.Load)
+	if err != nil {
+		return err
+	}
 	*v = MediaResultDetails{Sequence: wire.Sequence, Packets: wire.Packets, Bytes: wire.Bytes, Dropped: wire.Dropped,
-		Tracks: wire.Tracks, Runtime: legacy, NodeRuntime: node, Load: wire.Load, TerminalReason: wire.TerminalReason}
+		Tracks: wire.Tracks, Runtime: legacy, NodeRuntime: node, Load: load, TerminalReason: wire.TerminalReason}
 	return nil
+}
+
+func encodeMediaLoad(load *mediacontracts.NodeLoad) (json.RawMessage, error) {
+	if load == nil {
+		return nil, nil
+	}
+	return json.Marshal(load)
+}
+
+func decodeMediaLoad(raw json.RawMessage) (*mediacontracts.NodeLoad, error) {
+	if len(raw) == 0 || isJSONNull(raw) {
+		return nil, nil
+	}
+	var load mediacontracts.NodeLoad
+	if err := decodeStrictMedia(raw, &load); err != nil {
+		return nil, nodeIssue("details.load", err.Error())
+	}
+	return &load, nil
 }
 
 func encodeMediaRuntime(legacy *MediaRuntime, node *mediacontracts.NodeRuntime) (json.RawMessage, error) {
@@ -102,6 +136,7 @@ func decodeMediaRuntime(raw json.RawMessage) (*MediaRuntime, *mediacontracts.Nod
 		}
 		return nil, &node, nil
 	}
+
 	var legacy MediaRuntime
 	if err := json.Unmarshal(raw, &legacy); err != nil {
 		return nil, nil, nodeIssue("details.runtime", err.Error())

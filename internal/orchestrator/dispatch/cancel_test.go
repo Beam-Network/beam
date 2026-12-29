@@ -35,6 +35,7 @@ func TestBatchCancellationIsScopedAndRejectsLateDispatch(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+
 	if err := service.CancelBatches(context.Background(), []string{"cancelled-batch", "pending-batch"}); err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +56,7 @@ func TestBatchCancellationIsScopedAndRejectsLateDispatch(t *testing.T) {
 	if !service.BatchCancelled("pending-batch") || service.BatchCancelled("scheduled-batch") || service.BatchCancelled("") {
 		t.Fatal("batch tombstones are not scoped to the cancelled batches")
 	}
-	// A retained cancelled record also fences replay after process restart.
+
 	restarted := storeServiceForTest(now, store)
 	cancelled, _ := store.Get("cancelled/attempt")
 	if _, err := restarted.Dispatch(context.Background(), DispatchRequest{Source: SourceBeamCore, ExternalID: "cancelled", Spec: cancelled.Spec}); err == nil {

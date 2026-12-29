@@ -1,0 +1,36 @@
+{
+	"contract": "run-log/v1",
+	"description": "Seat entry task.failed by its orchestrator.",
+	"message_type": "task.failed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_task_failed",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_client_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "task.failed",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "train",
+			"invocation_id": "inv_2",
+			"seat_id": "seat_client_1",
+			"failure": {
+				"code": "action_exit_nonzero",
+				"detail": "exit 2",
+				"retryable": false
+			},
+			"wall_seconds": 3
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

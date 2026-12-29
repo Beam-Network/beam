@@ -1,0 +1,23 @@
+{
+	"contract": "member-run/v3",
+	"description": "Only a contribute duty names the gathered object (item 171): a compute step names none.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 2,
+		"step_id": "train-trunk",
+		"slot": "train",
+		"duty": "compute",
+		"inputs": [],
+		"deadline_at": null,
+		"config_version": 0,
+		"object": "trunk-update"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "object"
+	}
+}

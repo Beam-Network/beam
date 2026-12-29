@@ -1,0 +1,20 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 162: a relay is refused no_capacity or policy_refused only.",
+	"message_type": "relay_offer_rejected",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_offer_rejected",
+	"payload": {
+		"type": "relay_offer_rejected",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_r2",
+		"run_id": "drun_7f3a9c",
+		"relay_id": "rl_2be0574ec30aae89b39b8267af865766",
+		"reason": "runtime_unsupported",
+		"detail": "no live Worker with a TLS listener"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "reason"
+	}
+}

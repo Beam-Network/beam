@@ -11,7 +11,8 @@ import (
 )
 
 const (
-	maxReceiveAge      = time.Second
+	maxReceiveAge = time.Second
+
 	receiveBufferBytes = 1_000_000
 	rtcpBufferBytes    = 100_000
 	arrivalBytes       = 8

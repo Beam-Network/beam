@@ -6,12 +6,15 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Beam-Network/beam/internal/worker/gpulock"
 	"github.com/Beam-Network/beam/internal/worker/mediafleet"
 )
 
 type Config struct {
-	WorkerID                string        `json:"worker_id"`
-	StateDir                string        `json:"state_dir"`
+	WorkerID string `json:"worker_id"`
+
+	StateDir string `json:"state_dir"`
+
 	WebRTC                  bool          `json:"webrtc,omitempty"`
 	ListenAddress           string        `json:"listen_address,omitempty"`
 	AdvertiseURL            string        `json:"advertise_url,omitempty"`
@@ -24,11 +27,15 @@ type Config struct {
 	TURNUsernamePrefix      string        `json:"turn_username_prefix,omitempty"`
 	MaxViewers              int           `json:"max_viewers,omitempty"`
 	PublisherReconnectGrace time.Duration `json:"publisher_reconnect_grace,omitempty"`
-	AllowPublicListeners    bool          `json:"allow_public_listeners,omitempty"`
-	LegacyProcess           bool          `json:"legacy_process,omitempty"`
-	Roles                   Roles         `json:"roles"`
-	SeatGPUs                int64         `json:"seat_gpus,omitempty"`
-	GPULockDirectory        string        `json:"gpu_lock_directory,omitempty"`
+
+	AllowPublicListeners bool `json:"allow_public_listeners,omitempty"`
+
+	LegacyProcess bool `json:"legacy_process,omitempty"`
+
+	Roles Roles `json:"roles"`
+
+	SeatGPUs         int64  `json:"seat_gpus,omitempty"`
+	GPULockDirectory string `json:"gpu_lock_directory,omitempty"`
 }
 
 type Roles struct {
@@ -96,12 +103,18 @@ func (c Config) CheckGPUs(ctx context.Context) (warnings []string, err error) {
 	if err != nil || !fleet.Enabled() {
 		return nil, err
 	}
-	_, warning, err := mediafleet.CheckGPU(ctx, fleet)
+	gpu, warning, err := mediafleet.CheckGPU(ctx, fleet)
 	if err != nil {
 		return nil, fmt.Errorf("media roles: %v", err)
 	}
 	if warning != "" {
 		warnings = append(warnings, warning)
+	}
+
+	if gpu != nil && gpu.Devices != nil && c.SeatGPUs == 0 {
+		if visible := gpulock.VisibleDevicesWarning(); visible != "" {
+			warnings = append(warnings, visible)
+		}
 	}
 	return warnings, nil
 }

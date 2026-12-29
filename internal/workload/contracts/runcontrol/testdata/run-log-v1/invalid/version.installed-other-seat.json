@@ -1,0 +1,30 @@
+{
+	"contract": "run-log/v1",
+	"description": "A seat appends entries about itself only.",
+	"message_type": "version.installed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_version_installed",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_client_2",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "version.installed",
+		"payload": {
+			"seat_id": "seat_client_1",
+			"object": "model",
+			"version": 3
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "author_not_permitted",
+		"path": "payload.seat_id"
+	}
+}

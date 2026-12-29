@@ -1,0 +1,128 @@
+{
+	"contract": "member-host/v1",
+	"description": "Item 164: the head of sdk-head-workers, held by an SDK process, gets its two worker-tls grants with a lane ticket for each Worker seat's attempt, as an agent seat does.",
+	"message": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_sdk_head_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_head",
+		"epoch": 1,
+		"directory": {
+			"sha256": "6b4d4762e36fd7b8f99a4131cf8f55e258a17ceda168b404684529d3f494e017",
+			"size_bytes": 685,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/6b4d4762e36fd7b8f99a4131cf8f55e258a17ceda168b404684529d3f494e017?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": [
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "feed",
+				"from_seat": "seat_head",
+				"to_seat": "seat_stage_0",
+				"carrier": "worker-tls",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "nKc5HFm/DNSffaEB12h2bG1Hk9vm/4qjdykla/ibLDD+WnR7vPvtHGU+CxDArG+cNlteRptsEBqBoeutKMPRBA=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "out",
+				"from_seat": "seat_stage_2",
+				"to_seat": "seat_head",
+				"carrier": "worker-tls",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "CI97Va+9JMm2PFSBEYv4GXnZ+ynTYmiMy9aHKWfwcoU08thpbxN4bq2l+mDAsSsDnRxEFqtPLk+gjB72eBB0Bw=="
+			}
+		],
+		"lane_tickets": [
+			{
+				"seat_id": "seat_stage_0",
+				"attempt_id": "seat_stage_0-a1",
+				"ticket": {
+					"ticket_id": "lt-d311f7cc76c066e68f63dd0082de9ba2",
+					"token": "7icvhhFV_VBuDwu9nW8RL28lC0YI1XRbgvo37xMd0g4",
+					"expires_at": "2026-11-15T12:00:00Z"
+				}
+			},
+			{
+				"seat_id": "seat_stage_2",
+				"attempt_id": "seat_stage_2-a1",
+				"ticket": {
+					"ticket_id": "lt-b3572626cf38f4bab04ad0537a0240c3",
+					"token": "Onriv8okSbRzWv_n9h70XKXcmG4I6QmsszeC1KcmXpA",
+					"expires_at": "2026-11-15T12:00:00Z"
+				}
+			}
+		]
+	},
+	"directory": {
+		"schema": "run-directory/v1",
+		"run_id": "drun_7f3a9c",
+		"epoch": 1,
+		"shards": {
+			"stage": 3
+		},
+		"seats": [
+			{
+				"seat_id": "seat_head",
+				"role": "head",
+				"shard": null,
+				"range": null,
+				"groups": {},
+				"labels": {},
+				"holder": "sdk"
+			},
+			{
+				"seat_id": "seat_stage_0",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_2",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

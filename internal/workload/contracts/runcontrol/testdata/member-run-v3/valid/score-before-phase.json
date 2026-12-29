@@ -1,0 +1,18 @@
+{
+	"contract": "member-run/v3",
+	"description": "An evaluator's score in a before-phase gather (round 0).",
+	"message_type": "score",
+	"direction": "program",
+	"payload": {
+		"type": "score",
+		"phase": "before",
+		"step_id": "pick-init",
+		"round": 0,
+		"contribution_sequence": 41,
+		"value": 910000,
+		"method": "heldout-loss"
+	},
+	"expect": {
+		"valid": true
+	}
+}

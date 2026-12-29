@@ -1,6 +1,7 @@
 package dispatch
 
 import (
+	"context"
 	"sync"
 	"testing"
 	"time"
@@ -11,13 +12,13 @@ import (
 type countingStore struct {
 	Store
 	mu     sync.Mutex
-	puts   int
+	puts   []State
 	stages int
 }
 
 func (s *countingStore) Put(record Record) error {
 	s.mu.Lock()
-	s.puts++
+	s.puts = append(s.puts, record.State)
 	s.mu.Unlock()
 	return s.Store.Put(record)
 }
@@ -29,21 +30,27 @@ func (s *countingStore) Stage(record Record) error {
 	return s.Store.Stage(record)
 }
 
-func TestWorkerProgressStaysInMemory(t *testing.T) {
+func TestDispatchSavesDurablyOnlyAtCommitAndProgressStaysInMemory(t *testing.T) {
 	now := time.Now().UTC()
+	control := &fakeControl{connected: true}
 	store := &countingStore{Store: NewMemoryStore()}
-	spec := domain.Spec{WorkloadID: "workload", AttemptID: "attempt", Kind: domain.KindActionExecute}
-	if err := store.Store.Put(Record{Source: SourceStudio, ExternalID: "event", WorkloadKey: spec.Key(),
-		WorkerID: "worker", State: StateCommitted, Spec: spec}); err != nil {
+	service := newTestService(t, now, control, store)
+	dispatched, err := service.Dispatch(context.Background(), DispatchRequest{Source: SourceStudio, ExternalID: "event", Spec: testSpec(now)})
+	if err != nil {
 		t.Fatal(err)
 	}
-	service := storeServiceForTest(now, store)
-	if err := service.HandleProgress("worker", domain.Progress{WorkloadID: "workload", AttemptID: "attempt", State: domain.StateRunning,
+	if len(store.puts) != 1 || store.puts[0] != StateCommitted || store.stages != 3 {
+		t.Fatalf("durable saves=%v staged=%d, want one committed save after three staged states", store.puts, store.stages)
+	}
+	if err := service.HandleProgress(dispatched.WorkerID, domain.Progress{WorkloadID: "workload-1", AttemptID: "attempt-1", State: domain.StateRunning,
 		ObservedAt: now}); err != nil {
 		t.Fatal(err)
 	}
-	record, ok := store.Get(spec.Key())
-	if store.puts != 0 || store.stages != 1 || !ok || record.State != StateRunning || record.Progress == nil {
-		t.Fatalf("progress puts=%d stages=%d record=%+v", store.puts, store.stages, record)
+	if len(store.puts) != 1 {
+		t.Fatalf("progress saved durably: %v", store.puts)
+	}
+	record, ok := store.Get("workload-1/attempt-1")
+	if !ok || record.State != StateRunning || record.Progress == nil {
+		t.Fatalf("progress is not visible: %+v", record)
 	}
 }

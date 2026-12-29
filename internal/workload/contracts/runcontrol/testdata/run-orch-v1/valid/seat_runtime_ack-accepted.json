@@ -1,0 +1,17 @@
+{
+	"contract": "run-orch/v1",
+	"description": "AR handed the runtime to the coordinator.",
+	"message_type": "seat_runtime_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_runtime_ack",
+	"payload": {
+		"type": "seat_runtime_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "orch-rt-1",
+		"accepted": true,
+		"error": null,
+		"seat_id": "seat_serve_1"
+	},
+	"expect": {
+		"valid": true
+	}
+}

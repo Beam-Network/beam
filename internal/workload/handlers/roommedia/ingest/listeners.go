@@ -140,6 +140,7 @@ func handleRTMP(conn net.Conn, protocol string) {
 		_ = server.RejectAction()
 		return
 	}
+
 	key := path.Base(server.URL.Path)
 	route, _ := routeKey("", key)
 	role, keyID, keySHA := route.role, route.keyID, route.keySHA
@@ -190,6 +191,7 @@ func handleRTMP(conn net.Conn, protocol string) {
 		index := bound.index
 		switch tracks[index].Codec {
 		case CodecH264:
+
 			parameters := &parameterSets{}
 			if codec, ok := bound.track.Codec.(*rtmpcodecs.H264); ok {
 				parameters.sps, parameters.pps = codec.SPS, codec.PPS
@@ -273,6 +275,7 @@ func handleSRTRequest(request srt.ConnRequest) {
 	route, matched := routeKey(session, key)
 	role, keyID, keySHA := route.role, route.keyID, route.keySHA
 	if role == nil && matched {
+
 		request.Reject(srt.REJX_DOWN)
 		return
 	}

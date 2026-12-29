@@ -1,0 +1,13 @@
+{
+	"contract": "member-run/v3",
+	"description": "Pause.",
+	"message_type": "control",
+	"direction": "host",
+	"payload": {
+		"type": "control",
+		"kind": "pause"
+	},
+	"expect": {
+		"valid": true
+	}
+}

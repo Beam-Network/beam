@@ -1,0 +1,76 @@
+{
+	"contract": "member-host/v1",
+	"description": "A seat is listed once.",
+	"message": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_11",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_0",
+		"epoch": 1,
+		"directory": {
+			"sha256": "a698d8c143215d7b47011628bc0821ab416d973c43251adc6bbf696cdb5d4df8",
+			"size_bytes": 553,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/a698d8c143215d7b47011628bc0821ab416d973c43251adc6bbf696cdb5d4df8?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": []
+	},
+	"directory": {
+		"schema": "run-directory/v1",
+		"run_id": "drun_7f3a9c",
+		"epoch": 1,
+		"shards": {
+			"stage": 3
+		},
+		"seats": [
+			{
+				"seat_id": "seat_stage_0",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					4
+				],
+				"groups": {},
+				"labels": {
+					"agent": "1400bcf831689482cd78b99969eda2bc"
+				},
+				"holder": "org-agent"
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					4,
+					8
+				],
+				"groups": {},
+				"labels": {
+					"agent": "1400bcf831689482cd78b99969eda2bc"
+				},
+				"holder": "org-agent"
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					8,
+					12
+				],
+				"groups": {},
+				"labels": {
+					"agent": "1400bcf831689482cd78b99969eda2bc"
+				},
+				"holder": "org-agent"
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "directory.seats"
+	}
+}

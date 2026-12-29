@@ -1,0 +1,14 @@
+{
+	"contract": "member-run/v3",
+	"description": "A log line.",
+	"message_type": "log",
+	"direction": "program",
+	"payload": {
+		"type": "log",
+		"level": "warn",
+		"message": "slow shard"
+	},
+	"expect": {
+		"valid": true
+	}
+}

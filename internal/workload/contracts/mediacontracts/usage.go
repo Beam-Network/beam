@@ -232,6 +232,7 @@ func HLSPlayerIntervals(requests []HLSRequest, targetMS int64, cuts []int64) [][
 		} else {
 			finish(request.StartMS)
 			pieces = []UsageInterval{{request.StartMS, request.EndMS}}
+
 			if reached <= request.StartMS {
 				reached = request.EndMS
 			}
@@ -339,11 +340,14 @@ func HLSClassMS(intervals []UsageInterval, objects []HLSObject, targetMS int64) 
 const (
 	AnonymousConnectionID = "anonymous"
 	UsageIntervalsMax     = 8
-	UsageOutageMinMS      = 1_000
-	UsageRenditionsMax    = 12
-	UsageRowsMax          = 10_000
-	ProofMaxLeadMS        = 120_000
-	SealedTokenMaxLength  = 5_526
+
+	UsageOutageMinMS   = 1_000
+	UsageRenditionsMax = 12
+	UsageRowsMax       = 10_000
+
+	ProofMaxLeadMS = 120_000
+
+	SealedTokenMaxLength = 5_526
 )
 
 const (
@@ -365,14 +369,15 @@ type UsageReceipt struct {
 }
 
 type UsageConnectionV2 struct {
-	ConnectionID  string           `json:"connection_id"`
-	TokenNonce    *string          `json:"token_nonce"`
-	Identity      *string          `json:"identity"`
-	Kind          *string          `json:"kind"`
-	Direction     string           `json:"direction"`
-	Transport     string           `json:"transport"`
-	StartMS       int64            `json:"start_ms"`
-	EndMS         int64            `json:"end_ms"`
+	ConnectionID string  `json:"connection_id"`
+	TokenNonce   *string `json:"token_nonce"`
+	Identity     *string `json:"identity"`
+	Kind         *string `json:"kind"`
+	Direction    string  `json:"direction"`
+	Transport    string  `json:"transport"`
+	StartMS      int64   `json:"start_ms"`
+	EndMS        int64   `json:"end_ms"`
+
 	Intervals     *[]UsageInterval `json:"intervals"`
 	Ended         bool             `json:"ended"`
 	ConnectedMS   int64            `json:"connected_ms"`
@@ -411,8 +416,9 @@ type UsageReportV2 struct {
 	PeriodStartMS int64               `json:"period_start_ms"`
 	PeriodEndMS   int64               `json:"period_end_ms"`
 	Connections   []UsageConnectionV2 `json:"connections"`
-	Renditions    *[]UsageRendition   `json:"renditions"`
-	Totals        UsageTotalsV2       `json:"totals"`
+
+	Renditions *[]UsageRendition `json:"renditions"`
+	Totals     UsageTotalsV2     `json:"totals"`
 }
 
 func TotalsOf(rows []UsageConnectionV2) UsageTotalsV2 {
@@ -446,7 +452,8 @@ var usageRoleTransports = map[string][]string{
 	RolePackage:   {"hls", "child", "upstream"},
 	RoleShield:    {"hls", "child", "upstream"},
 	RoleEdge:      {"hls", "child", "upstream"},
-	RoleRecord:    {"upstream"},
+
+	RoleRecord: {"upstream"},
 }
 
 func inSafeRange(values ...int64) bool {
@@ -648,6 +655,7 @@ func rowIssue(row UsageConnectionV2, role string, periodStart, periodEnd int64) 
 			return "receipt.received_ms", "received in the period"
 		}
 	}
+
 	if row.Proof != nil && row.TokenNonce == nil {
 		return "proof", "a proof is a token row's"
 	}
@@ -838,6 +846,7 @@ func DecodeUsageReportV2(envelope SignedEnvelope, nodeKey []byte) (UsageReportV2
 
 func ParseUsageReportV2(payload []byte) (UsageReportV2, error) {
 	var report UsageReportV2
+
 	if !utf8.Valid(payload) || !json.Valid(payload) {
 		return report, ErrUsagePayload
 	}

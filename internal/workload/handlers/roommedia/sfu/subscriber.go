@@ -28,10 +28,12 @@ type subscriberConn struct {
 	eventsPtr   atomic.Pointer[eventChannel]
 	auto        bool
 
-	mu        sync.Mutex
-	remote    string
+	mu     sync.Mutex
+	remote string
+
 	outage    *time.Timer
 	suspended atomic.Bool
+
 	patchMu   sync.Mutex
 	slots     []*DownTrack
 	renegoMu  sync.Mutex
@@ -118,10 +120,12 @@ func (s *Session) serveWHEP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	isChild := isNodeIdentity(claims.Identity)
+
 	if mediaSections(sections) > slotLimit(isChild) {
 		WriteError(w, httpError(http.StatusBadRequest, "invalid_request", "too many receive slots"))
 		return
 	}
+
 	if s.opts.Admission != nil && !isChild {
 		if err := s.opts.Admission("whep"); err != nil {
 			WriteError(w, err)
@@ -265,6 +269,7 @@ func (c *subscriberConn) mapSlots() {
 
 func (c *subscriberConn) attachEvents(dc *webrtc.DataChannel) {
 	channel := newEventChannel(dc, func() { c.close("", "timeout") }, c.session.opts.Logf)
+
 	var once sync.Once
 	open := func() {
 		once.Do(func() {

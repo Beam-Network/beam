@@ -30,6 +30,7 @@ type Store interface {
 	Create(Record) error
 	Get(string) (Record, error)
 	Save(Record) error
+
 	Update(string, func(*Record) error) (Record, error)
 	List() []Record
 }

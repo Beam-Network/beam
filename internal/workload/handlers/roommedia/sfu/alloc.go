@@ -11,18 +11,24 @@ import (
 )
 
 const (
-	allocationInterval    = 500 * time.Millisecond
-	budgetHeadroom        = 0.9
-	audioDefaultBPS       = 48_000
-	pauseAfter            = 5 * time.Second
-	upgradeAfter          = 3 * time.Second
-	upgradeBackoffMax     = 60 * time.Second
-	flapWindow            = 30 * time.Second
-	upgradeGrace          = time.Second
-	keepLoss              = 0.02
-	estimateSmoothing     = 3 * time.Second
-	keepOverEstimate      = probeHeadroom
-	holdOverEstimate      = 1.5
+	allocationInterval = 500 * time.Millisecond
+	budgetHeadroom     = 0.9
+	audioDefaultBPS    = 48_000
+	pauseAfter         = 5 * time.Second
+
+	upgradeAfter      = 3 * time.Second
+	upgradeBackoffMax = 60 * time.Second
+	flapWindow        = 30 * time.Second
+
+	upgradeGrace = time.Second
+
+	keepLoss = 0.02
+
+	estimateSmoothing = 3 * time.Second
+	keepOverEstimate  = probeHeadroom
+
+	holdOverEstimate = 1.5
+
 	allocationStatusEvery = 10 * time.Second
 	allocationDecisionGap = time.Second
 	probeLogGap           = 5 * time.Second
@@ -42,17 +48,24 @@ func (c *subscriberConn) allocate() {
 }
 
 type slotAllocation struct {
-	decided       bool
-	decidedAt     time.Time
-	spatial       int
-	half          bool
-	reason        string
-	shortSince    time.Time
-	upSince       time.Time
-	missedSince   time.Time
-	dwell         time.Duration
-	dwellAt       time.Time
-	upgradedAt    time.Time
+	decided   bool
+	decidedAt time.Time
+
+	spatial int
+	half    bool
+
+	reason string
+
+	shortSince time.Time
+
+	upSince     time.Time
+	missedSince time.Time
+
+	dwell   time.Duration
+	dwellAt time.Time
+
+	upgradedAt time.Time
+
 	temporalSince time.Time
 }
 
@@ -81,22 +94,27 @@ func (s *slotAllocation) decay(now time.Time) {
 }
 
 type videoCandidate struct {
-	slot         *DownTrack
-	state        *slotAllocation
-	options      []int
-	rates        []int64
-	choice       int
-	half         bool
-	held         bool
-	kept         bool
+	slot    *DownTrack
+	state   *slotAllocation
+	options []int
+	rates   []int64
+	choice  int
+	half    bool
+	held    bool
+	kept    bool
+
 	temporalKept bool
-	reason       string
-	previous     int
-	layered      []bool
-	starting     []bool
-	temporal     int
-	capped       bool
-	priority     int
+
+	reason string
+
+	previous int
+
+	layered []bool
+
+	starting []bool
+	temporal int
+	capped   bool
+	priority int
 }
 
 func levelOf(choice int, half bool) int {
@@ -241,6 +259,7 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 		}
 		available := track.activeSpatials(now)
 		if len(available) == 0 {
+
 			if layers := track.Layers(); len(layers) > 0 {
 				lowest := layers[0].spatial
 				for _, layer := range layers {
@@ -424,6 +443,7 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 		reason := short(target)
 		switch {
 		case !state.temporalSince.IsZero() && target%2 == 0:
+
 			if reason == "" && now.Sub(state.temporalSince) >= pauseAfter {
 				reason = "temporal_expired"
 			}
@@ -498,6 +518,7 @@ func (c *subscriberConn) allocateAt(now time.Time) {
 			case previousSpatial < 0:
 				candidate.reason = "resume"
 			case candidate.reason == "" && spatial >= 0 && spatial < previousSpatial && final == candidate.maxLevel():
+
 				candidate.reason = "options"
 			case candidate.reason == "":
 				candidate.reason = "budget"
@@ -596,6 +617,7 @@ func (c *subscriberConn) logAllocation(now time.Time, estimate, smoothed, budget
 	c.allocLog.lastStatus = now
 	s := c.session
 	padding, probing := c.probe.snapshot()
+
 	var plis int64
 	for _, slot := range c.slotsSnapshot() {
 		plis += slot.takeSuppressedKeyframes()

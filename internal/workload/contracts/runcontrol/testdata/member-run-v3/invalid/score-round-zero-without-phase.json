@@ -1,0 +1,18 @@
+{
+	"contract": "member-run/v3",
+	"description": "Without phase a score frame is of a round occurrence: round 0 is refused.",
+	"message_type": "score",
+	"direction": "program",
+	"payload": {
+		"type": "score",
+		"step_id": "pick-init",
+		"round": 0,
+		"contribution_sequence": 41,
+		"value": 910000
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "round"
+	}
+}

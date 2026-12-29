@@ -1,0 +1,77 @@
+{
+  "description": "Signed usage reports. Valid: signing payload_json (its exact bytes) with the node key gives envelope; opening envelope with node_key returns payload_json. Invalid: opening fails.",
+  "invalid": [
+    {
+      "name": "payload-tampered",
+      "description": "Payload changed after signing.",
+      "envelope": {
+        "schema": "beam-media-usage/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtdXNhZ2UvdjEiLCJzZXNzaW9uX2lkIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwibm9kZV9pZCI6InNmdS0xIiwid29ya2VyX2lkIjoid29ya2VyLXNmdS0xIiwicm9sZSI6InNmdSIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MTEsInBlcmlvZF9zdGFydF9tcyI6MTc5ODc2MTYwMDAwMCwicGVyaW9kX2VuZF9tcyI6MTc5ODc2MTY2MDAwMCwiY29ubmVjdGlvbnMiOlt7ImNvbm5lY3Rpb25faWQiOiJjXzAxIiwidG9rZW5fbm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSIsImlkZW50aXR5IjoidXNlci00MiIsImRpcmVjdGlvbiI6ImVncmVzcyIsInRyYW5zcG9ydCI6IndoZXAiLCJieXRlcyI6Mzc1MDAwMCwibWVkaWFfbXMiOjYwMDAwLCJsYXllcnNfbXMiOnsiaGlnaCI6NDAwMDAsIm1lZGl1bSI6MTUwMDAsImxvdyI6NTAwMCwiYXVkaW9fb25seSI6MH0sImxvc3NfcHBtIjoxMjAwLCJydHRfbXMiOjM4fSx7ImNvbm5lY3Rpb25faWQiOiJjXzAyIiwidG9rZW5fbm9uY2UiOiJuMG5jZS1wdWJsaXNoLTAwMDAyIiwiaWRlbnRpdHkiOiJzcGVha2VyOjciLCJkaXJlY3Rpb24iOiJpbmdyZXNzIiwidHJhbnNwb3J0Ijoid2hpcCIsImJ5dGVzIjo5MDAwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6bnVsbCwibG9zc19wcG0iOm51bGwsInJ0dF9tcyI6bnVsbH0seyJjb25uZWN0aW9uX2lkIjoiY18wMyIsInRva2VuX25vbmNlIjpudWxsLCJpZGVudGl0eSI6Im5vZGU6cmVsYXktd2V1ci0xIiwiZGlyZWN0aW9uIjoiZWdyZXNzIiwidHJhbnNwb3J0IjoiY2hpbGQiLCJieXRlcyI6OTEwMDAwMCwibWVkaWFfbXMiOjYwMDAwLCJsYXllcnNfbXMiOm51bGwsImxvc3NfcHBtIjpudWxsLCJydHRfbXMiOm51bGx9XSwidG90YWxzIjp7ImluZ3Jlc3NfYnl0ZXMiOjkwMDAwMDAsImVncmVzc19ieXRlcyI6MTI4NTAwMDAsImNvbm5lY3Rpb25fbXMiOjE4MDAwMH19",
+        "signature": "a1C3-bM6o7WTLs8B0hY7C5d9R4IItDfLa3DNna5DM7QTIBd6Tia2B6bbVWq4Rg_7ORdJYfnVpAd9otO15D7TBw"
+      }
+    },
+    {
+      "name": "other-key",
+      "description": "Signed by another key.",
+      "envelope": {
+        "schema": "beam-media-usage/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtdXNhZ2UvdjEiLCJzZXNzaW9uX2lkIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwibm9kZV9pZCI6InNmdS0xIiwid29ya2VyX2lkIjoid29ya2VyLXNmdS0xIiwicm9sZSI6InNmdSIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MSwicGVyaW9kX3N0YXJ0X21zIjoxNzk4NzYxNjAwMDAwLCJwZXJpb2RfZW5kX21zIjoxNzk4NzYxNjYwMDAwLCJjb25uZWN0aW9ucyI6W3siY29ubmVjdGlvbl9pZCI6ImNfMDEiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwiZGlyZWN0aW9uIjoiZWdyZXNzIiwidHJhbnNwb3J0Ijoid2hlcCIsImJ5dGVzIjozNzUwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6eyJoaWdoIjo0MDAwMCwibWVkaXVtIjoxNTAwMCwibG93Ijo1MDAwLCJhdWRpb19vbmx5IjowfSwibG9zc19wcG0iOjEyMDAsInJ0dF9tcyI6Mzh9LHsiY29ubmVjdGlvbl9pZCI6ImNfMDIiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXB1Ymxpc2gtMDAwMDIiLCJpZGVudGl0eSI6InNwZWFrZXI6NyIsImRpcmVjdGlvbiI6ImluZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJ3aGlwIiwiYnl0ZXMiOjkwMDAwMDAsIm1lZGlhX21zIjo2MDAwMCwibGF5ZXJzX21zIjpudWxsLCJsb3NzX3BwbSI6bnVsbCwicnR0X21zIjpudWxsfSx7ImNvbm5lY3Rpb25faWQiOiJjXzAzIiwidG9rZW5fbm9uY2UiOm51bGwsImlkZW50aXR5Ijoibm9kZTpyZWxheS13ZXVyLTEiLCJkaXJlY3Rpb24iOiJlZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJjaGlsZCIsImJ5dGVzIjo5MTAwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6bnVsbCwibG9zc19wcG0iOm51bGwsInJ0dF9tcyI6bnVsbH1dLCJ0b3RhbHMiOnsiaW5ncmVzc19ieXRlcyI6OTAwMDAwMCwiZWdyZXNzX2J5dGVzIjoxMjg1MDAwMCwiY29ubmVjdGlvbl9tcyI6MTgwMDAwfX0",
+        "signature": "rop2_YPmccydshHqFpL7PC8bJAs6xydipBMdDUj9spT7VbIX08uAz3lNYw2xnkFAl5zFkpXZ-KtkVBwq7EjwDA"
+      }
+    },
+    {
+      "name": "schema-field",
+      "description": "schema names the other envelope type.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtdXNhZ2UvdjEiLCJzZXNzaW9uX2lkIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwibm9kZV9pZCI6InNmdS0xIiwid29ya2VyX2lkIjoid29ya2VyLXNmdS0xIiwicm9sZSI6InNmdSIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MSwicGVyaW9kX3N0YXJ0X21zIjoxNzk4NzYxNjAwMDAwLCJwZXJpb2RfZW5kX21zIjoxNzk4NzYxNjYwMDAwLCJjb25uZWN0aW9ucyI6W3siY29ubmVjdGlvbl9pZCI6ImNfMDEiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwiZGlyZWN0aW9uIjoiZWdyZXNzIiwidHJhbnNwb3J0Ijoid2hlcCIsImJ5dGVzIjozNzUwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6eyJoaWdoIjo0MDAwMCwibWVkaXVtIjoxNTAwMCwibG93Ijo1MDAwLCJhdWRpb19vbmx5IjowfSwibG9zc19wcG0iOjEyMDAsInJ0dF9tcyI6Mzh9LHsiY29ubmVjdGlvbl9pZCI6ImNfMDIiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXB1Ymxpc2gtMDAwMDIiLCJpZGVudGl0eSI6InNwZWFrZXI6NyIsImRpcmVjdGlvbiI6ImluZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJ3aGlwIiwiYnl0ZXMiOjkwMDAwMDAsIm1lZGlhX21zIjo2MDAwMCwibGF5ZXJzX21zIjpudWxsLCJsb3NzX3BwbSI6bnVsbCwicnR0X21zIjpudWxsfSx7ImNvbm5lY3Rpb25faWQiOiJjXzAzIiwidG9rZW5fbm9uY2UiOm51bGwsImlkZW50aXR5Ijoibm9kZTpyZWxheS13ZXVyLTEiLCJkaXJlY3Rpb24iOiJlZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJjaGlsZCIsImJ5dGVzIjo5MTAwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6bnVsbCwibG9zc19wcG0iOm51bGwsInJ0dF9tcyI6bnVsbH1dLCJ0b3RhbHMiOnsiaW5ncmVzc19ieXRlcyI6OTAwMDAwMCwiZWdyZXNzX2J5dGVzIjoxMjg1MDAwMCwiY29ubmVjdGlvbl9tcyI6MTgwMDAwfX0",
+        "signature": "a1C3-bM6o7WTLs8B0hY7C5d9R4IItDfLa3DNna5DM7QTIBd6Tia2B6bbVWq4Rg_7ORdJYfnVpAd9otO15D7TBw"
+      }
+    },
+    {
+      "name": "cross-schema-signature",
+      "description": "Signed under the other schema's domain, relabelled.",
+      "envelope": {
+        "schema": "beam-media-usage/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtdXNhZ2UvdjEiLCJzZXNzaW9uX2lkIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwibm9kZV9pZCI6InNmdS0xIiwid29ya2VyX2lkIjoid29ya2VyLXNmdS0xIiwicm9sZSI6InNmdSIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MSwicGVyaW9kX3N0YXJ0X21zIjoxNzk4NzYxNjAwMDAwLCJwZXJpb2RfZW5kX21zIjoxNzk4NzYxNjYwMDAwLCJjb25uZWN0aW9ucyI6W3siY29ubmVjdGlvbl9pZCI6ImNfMDEiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwiZGlyZWN0aW9uIjoiZWdyZXNzIiwidHJhbnNwb3J0Ijoid2hlcCIsImJ5dGVzIjozNzUwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6eyJoaWdoIjo0MDAwMCwibWVkaXVtIjoxNTAwMCwibG93Ijo1MDAwLCJhdWRpb19vbmx5IjowfSwibG9zc19wcG0iOjEyMDAsInJ0dF9tcyI6Mzh9LHsiY29ubmVjdGlvbl9pZCI6ImNfMDIiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXB1Ymxpc2gtMDAwMDIiLCJpZGVudGl0eSI6InNwZWFrZXI6NyIsImRpcmVjdGlvbiI6ImluZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJ3aGlwIiwiYnl0ZXMiOjkwMDAwMDAsIm1lZGlhX21zIjo2MDAwMCwibGF5ZXJzX21zIjpudWxsLCJsb3NzX3BwbSI6bnVsbCwicnR0X21zIjpudWxsfSx7ImNvbm5lY3Rpb25faWQiOiJjXzAzIiwidG9rZW5fbm9uY2UiOm51bGwsImlkZW50aXR5Ijoibm9kZTpyZWxheS13ZXVyLTEiLCJkaXJlY3Rpb24iOiJlZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJjaGlsZCIsImJ5dGVzIjo5MTAwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6bnVsbCwibG9zc19wcG0iOm51bGwsInJ0dF9tcyI6bnVsbH1dLCJ0b3RhbHMiOnsiaW5ncmVzc19ieXRlcyI6OTAwMDAwMCwiZWdyZXNzX2J5dGVzIjoxMjg1MDAwMCwiY29ubmVjdGlvbl9tcyI6MTgwMDAwfX0",
+        "signature": "SY8NlXewcErce1gDnAfGl18GQHetnJyWih5VRFWKlqe2ef0EvLwW3pSWFkSrJWkhoKA67A33nUgZi64XPxrEDA"
+      }
+    },
+    {
+      "name": "padded-signature",
+      "description": "Base64url padding.",
+      "envelope": {
+        "schema": "beam-media-usage/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtdXNhZ2UvdjEiLCJzZXNzaW9uX2lkIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwibm9kZV9pZCI6InNmdS0xIiwid29ya2VyX2lkIjoid29ya2VyLXNmdS0xIiwicm9sZSI6InNmdSIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MSwicGVyaW9kX3N0YXJ0X21zIjoxNzk4NzYxNjAwMDAwLCJwZXJpb2RfZW5kX21zIjoxNzk4NzYxNjYwMDAwLCJjb25uZWN0aW9ucyI6W3siY29ubmVjdGlvbl9pZCI6ImNfMDEiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwiZGlyZWN0aW9uIjoiZWdyZXNzIiwidHJhbnNwb3J0Ijoid2hlcCIsImJ5dGVzIjozNzUwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6eyJoaWdoIjo0MDAwMCwibWVkaXVtIjoxNTAwMCwibG93Ijo1MDAwLCJhdWRpb19vbmx5IjowfSwibG9zc19wcG0iOjEyMDAsInJ0dF9tcyI6Mzh9LHsiY29ubmVjdGlvbl9pZCI6ImNfMDIiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXB1Ymxpc2gtMDAwMDIiLCJpZGVudGl0eSI6InNwZWFrZXI6NyIsImRpcmVjdGlvbiI6ImluZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJ3aGlwIiwiYnl0ZXMiOjkwMDAwMDAsIm1lZGlhX21zIjo2MDAwMCwibGF5ZXJzX21zIjpudWxsLCJsb3NzX3BwbSI6bnVsbCwicnR0X21zIjpudWxsfSx7ImNvbm5lY3Rpb25faWQiOiJjXzAzIiwidG9rZW5fbm9uY2UiOm51bGwsImlkZW50aXR5Ijoibm9kZTpyZWxheS13ZXVyLTEiLCJkaXJlY3Rpb24iOiJlZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJjaGlsZCIsImJ5dGVzIjo5MTAwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6bnVsbCwibG9zc19wcG0iOm51bGwsInJ0dF9tcyI6bnVsbH1dLCJ0b3RhbHMiOnsiaW5ncmVzc19ieXRlcyI6OTAwMDAwMCwiZWdyZXNzX2J5dGVzIjoxMjg1MDAwMCwiY29ubmVjdGlvbl9tcyI6MTgwMDAwfX0",
+        "signature": "a1C3-bM6o7WTLs8B0hY7C5d9R4IItDfLa3DNna5DM7QTIBd6Tia2B6bbVWq4Rg_7ORdJYfnVpAd9otO15D7TBw="
+      }
+    }
+  ],
+  "node_key": {
+    "public_key": "okFyznCxHJl5oLRpPCLuqoohRr6hO__P75nfKN32fNE",
+    "seed": "8d85c93e7dcf95f362045431ddeff83a14b68b2f04fc0d0f3508f01d08f9a9b0"
+  },
+  "schema": "beam-media-usage/v1",
+  "valid": [
+    {
+      "name": "sfu-period-1",
+      "description": "Signed by the node key.",
+      "payload_json": "{\"schema_version\":\"beam-media-usage/v1\",\"session_id\":\"msn_test0000000000000000000000\",\"node_id\":\"sfu-1\",\"worker_id\":\"worker-sfu-1\",\"role\":\"sfu\",\"topology_epoch\":3,\"sequence\":1,\"period_start_ms\":1798761600000,\"period_end_ms\":1798761660000,\"connections\":[{\"connection_id\":\"c_01\",\"token_nonce\":\"n0nce-subscribe-0001\",\"identity\":\"user-42\",\"direction\":\"egress\",\"transport\":\"whep\",\"bytes\":3750000,\"media_ms\":60000,\"layers_ms\":{\"high\":40000,\"medium\":15000,\"low\":5000,\"audio_only\":0},\"loss_ppm\":1200,\"rtt_ms\":38},{\"connection_id\":\"c_02\",\"token_nonce\":\"n0nce-publish-00002\",\"identity\":\"speaker:7\",\"direction\":\"ingress\",\"transport\":\"whip\",\"bytes\":9000000,\"media_ms\":60000,\"layers_ms\":null,\"loss_ppm\":null,\"rtt_ms\":null},{\"connection_id\":\"c_03\",\"token_nonce\":null,\"identity\":\"node:relay-weur-1\",\"direction\":\"egress\",\"transport\":\"child\",\"bytes\":9100000,\"media_ms\":60000,\"layers_ms\":null,\"loss_ppm\":null,\"rtt_ms\":null}],\"totals\":{\"ingress_bytes\":9000000,\"egress_bytes\":12850000,\"connection_ms\":180000}}",
+      "envelope": {
+        "schema": "beam-media-usage/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtdXNhZ2UvdjEiLCJzZXNzaW9uX2lkIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwibm9kZV9pZCI6InNmdS0xIiwid29ya2VyX2lkIjoid29ya2VyLXNmdS0xIiwicm9sZSI6InNmdSIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MSwicGVyaW9kX3N0YXJ0X21zIjoxNzk4NzYxNjAwMDAwLCJwZXJpb2RfZW5kX21zIjoxNzk4NzYxNjYwMDAwLCJjb25uZWN0aW9ucyI6W3siY29ubmVjdGlvbl9pZCI6ImNfMDEiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwiZGlyZWN0aW9uIjoiZWdyZXNzIiwidHJhbnNwb3J0Ijoid2hlcCIsImJ5dGVzIjozNzUwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6eyJoaWdoIjo0MDAwMCwibWVkaXVtIjoxNTAwMCwibG93Ijo1MDAwLCJhdWRpb19vbmx5IjowfSwibG9zc19wcG0iOjEyMDAsInJ0dF9tcyI6Mzh9LHsiY29ubmVjdGlvbl9pZCI6ImNfMDIiLCJ0b2tlbl9ub25jZSI6Im4wbmNlLXB1Ymxpc2gtMDAwMDIiLCJpZGVudGl0eSI6InNwZWFrZXI6NyIsImRpcmVjdGlvbiI6ImluZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJ3aGlwIiwiYnl0ZXMiOjkwMDAwMDAsIm1lZGlhX21zIjo2MDAwMCwibGF5ZXJzX21zIjpudWxsLCJsb3NzX3BwbSI6bnVsbCwicnR0X21zIjpudWxsfSx7ImNvbm5lY3Rpb25faWQiOiJjXzAzIiwidG9rZW5fbm9uY2UiOm51bGwsImlkZW50aXR5Ijoibm9kZTpyZWxheS13ZXVyLTEiLCJkaXJlY3Rpb24iOiJlZ3Jlc3MiLCJ0cmFuc3BvcnQiOiJjaGlsZCIsImJ5dGVzIjo5MTAwMDAwLCJtZWRpYV9tcyI6NjAwMDAsImxheWVyc19tcyI6bnVsbCwibG9zc19wcG0iOm51bGwsInJ0dF9tcyI6bnVsbH1dLCJ0b3RhbHMiOnsiaW5ncmVzc19ieXRlcyI6OTAwMDAwMCwiZWdyZXNzX2J5dGVzIjoxMjg1MDAwMCwiY29ubmVjdGlvbl9tcyI6MTgwMDAwfX0",
+        "signature": "a1C3-bM6o7WTLs8B0hY7C5d9R4IItDfLa3DNna5DM7QTIBd6Tia2B6bbVWq4Rg_7ORdJYfnVpAd9otO15D7TBw"
+      }
+    },
+    {
+      "name": "idle-period-2",
+      "description": "Signed by the node key.",
+      "payload_json": "{\"schema_version\":\"beam-media-usage/v1\",\"session_id\":\"msn_test0000000000000000000000\",\"node_id\":\"sfu-1\",\"worker_id\":\"worker-sfu-1\",\"role\":\"sfu\",\"topology_epoch\":3,\"sequence\":2,\"period_start_ms\":1798761660000,\"period_end_ms\":1798761720000,\"connections\":[],\"totals\":{\"ingress_bytes\":0,\"egress_bytes\":0,\"connection_ms\":0}}",
+      "envelope": {
+        "schema": "beam-media-usage/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tbWVkaWEtdXNhZ2UvdjEiLCJzZXNzaW9uX2lkIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwibm9kZV9pZCI6InNmdS0xIiwid29ya2VyX2lkIjoid29ya2VyLXNmdS0xIiwicm9sZSI6InNmdSIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MiwicGVyaW9kX3N0YXJ0X21zIjoxNzk4NzYxNjYwMDAwLCJwZXJpb2RfZW5kX21zIjoxNzk4NzYxNzIwMDAwLCJjb25uZWN0aW9ucyI6W10sInRvdGFscyI6eyJpbmdyZXNzX2J5dGVzIjowLCJlZ3Jlc3NfYnl0ZXMiOjAsImNvbm5lY3Rpb25fbXMiOjB9fQ",
+        "signature": "nHlKCJWb0kKJo4RO1gFCNrtgfmOGGAs001ux_wBidbMElNV6LmKRNUkWCh2o5O_NHWiva1880xqHE2QNjAx1Bw"
+      }
+    }
+  ]
+}

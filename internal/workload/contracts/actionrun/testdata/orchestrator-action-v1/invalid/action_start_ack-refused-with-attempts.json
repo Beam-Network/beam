@@ -1,0 +1,28 @@
+{
+	"contract": "action-run/v1",
+	"description": "A refused start ack dispatches nothing.",
+	"message_type": "action_start_ack",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_start_ack",
+	"payload": {
+		"type": "action_start_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": null,
+		"accepted": false,
+		"error": {
+			"code": "invalid_payload",
+			"detail": "payload did not decode"
+		},
+		"run_id": null,
+		"attempts": [
+			{
+				"attempt_id": "att_r0_1",
+				"dispatched": true
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "attempts"
+	}
+}

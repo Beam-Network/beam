@@ -299,7 +299,6 @@ func (h *streamHarness) finish() (domain.Result, contracts.StreamResultDetails) 
 	}
 }
 
-// keepAlive sends a heartbeat for each token every interval until stopped.
 func (h *streamHarness) keepAlive(interval time.Duration, tokens ...string) func() {
 	stop := make(chan struct{})
 	var group sync.WaitGroup

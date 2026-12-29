@@ -1,0 +1,37 @@
+{
+	"contract": "run-log/v1",
+	"description": "Seat entry contribution.dropped: the merging seat could not stage an admitted contribution and left it out of its merge.",
+	"message_type": "contribution.dropped",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_contribution_dropped",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_server",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_server01",
+				"agent_id": "agent_server01"
+			},
+			"key_id": "agent_key_server01"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "contribution.dropped",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"seat_id": "seat_server",
+			"contribution_sequence": 41,
+			"contributor": "seat_worker_07",
+			"cause": "input_unavailable",
+			"detail": "room object cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc of this run's channel stopped reaching this agent: no bytes of its delivery arrived for 2m0s, after 6m12s"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -1,0 +1,43 @@
+{
+	"contract": "run-log/v1",
+	"description": "Seat entry merge.completed: an intermediate node of a tree reduction, by its member.",
+	"message_type": "merge.completed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_merge_completed",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_server",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_server01",
+				"agent_id": "agent_server01"
+			},
+			"key_id": "agent_key_server01"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "merge.completed",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"seat_id": "seat_server",
+			"node_id": "node_l1_0",
+			"artifact": {
+				"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+				"size_bytes": 1048576,
+				"media_type": "application/octet-stream"
+			},
+			"metrics": {
+				"mergeSeconds": 4.2,
+				"inputs": 16
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

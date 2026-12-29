@@ -24,12 +24,22 @@ const (
 	KindRoomCommand        Kind = "room.command"
 	KindRoomStream         Kind = "room.stream"
 	KindRoomMedia          Kind = "room.media"
-	KindRoomTransfer       Kind = "room.transfer"
-	KindArtifactPublish    Kind = "artifact.publish"
+
+	KindRoomNet         Kind = "room.net"
+	KindRoomTransfer    Kind = "room.transfer"
+	KindArtifactPublish Kind = "artifact.publish"
 )
 
-// KindTransferSourceDigest hashes one whole source object and writes nothing.
 const KindTransferSourceDigest Kind = "transfer.source_digest"
+
+const (
+	KindRunSeat      Kind = "run.seat"
+	KindRunSignal    Kind = "run.signal"
+	KindRunWorkspace Kind = "run.workspace"
+	KindRunRelay     Kind = "run.relay"
+
+	KindRunServeBack Kind = "run.serve.back"
+)
 
 type Class string
 
@@ -81,11 +91,15 @@ type Resources struct {
 	BandwidthMbps int64 `json:"bandwidth_mbps,omitempty"`
 	Connections   int64 `json:"connections,omitempty"`
 	Streams       int64 `json:"streams,omitempty"`
+
+	GPUCount     int64  `json:"gpu_count,omitempty"`
+	GPUModel     string `json:"gpu_model,omitempty"`
+	GPUVRAMBytes int64  `json:"gpu_vram_bytes,omitempty"`
 }
 
 func (r Resources) Validate() error {
 	if r.CPUMillis < 0 || r.MemoryBytes < 0 || r.ScratchBytes < 0 ||
-		r.BandwidthMbps < 0 || r.Connections < 0 || r.Streams < 0 {
+		r.BandwidthMbps < 0 || r.Connections < 0 || r.Streams < 0 || r.GPUCount < 0 || r.GPUVRAMBytes < 0 {
 		return errors.New("resource requirements cannot be negative")
 	}
 	return nil
@@ -99,6 +113,7 @@ func (r Resources) Add(other Resources) Resources {
 		BandwidthMbps: r.BandwidthMbps + other.BandwidthMbps,
 		Connections:   r.Connections + other.Connections,
 		Streams:       r.Streams + other.Streams,
+		GPUCount:      r.GPUCount + other.GPUCount,
 	}
 }
 
@@ -110,6 +125,7 @@ func (r Resources) SubFloor(other Resources) Resources {
 		BandwidthMbps: max(0, r.BandwidthMbps-other.BandwidthMbps),
 		Connections:   max(0, r.Connections-other.Connections),
 		Streams:       max(0, r.Streams-other.Streams),
+		GPUCount:      max(0, r.GPUCount-other.GPUCount),
 	}
 }
 
@@ -119,7 +135,8 @@ func (r Resources) Fits(required Resources) bool {
 		r.ScratchBytes >= required.ScratchBytes &&
 		r.BandwidthMbps >= required.BandwidthMbps &&
 		r.Connections >= required.Connections &&
-		r.Streams >= required.Streams
+		r.Streams >= required.Streams &&
+		r.GPUCount >= required.GPUCount
 }
 
 type Lease struct {
@@ -256,9 +273,6 @@ type Progress struct {
 	ObservedAt time.Time         `json:"observed_at"`
 }
 
-// Checkpoint is a durable, handler-owned resume point. Sequence is monotonic
-// for one workload attempt and Schema identifies the typed payload contract.
-// Payload must never contain bearer tokens, signing keys, or other secrets.
 type Checkpoint struct {
 	WorkloadID string            `json:"workload_id"`
 	AttemptID  string            `json:"attempt_id"`

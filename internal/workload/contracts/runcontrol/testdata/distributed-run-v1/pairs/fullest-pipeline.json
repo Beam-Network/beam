@@ -1,0 +1,1219 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "The fullest cohort of the valid plan stage-pipeline-mixed: 1 head and 32 stage seats (8 chains, cohorts of 2 chains by site); the head's 16 peers are the plan's degree bound; the cohort-avg collective's rings pair each stage seat with the seat of its shard in the other chain of its cohort, both ways.",
+	"plan": {
+		"schema_version": "distributed-run/v1",
+		"name": "stage pipeline mixed",
+		"membership": "static",
+		"roles": {
+			"head": {
+				"count": {
+					"min": 1,
+					"max": 1
+				},
+				"lifetime": "session",
+				"placement": {
+					"backend": "attached",
+					"clients": [
+						"agent:agent_web01",
+						"key:sdk_key01"
+					]
+				},
+				"resources": {
+					"cpu_millis": 2000,
+					"memory_bytes": 4294967296,
+					"scratch_bytes": 10737418240
+				},
+				"permissions": [],
+				"member_loss": "fail"
+			},
+			"stage": {
+				"count": {
+					"min": 4,
+					"max": 32
+				},
+				"lifetime": "session",
+				"placement": {
+					"backend": "external-workers",
+					"allow_authority": false,
+					"minimum_trust_level": "verified"
+				},
+				"resources": {
+					"cpu_millis": 2000,
+					"memory_bytes": 4294967296,
+					"scratch_bytes": 10737418240
+				},
+				"permissions": [],
+				"member_loss": "replace",
+				"shards": {
+					"count": 4,
+					"profile": {
+						"units": 8,
+						"unitBytes": 268435456,
+						"boundaryBytes": 16777216,
+						"kvBytes": 0
+					}
+				},
+				"locality": {
+					"labels": [
+						"orchestrator",
+						"site",
+						"region"
+					],
+					"same_for_group": "site"
+				},
+				"join": {
+					"policy": "clone",
+					"from": {
+						"shard": "same",
+						"group": "cohort"
+					}
+				}
+			},
+			"auditor": {
+				"count": {
+					"min": 1,
+					"max": 1
+				},
+				"lifetime": "task",
+				"placement": {
+					"backend": "org-agents",
+					"agents": [
+						"agent_audit01"
+					]
+				},
+				"resources": {
+					"cpu_millis": 2000,
+					"memory_bytes": 4294967296,
+					"scratch_bytes": 10737418240
+				},
+				"permissions": [
+					"stream.audit:fwd"
+				],
+				"member_loss": "fail"
+			}
+		},
+		"slots": {
+			"stage-train": {
+				"consumes": [],
+				"produces": [
+					{
+						"port": "delta",
+						"optional": false,
+						"action_port": "delta",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"stateful": true,
+				"binding": {
+					"package": "@beam/synthetic-stage",
+					"version": "0.1.0",
+					"artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"lifetimes": [
+						"session"
+					],
+					"config": {}
+				}
+			},
+			"stage-outer": {
+				"consumes": [
+					{
+						"port": "delta",
+						"cardinality": "many",
+						"action_port": "delta",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"produces": [
+					{
+						"port": "weights",
+						"optional": false,
+						"action_port": "weights",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"stateful": false,
+				"binding": {
+					"package": "@beam/synthetic-outer",
+					"version": "0.1.0",
+					"artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"lifetimes": [
+						"session"
+					],
+					"config": {}
+				}
+			},
+			"verify": {
+				"consumes": [],
+				"produces": [
+					{
+						"port": "verdict",
+						"optional": false,
+						"action_port": "verdict",
+						"kind": "json",
+						"format": "application/json"
+					}
+				],
+				"stateful": false,
+				"binding": {
+					"package": "@beam/synthetic-auditor",
+					"version": "0.1.0",
+					"artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+					"lifetimes": [
+						"task",
+						"session"
+					],
+					"config": {}
+				}
+			}
+		},
+		"state": {},
+		"inputs": {},
+		"outputs": {},
+		"streams": {
+			"feed": {
+				"from": "head",
+				"to": "stage",
+				"mode": "frames",
+				"pair": {
+					"shard": "first"
+				},
+				"choose": {
+					"kind": "weighted",
+					"sticky": true
+				},
+				"frame_max_bytes": 1048576,
+				"window_frames": 8,
+				"resume_seconds": 10,
+				"class": "latency",
+				"relay": "refused",
+				"receipts": {
+					"every_frames": 256,
+					"every_seconds": 30
+				}
+			},
+			"fwd": {
+				"from": "stage",
+				"to": "stage",
+				"mode": "frames",
+				"pair": {
+					"shard": "next",
+					"within": "cohort"
+				},
+				"choose": {
+					"kind": "least-loaded"
+				},
+				"frame_max_bytes": 16777216,
+				"window_frames": 8,
+				"rate_bytes_per_second": 268435456,
+				"retain": {
+					"frames": 16,
+					"max_bytes": 268435456,
+					"seconds": 300,
+					"by_key": false
+				},
+				"resume_seconds": 10,
+				"class": "latency",
+				"relay": "refused",
+				"receipts": {
+					"every_frames": 256,
+					"every_seconds": 30
+				},
+				"audit": {
+					"sample_rate": 0.001
+				},
+				"locality": {
+					"same": "site"
+				}
+			},
+			"bwd": {
+				"from": "stage",
+				"to": "stage",
+				"mode": "frames",
+				"pair": {
+					"reverse": "fwd"
+				},
+				"choose": {
+					"kind": "path",
+					"lane": "fwd"
+				},
+				"frame_max_bytes": 16777216,
+				"window_frames": 8,
+				"retain": {
+					"frames": 16,
+					"max_bytes": 67108864,
+					"seconds": 300,
+					"by_key": false
+				},
+				"resume_seconds": 10,
+				"class": "latency",
+				"relay": "refused",
+				"receipts": {
+					"every_frames": 256,
+					"every_seconds": 30
+				}
+			},
+			"out": {
+				"from": "stage",
+				"to": "head",
+				"mode": "frames",
+				"pair": {
+					"all": true,
+					"from_shard": "last"
+				},
+				"choose": {
+					"kind": "fixed"
+				},
+				"frame_max_bytes": 1048576,
+				"window_frames": 8,
+				"resume_seconds": 10,
+				"class": "latency",
+				"relay": "refused",
+				"receipts": {
+					"every_frames": 256,
+					"every_seconds": 30
+				}
+			}
+		},
+		"groups": {
+			"cohort": {
+				"role": "stage",
+				"by": "site",
+				"whole_chains": true,
+				"chains": {
+					"min": 1,
+					"max": 2
+				}
+			}
+		},
+		"collectives": {
+			"cohort-avg": {
+				"group": "cohort",
+				"by": "shard",
+				"op": "allreduce",
+				"combine": "program",
+				"medium": "lane",
+				"max_bytes": 8589934592
+			}
+		},
+		"before": [],
+		"round": [
+			{
+				"id": "train",
+				"kind": "local",
+				"role": "stage",
+				"slot": "stage-train"
+			},
+			{
+				"id": "outer",
+				"kind": "all-reduce",
+				"object": "delta",
+				"roles": [
+					"stage"
+				],
+				"slot": "stage-outer",
+				"fan_in": 4,
+				"sync": {
+					"mode": "barrier",
+					"deadline_seconds": 600,
+					"max_staleness": 0,
+					"on_below": "fail"
+				},
+				"by": "shard",
+				"stagger": true
+			},
+			{
+				"id": "audit",
+				"kind": "local",
+				"role": "auditor",
+				"slot": "verify"
+			}
+		],
+		"after": [],
+		"stop": {
+			"rounds": 10
+		},
+		"telemetry": {
+			"metrics": {},
+			"max_hz": 0.2
+		},
+		"controls": {
+			"allowed": [
+				"stop",
+				"cancel"
+			]
+		},
+		"limits": {
+			"max_wall_seconds": 86400,
+			"max_attempts_per_seat": 2,
+			"streams": {
+				"lanes": 16,
+				"degree": 16,
+				"retain_bytes_per_seat": 2147483648
+			}
+		}
+	},
+	"expect": {
+		"directory": {
+			"seats": [
+				{
+					"seat_id": "head/0",
+					"role": "head",
+					"shard": null,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/0",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/1",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/2",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/3",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/4",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/5",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/6",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/7",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "0"
+					}
+				},
+				{
+					"seat_id": "stage/8",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/9",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/10",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/11",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/12",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/13",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/14",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/15",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "1"
+					}
+				},
+				{
+					"seat_id": "stage/16",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/17",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/18",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/19",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/20",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/21",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/22",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/23",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "2"
+					}
+				},
+				{
+					"seat_id": "stage/24",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "3"
+					}
+				},
+				{
+					"seat_id": "stage/25",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "3"
+					}
+				},
+				{
+					"seat_id": "stage/26",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "3"
+					}
+				},
+				{
+					"seat_id": "stage/27",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "3"
+					}
+				},
+				{
+					"seat_id": "stage/28",
+					"role": "stage",
+					"shard": 0,
+					"groups": {
+						"cohort": "3"
+					}
+				},
+				{
+					"seat_id": "stage/29",
+					"role": "stage",
+					"shard": 1,
+					"groups": {
+						"cohort": "3"
+					}
+				},
+				{
+					"seat_id": "stage/30",
+					"role": "stage",
+					"shard": 2,
+					"groups": {
+						"cohort": "3"
+					}
+				},
+				{
+					"seat_id": "stage/31",
+					"role": "stage",
+					"shard": 3,
+					"groups": {
+						"cohort": "3"
+					}
+				}
+			],
+			"shards": {
+				"stage": 4
+			}
+		},
+		"pairs": {
+			"feed": [
+				[
+					"head/0",
+					"stage/0"
+				],
+				[
+					"head/0",
+					"stage/4"
+				],
+				[
+					"head/0",
+					"stage/8"
+				],
+				[
+					"head/0",
+					"stage/12"
+				],
+				[
+					"head/0",
+					"stage/16"
+				],
+				[
+					"head/0",
+					"stage/20"
+				],
+				[
+					"head/0",
+					"stage/24"
+				],
+				[
+					"head/0",
+					"stage/28"
+				]
+			],
+			"fwd": [
+				[
+					"stage/0",
+					"stage/1"
+				],
+				[
+					"stage/0",
+					"stage/5"
+				],
+				[
+					"stage/1",
+					"stage/2"
+				],
+				[
+					"stage/1",
+					"stage/6"
+				],
+				[
+					"stage/2",
+					"stage/3"
+				],
+				[
+					"stage/2",
+					"stage/7"
+				],
+				[
+					"stage/4",
+					"stage/1"
+				],
+				[
+					"stage/4",
+					"stage/5"
+				],
+				[
+					"stage/5",
+					"stage/2"
+				],
+				[
+					"stage/5",
+					"stage/6"
+				],
+				[
+					"stage/6",
+					"stage/3"
+				],
+				[
+					"stage/6",
+					"stage/7"
+				],
+				[
+					"stage/8",
+					"stage/9"
+				],
+				[
+					"stage/8",
+					"stage/13"
+				],
+				[
+					"stage/9",
+					"stage/10"
+				],
+				[
+					"stage/9",
+					"stage/14"
+				],
+				[
+					"stage/10",
+					"stage/11"
+				],
+				[
+					"stage/10",
+					"stage/15"
+				],
+				[
+					"stage/12",
+					"stage/9"
+				],
+				[
+					"stage/12",
+					"stage/13"
+				],
+				[
+					"stage/13",
+					"stage/10"
+				],
+				[
+					"stage/13",
+					"stage/14"
+				],
+				[
+					"stage/14",
+					"stage/11"
+				],
+				[
+					"stage/14",
+					"stage/15"
+				],
+				[
+					"stage/16",
+					"stage/17"
+				],
+				[
+					"stage/16",
+					"stage/21"
+				],
+				[
+					"stage/17",
+					"stage/18"
+				],
+				[
+					"stage/17",
+					"stage/22"
+				],
+				[
+					"stage/18",
+					"stage/19"
+				],
+				[
+					"stage/18",
+					"stage/23"
+				],
+				[
+					"stage/20",
+					"stage/17"
+				],
+				[
+					"stage/20",
+					"stage/21"
+				],
+				[
+					"stage/21",
+					"stage/18"
+				],
+				[
+					"stage/21",
+					"stage/22"
+				],
+				[
+					"stage/22",
+					"stage/19"
+				],
+				[
+					"stage/22",
+					"stage/23"
+				],
+				[
+					"stage/24",
+					"stage/25"
+				],
+				[
+					"stage/24",
+					"stage/29"
+				],
+				[
+					"stage/25",
+					"stage/26"
+				],
+				[
+					"stage/25",
+					"stage/30"
+				],
+				[
+					"stage/26",
+					"stage/27"
+				],
+				[
+					"stage/26",
+					"stage/31"
+				],
+				[
+					"stage/28",
+					"stage/25"
+				],
+				[
+					"stage/28",
+					"stage/29"
+				],
+				[
+					"stage/29",
+					"stage/26"
+				],
+				[
+					"stage/29",
+					"stage/30"
+				],
+				[
+					"stage/30",
+					"stage/27"
+				],
+				[
+					"stage/30",
+					"stage/31"
+				]
+			],
+			"bwd": [
+				[
+					"stage/1",
+					"stage/0"
+				],
+				[
+					"stage/1",
+					"stage/4"
+				],
+				[
+					"stage/2",
+					"stage/1"
+				],
+				[
+					"stage/2",
+					"stage/5"
+				],
+				[
+					"stage/3",
+					"stage/2"
+				],
+				[
+					"stage/3",
+					"stage/6"
+				],
+				[
+					"stage/5",
+					"stage/0"
+				],
+				[
+					"stage/5",
+					"stage/4"
+				],
+				[
+					"stage/6",
+					"stage/1"
+				],
+				[
+					"stage/6",
+					"stage/5"
+				],
+				[
+					"stage/7",
+					"stage/2"
+				],
+				[
+					"stage/7",
+					"stage/6"
+				],
+				[
+					"stage/9",
+					"stage/8"
+				],
+				[
+					"stage/9",
+					"stage/12"
+				],
+				[
+					"stage/10",
+					"stage/9"
+				],
+				[
+					"stage/10",
+					"stage/13"
+				],
+				[
+					"stage/11",
+					"stage/10"
+				],
+				[
+					"stage/11",
+					"stage/14"
+				],
+				[
+					"stage/13",
+					"stage/8"
+				],
+				[
+					"stage/13",
+					"stage/12"
+				],
+				[
+					"stage/14",
+					"stage/9"
+				],
+				[
+					"stage/14",
+					"stage/13"
+				],
+				[
+					"stage/15",
+					"stage/10"
+				],
+				[
+					"stage/15",
+					"stage/14"
+				],
+				[
+					"stage/17",
+					"stage/16"
+				],
+				[
+					"stage/17",
+					"stage/20"
+				],
+				[
+					"stage/18",
+					"stage/17"
+				],
+				[
+					"stage/18",
+					"stage/21"
+				],
+				[
+					"stage/19",
+					"stage/18"
+				],
+				[
+					"stage/19",
+					"stage/22"
+				],
+				[
+					"stage/21",
+					"stage/16"
+				],
+				[
+					"stage/21",
+					"stage/20"
+				],
+				[
+					"stage/22",
+					"stage/17"
+				],
+				[
+					"stage/22",
+					"stage/21"
+				],
+				[
+					"stage/23",
+					"stage/18"
+				],
+				[
+					"stage/23",
+					"stage/22"
+				],
+				[
+					"stage/25",
+					"stage/24"
+				],
+				[
+					"stage/25",
+					"stage/28"
+				],
+				[
+					"stage/26",
+					"stage/25"
+				],
+				[
+					"stage/26",
+					"stage/29"
+				],
+				[
+					"stage/27",
+					"stage/26"
+				],
+				[
+					"stage/27",
+					"stage/30"
+				],
+				[
+					"stage/29",
+					"stage/24"
+				],
+				[
+					"stage/29",
+					"stage/28"
+				],
+				[
+					"stage/30",
+					"stage/25"
+				],
+				[
+					"stage/30",
+					"stage/29"
+				],
+				[
+					"stage/31",
+					"stage/26"
+				],
+				[
+					"stage/31",
+					"stage/30"
+				]
+			],
+			"out": [
+				[
+					"stage/3",
+					"head/0"
+				],
+				[
+					"stage/7",
+					"head/0"
+				],
+				[
+					"stage/11",
+					"head/0"
+				],
+				[
+					"stage/15",
+					"head/0"
+				],
+				[
+					"stage/19",
+					"head/0"
+				],
+				[
+					"stage/23",
+					"head/0"
+				],
+				[
+					"stage/27",
+					"head/0"
+				],
+				[
+					"stage/31",
+					"head/0"
+				]
+			],
+			"cohort-avg": [
+				[
+					"stage/0",
+					"stage/4"
+				],
+				[
+					"stage/1",
+					"stage/5"
+				],
+				[
+					"stage/2",
+					"stage/6"
+				],
+				[
+					"stage/3",
+					"stage/7"
+				],
+				[
+					"stage/4",
+					"stage/0"
+				],
+				[
+					"stage/5",
+					"stage/1"
+				],
+				[
+					"stage/6",
+					"stage/2"
+				],
+				[
+					"stage/7",
+					"stage/3"
+				],
+				[
+					"stage/8",
+					"stage/12"
+				],
+				[
+					"stage/9",
+					"stage/13"
+				],
+				[
+					"stage/10",
+					"stage/14"
+				],
+				[
+					"stage/11",
+					"stage/15"
+				],
+				[
+					"stage/12",
+					"stage/8"
+				],
+				[
+					"stage/13",
+					"stage/9"
+				],
+				[
+					"stage/14",
+					"stage/10"
+				],
+				[
+					"stage/15",
+					"stage/11"
+				],
+				[
+					"stage/16",
+					"stage/20"
+				],
+				[
+					"stage/17",
+					"stage/21"
+				],
+				[
+					"stage/18",
+					"stage/22"
+				],
+				[
+					"stage/19",
+					"stage/23"
+				],
+				[
+					"stage/20",
+					"stage/16"
+				],
+				[
+					"stage/21",
+					"stage/17"
+				],
+				[
+					"stage/22",
+					"stage/18"
+				],
+				[
+					"stage/23",
+					"stage/19"
+				],
+				[
+					"stage/24",
+					"stage/28"
+				],
+				[
+					"stage/25",
+					"stage/29"
+				],
+				[
+					"stage/26",
+					"stage/30"
+				],
+				[
+					"stage/27",
+					"stage/31"
+				],
+				[
+					"stage/28",
+					"stage/24"
+				],
+				[
+					"stage/29",
+					"stage/25"
+				],
+				[
+					"stage/30",
+					"stage/26"
+				],
+				[
+					"stage/31",
+					"stage/27"
+				]
+			]
+		},
+		"max_degree": 16
+	}
+}

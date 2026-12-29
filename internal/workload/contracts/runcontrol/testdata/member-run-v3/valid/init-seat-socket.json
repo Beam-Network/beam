@@ -1,0 +1,35 @@
+{
+	"contract": "member-run/v3",
+	"description": "A stage seat with lanes: init lists the seat-socket feature and names the socket.",
+	"message_type": "init",
+	"direction": "host",
+	"payload": {
+		"type": "init",
+		"protocol": "member-run/v3",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1",
+		"role": "stage",
+		"permissions": [],
+		"steps": [
+			{
+				"phase": "round",
+				"step_id": "train",
+				"slot": "train",
+				"duty": "compute"
+			}
+		],
+		"features": [
+			"controls",
+			"seat-socket",
+			"progress"
+		],
+		"seat_socket": ".beam/seat.sock",
+		"config_path": "config/slots.json",
+		"config_version": 0,
+		"state_directory": "state",
+		"output_directory": "out"
+	},
+	"expect": {
+		"valid": true
+	}
+}

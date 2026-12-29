@@ -51,6 +51,15 @@ func (l *Lock) Release() {
 	}
 }
 
+func VisibleDevicesWarning() string {
+	value := strings.TrimSpace(os.Getenv("NVIDIA_VISIBLE_DEVICES"))
+	switch strings.ToLower(value) {
+	case "", "all", "none", "void":
+		return ""
+	}
+	return fmt.Sprintf("NVIDIA_VISIBLE_DEVICES=%s: this Worker sees a subset of the host's GPUs, numbered from 0 inside its container, and the GPU locks in --gpu-lock-dir name devices by those numbers; give every GPU Worker of the host all GPUs (NVIDIA_VISIBLE_DEVICES=all, --gpus all) and split them with --gpu-count and --media-gpus, or give it a --gpu-lock-dir of its own", value)
+}
+
 const MaxDevices = 64
 
 func ParseDevices(value string) ([]int, error) {

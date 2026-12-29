@@ -15,7 +15,8 @@ import (
 )
 
 const (
-	usageSequenceDir       = "media-usage"
+	usageSequenceDir = "media-usage"
+
 	usageSequenceRetention = 25 * time.Hour
 )
 

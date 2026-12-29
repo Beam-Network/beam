@@ -1,0 +1,30 @@
+{
+	"contract": "member-run/v3",
+	"description": "A fan-out instance's step with its item.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 1,
+		"step_id": "train",
+		"slot": "train",
+		"duty": "compute",
+		"inputs": [
+			{
+				"port": "model",
+				"paths": [
+					"versions/model/11.bin"
+				]
+			}
+		],
+		"deadline_at": null,
+		"config_version": 1,
+		"item": {
+			"lr": 0.1
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

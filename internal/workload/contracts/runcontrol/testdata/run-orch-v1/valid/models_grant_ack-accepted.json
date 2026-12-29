@@ -1,0 +1,21 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A run grant (item 195): the grant the Beam Hub minted for the attempt, sealed to the request's key (X25519, HKDF-SHA256, AES-256-GCM), and when the Hub stops honouring it.",
+	"message_type": "models_grant_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.models_grant_ack",
+	"payload": {
+		"type": "models_grant_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "om_grant_1",
+		"accepted": true,
+		"error": null,
+		"seat_id": "seat_train_1",
+		"grant": {
+			"sealed": "V9tLNZ8jrl4Ubk4lEgVnBHIlBjSMFQwUdT0Mkz0E1CEDAwMDAwMDAwMDAwPtDeAqRCnyOHRzr4+jhUy2hQbHSMvNYloOIflI54IVqZx7yy+yT+CyovPllYvnmPbR+fGHupFa7aA/ZNzWEFo=",
+			"expires_at": "2026-12-19T21:00:00Z"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

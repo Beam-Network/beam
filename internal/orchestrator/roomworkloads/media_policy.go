@@ -19,10 +19,13 @@ import (
 )
 
 type MediaPolicy struct {
-	MaxNodesPerRole   map[string]int
+	MaxNodesPerRole map[string]int
+
 	NominalEgressMbps map[string]int64
-	HeadroomRatio     float64
-	MaxCPURatio       float64
+
+	HeadroomRatio float64
+
+	MaxCPURatio float64
 }
 
 func DefaultMediaPolicy() MediaPolicy {
@@ -30,6 +33,7 @@ func DefaultMediaPolicy() MediaPolicy {
 		MaxNodesPerRole: map[string]int{mediacontracts.RoleSFU: 16, mediacontracts.RoleRelay: 32, mediacontracts.RoleIngest: 8,
 			mediacontracts.RoleTranscode: 4, mediacontracts.RolePackage: 8, mediacontracts.RoleShield: 64, mediacontracts.RoleEdge: 64,
 			mediacontracts.RoleRecord: 8},
+
 		NominalEgressMbps: map[string]int64{mediacontracts.RoleSFU: 50, mediacontracts.RoleRelay: 50, mediacontracts.RoleIngest: 20,
 			mediacontracts.RoleTranscode: 15, mediacontracts.RolePackage: 30, mediacontracts.RoleShield: 100, mediacontracts.RoleEdge: 100,
 			mediacontracts.RoleRecord: 20},
@@ -145,6 +149,7 @@ func (m *Manager) DrainMediaWorker(workerID string, drain bool) error {
 	} else {
 		delete(draining, workerID)
 	}
+
 	if err := writeMediaDrainState(nodes.drainPath, draining); err != nil {
 		return err
 	}
@@ -293,6 +298,7 @@ func (n *mediaNodes) place(definition contracts.RoomWorkloadDefinition[contracts
 		}
 		return placement, err
 	}
+
 	if life.stopped() || n.current() != life {
 		return scheduling.Placement{}, ErrMediaStopped
 	}

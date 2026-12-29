@@ -1,0 +1,25 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A run-streams/v1 runtime names the Worker's host on the link.",
+	"message_type": "seat_runtime",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_runtime",
+	"payload": {
+		"type": "seat_runtime",
+		"schema_version": "run-orch/v1",
+		"message_id": "orch-rt-lane-1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_0",
+		"attempt_id": "seat_stage_0-a1",
+		"runtime": {
+			"protocol": "run-streams/v1",
+			"base_url": "https://w1.part-1.lab.example.net:9472",
+			"tls_certificate_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+			"expires_at": "2026-11-15T12:00:00Z"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "missing_field",
+		"path": "runtime.host"
+	}
+}

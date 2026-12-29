@@ -1,0 +1,23 @@
+{
+	"contract": "run-orch/v1",
+	"description": "The Worker holding a split serve's head seat (§ 2.12, W3-HW1) mounted its serve-sessions/v1 endpoint, the session's entry: AR hands it to the coordinator with the head's ticket (serve_runtime_put), as a whole model's.",
+	"message_type": "seat_runtime",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_runtime",
+	"payload": {
+		"type": "seat_runtime",
+		"schema_version": "run-orch/v1",
+		"message_id": "orch-rt-head-1",
+		"run_id": "drun_chain_1",
+		"seat_id": "seat_head_0",
+		"attempt_id": "seat_head_0-a1",
+		"runtime": {
+			"protocol": "serve-sessions/v1",
+			"base_url": "https://w1.part-1.lab.example.net:7443",
+			"tls_certificate_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+			"expires_at": "2026-11-13T00:00:00Z"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

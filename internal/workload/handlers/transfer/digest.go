@@ -17,14 +17,10 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/storagehttp"
 )
 
-// SourceDigestHandler executes transfer.source_digest: one GET of the whole source
-// object, streamed through SHA-1 and SHA-256 in a single pass and never buffered.
 type SourceDigestHandler struct {
 	client *http.Client
 }
 
-// NewSourceDigestHandler uses the public-address storage client unless a client is
-// given. The assignment lease, not a client timeout, bounds the whole-object read.
 func NewSourceDigestHandler(client *http.Client) *SourceDigestHandler {
 	if client == nil {
 		client = storagehttp.NewClient(0)
@@ -47,8 +43,6 @@ func decodeSourceDigest(spec domain.Spec) (contracts.SourceDigest, error) {
 	return digest, digest.Validate()
 }
 
-// Execute reports the outputs sha1, sha256 and bytes on success, and the failure
-// class as the output error and the returned error otherwise.
 func (h *SourceDigestHandler) Execute(ctx context.Context, spec domain.Spec) (domain.Result, error) {
 	digest, err := decodeSourceDigest(spec)
 	if err != nil {
@@ -66,16 +60,13 @@ func (h *SourceDigestHandler) Execute(ctx context.Context, spec domain.Spec) (do
 	}}, nil
 }
 
-// stream copies the source body into hashes and returns the bytes read and, on
-// failure, its class. Redirects are never followed.
 func (h *SourceDigestHandler) stream(ctx context.Context, digest contracts.SourceDigest, hashes io.Writer) (int64, string) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, digest.Source.URL, nil)
 	if err != nil {
 		return 0, classSourceReadFailed
 	}
 	copyHeaders(request.Header, digest.Source.Headers)
-	// An explicit Accept-Encoding stops the transport from transparently decoding a
-	// compressed response, so the digest covers the stored bytes.
+
 	if request.Header.Get("Accept-Encoding") == "" {
 		request.Header.Set("Accept-Encoding", "identity")
 	}
@@ -92,7 +83,7 @@ func (h *SourceDigestHandler) stream(ctx context.Context, digest contracts.Sourc
 	if response.ContentLength >= 0 && response.ContentLength != digest.Size {
 		return 0, classSourceLengthMismatch
 	}
-	// One byte past the size is enough to detect a longer object without reading it.
+
 	read, err := io.Copy(hashes, io.LimitReader(response.Body, digest.Size+1))
 	if err != nil {
 		return read, sourceReadFailure(ctx)

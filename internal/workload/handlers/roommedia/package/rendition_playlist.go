@@ -166,6 +166,7 @@ func (r *rendition) manifest(node *broadcast.Node, msn int64) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	cacheKey := fmt.Sprintf("%d/%d/%d/%s", first, msn, len(entries), init.uri)
 	if len(entries) > 0 {
 		cacheKey += "/" + entries[len(entries)-1].URI
@@ -201,6 +202,7 @@ func (r *rendition) manifestWindow(msn int64) (int64, int64, *initVersion, []mc.
 	if msn < 0 || msn > last.msn {
 		msn = last.msn
 	}
+
 	end := -1
 	for i, seg := range r.segments {
 		if seg.msn <= msn {

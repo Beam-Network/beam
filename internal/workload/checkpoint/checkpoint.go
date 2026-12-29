@@ -22,13 +22,10 @@ type manager struct {
 
 type contextKey struct{}
 
-// WithManager installs a workload-scoped checkpoint manager. The initial
-// checkpoint is cloned so handlers cannot mutate the durable snapshot.
 func WithManager(ctx context.Context, initial *domain.Checkpoint, save func(domain.Checkpoint) error) context.Context {
 	return context.WithValue(ctx, contextKey{}, &manager{current: clone(initial), save: save})
 }
 
-// Current decodes the most recent checkpoint payload when its schema matches.
 func Current(ctx context.Context, schema string, destination any) (domain.Checkpoint, bool, error) {
 	value, ok := ctx.Value(contextKey{}).(*manager)
 	if !ok {
@@ -48,7 +45,6 @@ func Current(ctx context.Context, schema string, destination any) (domain.Checkp
 	return checkpoint, true, nil
 }
 
-// Save persists the next checkpoint before returning to the handler.
 func Save(ctx context.Context, schema string, cursor map[string]string, payload any) error {
 	value, ok := ctx.Value(contextKey{}).(*manager)
 	if !ok || value.save == nil {
@@ -79,7 +75,6 @@ func Save(ctx context.Context, schema string, cursor map[string]string, payload 
 	return nil
 }
 
-// Apply imports a checkpoint emitted by an isolated subsystem process.
 func Apply(ctx context.Context, incoming domain.Checkpoint) error {
 	value, ok := ctx.Value(contextKey{}).(*manager)
 	if !ok || value.save == nil {
@@ -100,7 +95,6 @@ func Apply(ctx context.Context, incoming domain.Checkpoint) error {
 	return nil
 }
 
-// Snapshot returns a clone suitable for transfer to an isolated process.
 func Snapshot(ctx context.Context) *domain.Checkpoint {
 	value, ok := ctx.Value(contextKey{}).(*manager)
 	if !ok {

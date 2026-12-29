@@ -193,6 +193,7 @@ func (c *subscriberConn) subscribe(command mediacontracts.SubscribeCommand) *HTT
 	}
 	rid := command.RID
 	if c.child != "" && rid == nil {
+
 		single := ""
 		rid = &single
 	}

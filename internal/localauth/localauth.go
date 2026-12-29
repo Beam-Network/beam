@@ -1,4 +1,3 @@
-// Package localauth protects the owner-local APIs with a bearer token.
 package localauth
 
 import (
@@ -13,7 +12,6 @@ import (
 	"strings"
 )
 
-// ResolveToken returns the configured token, or the token stored at path, creating it when missing.
 func ResolveToken(configured, path string) (string, error) {
 	if token := strings.TrimSpace(configured); token != "" {
 		return token, nil
@@ -55,7 +53,6 @@ func ResolveToken(configured, path string) (string, error) {
 	return token, nil
 }
 
-// Require rejects every request without the bearer token except GET /healthz.
 func Require(token string, next http.Handler) http.Handler {
 	expected := []byte(token)
 	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {

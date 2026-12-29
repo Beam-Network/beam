@@ -1,0 +1,35 @@
+{
+	"contract": "member-host/v1",
+	"description": "An agent-held copy is read by the agent seat holding it: a clone reads the state where it was staged for it.",
+	"message_type": "clone_import",
+	"payload": {
+		"type": "clone_import",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ci_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1b",
+		"epoch": 3,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_stage_1b",
+			"backend": "org-agents"
+		},
+		"request_id": "cl_4f1d2a",
+		"from_seat": "seat_stage_1",
+		"path": "inputs/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+		"artifact": {
+			"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"size_bytes": 268435456,
+			"media_type": "application/octet-stream",
+			"location": {
+				"kind": "agent-held",
+				"seat_id": "seat_stage_1"
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "artifact.location.seat_id"
+	}
+}

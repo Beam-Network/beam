@@ -1,0 +1,84 @@
+{
+	"contract": "run-log/v1",
+	"description": "The first item of a batched entry is the author's seat.",
+	"message_type": "reports.batched",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_reports_batched",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_client_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "reports.batched",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "train",
+			"seat_id": "seat_client_1",
+			"items": [
+				{
+					"kind": "task.completed",
+					"invocation_id": "inv_2",
+					"seat_id": "seat_client_2",
+					"outputs": [
+						{
+							"port": "update",
+							"artifact": {
+								"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"size_bytes": 1048576,
+								"media_type": "application/octet-stream"
+							}
+						}
+					],
+					"metrics": {
+						"loss": 0.42
+					},
+					"units": 2048,
+					"wall_seconds": 38.5
+				},
+				{
+					"kind": "task.completed",
+					"invocation_id": "inv_1",
+					"seat_id": "seat_client_1",
+					"outputs": [
+						{
+							"port": "update",
+							"artifact": {
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"size_bytes": 1048576,
+								"media_type": "application/octet-stream"
+							}
+						}
+					],
+					"metrics": {
+						"loss": 0.42
+					},
+					"units": 2048,
+					"wall_seconds": 38.5
+				},
+				{
+					"kind": "task.failed",
+					"invocation_id": "inv_3",
+					"seat_id": "seat_client_3",
+					"failure": {
+						"code": "transfer_failed",
+						"detail": null,
+						"retryable": true
+					},
+					"wall_seconds": 12.25
+				}
+			]
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "author_not_permitted",
+		"path": "payload.items.0.seat_id"
+	}
+}

@@ -20,6 +20,10 @@ const (
 	SourceRoomCommand  Source = "room_command"
 	SourceRoomStream   Source = "room_stream"
 	SourceRoomMedia    Source = "room_media"
+	SourceRoomNet      Source = "room_net"
+	SourceAction       Source = "action"
+
+	SourceRun Source = "run"
 )
 
 type State string
@@ -57,7 +61,8 @@ type Record struct {
 func (r Record) Validate() error {
 	if r.Source != SourceBeamCore && r.Source != SourceStudio && r.Source != SourceTunnel && r.Source != SourceRoomTransfer &&
 		r.Source != SourceRoomDatagram && r.Source != SourceRoomMessage && r.Source != SourceRoomCommand &&
-		r.Source != SourceRoomStream && r.Source != SourceRoomMedia {
+		r.Source != SourceRoomStream && r.Source != SourceRoomMedia && r.Source != SourceRoomNet && r.Source != SourceAction &&
+		r.Source != SourceRun {
 		return errors.New("unknown external session source")
 	}
 	if r.ExternalID == "" || r.WorkloadKey == "" {
@@ -89,5 +94,6 @@ type DispatchRequest struct {
 	WorkerID     string
 	NodeID       string
 	BeforeCommit func(context.Context, Record) error
-	ReplaceSpec  bool
+
+	ReplaceSpec bool
 }

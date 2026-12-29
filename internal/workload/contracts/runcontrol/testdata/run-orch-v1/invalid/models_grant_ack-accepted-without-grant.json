@@ -1,0 +1,20 @@
+{
+	"contract": "run-orch/v1",
+	"description": "An accepted run grant ack (item 195) carries the sealed grant.",
+	"message_type": "models_grant_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.models_grant_ack",
+	"payload": {
+		"type": "models_grant_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "om_grant_1",
+		"accepted": true,
+		"error": null,
+		"seat_id": "seat_train_1",
+		"grant": null
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "grant"
+	}
+}

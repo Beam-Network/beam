@@ -100,7 +100,7 @@ func decodeNodeSpec(spec domain.Spec) (contracts.RoomWorkerSpec[NodeDetails], *m
 		return contracts.RoomWorkerSpec[NodeDetails]{}, nil, err
 	}
 	value := contracts.RoomWorkerSpec[NodeDetails]{Schema: envelope.Schema, Identity: envelope.Identity,
-		Source: envelope.Source, Targets: envelope.Targets, Redelivery: envelope.Redelivery}
+		Source: envelope.Source, Targets: envelope.Targets, Redelivery: envelope.Redelivery, LoadMetrics: envelope.LoadMetrics}
 	if err := json.Unmarshal(envelope.Details, &value.Details); err != nil {
 		return value, nil, err
 	}
@@ -189,10 +189,11 @@ type Node struct {
 	details  NodeDetails
 	usage    *usage.Reporter
 
-	view         atomic.Pointer[mediacontracts.Topology]
-	updates      chan *mediacontracts.Topology
-	state        *AttemptState
-	events       *eventIDs
+	view    atomic.Pointer[mediacontracts.Topology]
+	updates chan *mediacontracts.Topology
+	state   *AttemptState
+	events  *eventIDs
+
 	saveMu       sync.Mutex
 	stateRemoved bool
 
@@ -201,6 +202,8 @@ type Node struct {
 	load      func() mediacontracts.NodeLoad
 	counters  func() NodeCounters
 	mounts    []string
+
+	loadMetrics bool
 }
 
 type NodeCounters struct {
@@ -217,8 +220,9 @@ func (h *Handler) newNode(spec domain.Spec, worker contracts.RoomWorkerSpec[Node
 	if err != nil {
 		return nil, err
 	}
-	node := &Node{handler: h, spec: spec, identity: worker.Identity, details: worker.Details,
+	node := &Node{handler: h, spec: spec, identity: worker.Identity, details: worker.Details, loadMetrics: worker.LoadMetrics,
 		updates: make(chan *mediacontracts.Topology, 1), state: state, events: newEventIDs(worker.Identity, state)}
+
 	if saved, err := state.loadView(view, h.now()); err == nil {
 		log.Printf("room media %s: resumes on its saved topology view (epoch %d revision %d, offer epoch %d revision %d)",
 			worker.Details.NodeID, saved.Epoch, saved.Revision, view.Epoch, view.Revision)
@@ -262,6 +266,7 @@ func (n *Node) offerView(view *mediacontracts.Topology) bool {
 	defer n.saveMu.Unlock()
 	n.saveView(view)
 	n.view.Store(view)
+
 	for {
 		select {
 		case n.updates <- view:
@@ -433,6 +438,7 @@ func (n *Node) runtime(pin func() *string) *mediacontracts.NodeRuntime {
 		Capability: mediacontracts.RoleCapabilities[n.details.Role], NodeID: n.details.NodeID, WorkerID: n.WorkerID(),
 		NodeKey: n.usage.NodeKey(), Endpoints: endpoints, Hostname: n.Hostname(), TLSCertificateSHA256: pin(),
 		ExpiresAt: n.identity.ExpiresAt.UTC().Format(time.RFC3339)}
+
 	runtime.Topology = viewVersion(n.view.Load())
 	return runtime
 }
@@ -446,7 +452,7 @@ func viewVersion(view *mediacontracts.Topology) *mediacontracts.NodeTopologyVers
 
 func (n *Node) progress(pin func() *string) contracts.MediaProgressDetails {
 	n.mu.Lock()
-	load, counters := n.load, n.counters
+	counters := n.counters
 	n.mu.Unlock()
 	value := contracts.MediaProgressDetails{Tracks: []contracts.MediaTrackCounters{}}
 	if counters != nil {
@@ -454,10 +460,7 @@ func (n *Node) progress(pin func() *string) contracts.MediaProgressDetails {
 		value.Sequence, value.Packets, value.Bytes, value.Dropped = current.Sequence, current.Packets, current.Bytes, current.Dropped
 	}
 	value.NodeRuntime = n.runtime(pin)
-	if load != nil {
-		current := load()
-		value.Load = &current
-	}
+	value.Load = n.currentLoad()
 	return value
 }
 
@@ -494,12 +497,14 @@ func (h *Handler) runNode(ctx context.Context, spec domain.Spec) (domain.Result,
 	if err != nil {
 		return domain.Result{}, err
 	}
+
 	started := false
 	defer func() {
 		if !started && !errors.Is(ctx.Err(), context.Canceled) {
 			node.removeState()
 		}
 	}()
+
 	if _, err := listener.PinFor(node.Hostname(), worker.Identity.ExpiresAt); err != nil {
 		return domain.Result{}, err
 	}
@@ -514,11 +519,13 @@ func (h *Handler) runNode(ctx context.Context, spec domain.Spec) (domain.Result,
 	attempt := node.mountOwner().attempt
 	h.beginAttempt(workloadID, attempt)
 	if fleet := h.config.Fleet; fleet != nil {
+
 		defer func() {
 			if h.endAttempt(workloadID, attempt) {
 				fleet.ForgetNode(workloadID)
 			}
 		}()
+
 		if host := node.Hostname(); host != nil {
 			if err := fleet.EnsureHost(workloadID, *host); err != nil {
 				log.Printf("room media %s: certificate for %s: %v", worker.Details.NodeID, *host, err)
@@ -571,6 +578,7 @@ func (h *Handler) runNode(ctx context.Context, spec domain.Spec) (domain.Result,
 			}
 		}
 	}()
+
 	node.announceIncarnation(ctx)
 	started = true
 	terminal, runErr := runner(runContext, node)

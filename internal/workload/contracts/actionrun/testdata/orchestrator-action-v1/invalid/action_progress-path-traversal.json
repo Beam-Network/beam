@@ -1,0 +1,34 @@
+{
+	"contract": "action-run/v1",
+	"description": "Workspace paths cannot leave the workspace.",
+	"message_type": "action_progress",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_progress",
+	"payload": {
+		"type": "action_progress",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_prog_12",
+		"run_id": "run_01HZY8K3QW",
+		"attempt_id": "att_r0_1",
+		"rank": 0,
+		"sequence": 12,
+		"reported_at": "2026-10-29T13:54:00Z",
+		"status": "running",
+		"phase": "checkpointing",
+		"step": 4,
+		"metrics": {
+			"loss": 2.2
+		},
+		"checkpoint_request": {
+			"checkpoint_id": "ckpt_0004",
+			"step": 4,
+			"path": "../etc/passwd",
+			"size_bytes": 16106127360,
+			"sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "checkpoint_request.path"
+	}
+}

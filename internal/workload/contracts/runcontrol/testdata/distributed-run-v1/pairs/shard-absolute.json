@@ -1,0 +1,138 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "shard first and last, and from_shard: a head feeds the first shard, the last shard answers the head and loops to the first.",
+	"directory": {
+		"seats": [
+			{
+				"seat_id": "h/0",
+				"role": "h",
+				"shard": null,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/0",
+				"role": "s",
+				"shard": 0,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/1",
+				"role": "s",
+				"shard": 1,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/2",
+				"role": "s",
+				"shard": 2,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/3",
+				"role": "s",
+				"shard": 0,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/4",
+				"role": "s",
+				"shard": 1,
+				"groups": {}
+			},
+			{
+				"seat_id": "s/5",
+				"role": "s",
+				"shard": 2,
+				"groups": {}
+			}
+		],
+		"shards": {
+			"s": 3
+		}
+	},
+	"streams": {
+		"feed": {
+			"from": "h",
+			"to": "s",
+			"pair": {
+				"shard": "first"
+			}
+		},
+		"tail": {
+			"from": "h",
+			"to": "s",
+			"pair": {
+				"shard": "last"
+			}
+		},
+		"out": {
+			"from": "s",
+			"to": "h",
+			"pair": {
+				"all": true,
+				"from_shard": "last"
+			}
+		},
+		"loop": {
+			"from": "s",
+			"to": "s",
+			"pair": {
+				"shard": "first",
+				"from_shard": "last"
+			}
+		}
+	},
+	"expect": {
+		"pairs": {
+			"feed": [
+				[
+					"h/0",
+					"s/0"
+				],
+				[
+					"h/0",
+					"s/3"
+				]
+			],
+			"tail": [
+				[
+					"h/0",
+					"s/2"
+				],
+				[
+					"h/0",
+					"s/5"
+				]
+			],
+			"out": [
+				[
+					"s/2",
+					"h/0"
+				],
+				[
+					"s/5",
+					"h/0"
+				]
+			],
+			"loop": [
+				[
+					"s/2",
+					"s/0"
+				],
+				[
+					"s/2",
+					"s/3"
+				],
+				[
+					"s/5",
+					"s/0"
+				],
+				[
+					"s/5",
+					"s/3"
+				]
+			]
+		},
+		"max_degree": 4
+	}
+}

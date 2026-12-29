@@ -13,7 +13,8 @@ import (
 )
 
 const (
-	hourMS      = int64(time.Hour / time.Millisecond)
+	hourMS = int64(time.Hour / time.Millisecond)
+
 	maxHourCuts = 24
 )
 
@@ -31,6 +32,7 @@ func (r *Reporter) Run(ctx context.Context) {
 	sample := time.NewTicker(sampleInterval)
 	defer sample.Stop()
 	for {
+
 		var hour <-chan time.Time
 		var timer *time.Timer
 		if r.V2() {
@@ -83,6 +85,7 @@ func (r *Reporter) tick() {
 	r.mu.Lock()
 	start = r.periodStart
 	r.mu.Unlock()
+
 	if r.due(mono) && at-start >= min(1000, r.config.Period.Milliseconds()/2) {
 		r.report(at)
 	}
@@ -109,6 +112,7 @@ func (r *Reporter) Flush() {
 	at := r.NowMS()
 	connections := r.snapshot()
 	if r.V2() {
+
 		r.mu.Lock()
 		if at == r.periodStart {
 			at++
@@ -207,6 +211,7 @@ func (r *Reporter) send(end int64, build func() []outgoing) {
 	defer r.reportMu.Unlock()
 	built := build()
 	if r.config.Sequences != nil && len(built) > 0 {
+
 		_ = r.config.Sequences.Save(r.sequence)
 		if periods, ok := r.config.Sequences.(PeriodStore); ok {
 			_ = periods.SavePeriodEnd(end)
@@ -427,6 +432,7 @@ func (r *Reporter) buildV2(start, end int64, rows []mediacontracts.UsageConnecti
 		}
 		r.sequence++
 		if renditions != nil {
+
 			renditions = &[]mediacontracts.UsageRendition{}
 		}
 		proofs := map[*Connection]*mediacontracts.UsageProof{}

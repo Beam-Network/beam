@@ -1,0 +1,29 @@
+{
+	"contract": "action-run/v1",
+	"description": "A refused progress ack grants no checkpoint.",
+	"message_type": "action_progress_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_progress_ack",
+	"payload": {
+		"type": "action_progress_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": null,
+		"accepted": false,
+		"error": {
+			"code": "invalid_payload",
+			"detail": "payload did not decode"
+		},
+		"run_id": null,
+		"attempt_id": null,
+		"sequence": null,
+		"checkpoint": {
+			"checkpoint_id": "ckpt_0004",
+			"accepted": true,
+			"transfer_id": "tr_ckpt_4"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "checkpoint"
+	}
+}

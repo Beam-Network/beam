@@ -1,0 +1,21 @@
+{
+	"contract": "action-run/v1",
+	"description": "AR recorded the result and every output is transferred: the Worker releases the workspace.",
+	"message_type": "action_result_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_result_ack",
+	"payload": {
+		"type": "action_result_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_res_1",
+		"accepted": true,
+		"error": null,
+		"run_id": "run_01HZY8K3QW",
+		"attempt_id": "att_r0_1",
+		"workspace": {
+			"action": "release"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

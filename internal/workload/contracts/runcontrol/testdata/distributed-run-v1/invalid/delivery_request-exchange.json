@@ -1,0 +1,34 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "A delivery request is a TR transfer only.",
+	"message_type": "delivery_request",
+	"payload": {
+		"transfer_request_id": "trq_d1",
+		"run_id": "drun_7f3a9c",
+		"source": {
+			"from": {
+				"kind": "seat",
+				"seat_id": "seat_client_1",
+				"backend": "external-workers",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+			},
+			"invocation_id": "r12-train-p1-a1",
+			"port": "update"
+		},
+		"to": [
+			{
+				"kind": "seat",
+				"seat_id": "seat_client_7",
+				"backend": "external-workers",
+				"hotkey": "5grwvaef5zxb26fz9rcqpdws57cterhpnehxcpcnohgkutqy"
+			}
+		],
+		"transport": "exchange",
+		"deadline_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "transport"
+	}
+}

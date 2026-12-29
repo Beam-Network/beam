@@ -1,0 +1,258 @@
+{
+  "description": "Signed segment-hash manifests (packager node key). Valid and invalid envelopes as in beam-media-usage-v1.json (invalid: opening or decoding with the shape rules fails, including an init segment not named init_<first 16 hex digits of its sha256>.mp4). verify: VerifySegmentManifest of the named valid manifest against the expected session and package node (the join response's manifest_keys entry; for a recording the live session and the recording packager), rendition, and either the live minimum sequence (page null) or the requested VOD page gives expect (ok, manifest_mismatch, manifest_stale). segments: checking body (hex) under uri against the first valid manifest gives expect.",
+  "invalid": [
+    {
+      "name": "payload-tampered",
+      "description": "Payload changed after signing.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MTcsImlzc3VlZF9hdF9tcyI6MTc5ODc2MTYwMDAwMCwiZW5kZWQiOmZhbHNlLCJ3aW5kb3ciOnsiZmlyc3RfbXNuIjoxMTg2LCJsYXN0X21zbiI6MTIwMX0sInBhZ2UiOm51bGwsImluaXQiOnsidXJpIjoiaW5pdF80Y2IwMGVkZmFmODUxMWUwLm1wNCIsInNoYTI1NiI6IjRjYjAwZWRmYWY4NTExZTA4OWY5ZjYwNmRmMjdkNmEzNTk5MmNlOTVjNjJkODM5YTI1YTRmZTVmZDM1YWFkMmMifSwiZW50cmllcyI6W3sidXJpIjoic2VnXzEyMDAubTRzIiwibXNuIjoxMjAwLCJwYXJ0IjpudWxsLCJzaGEyNTYiOiIyYzBkNzIxMDVlYTJhNDczYjQwOTk1YzBmM2Q1OTJkMmJkNTgyYjEwZDU5ZGY2YWM5ZDQwYWZjNTUzNmNmZWYwIiwiYnl0ZXMiOjIwfSx7InVyaSI6InNlZ18xMjAxLjAubTRzIiwibXNuIjoxMjAxLCJwYXJ0IjowLCJzaGEyNTYiOiI2MjA2Njc3MzI4NGM5N2IyMDhlMjE5NzQ4NzQ3NzE1ZmNiNGE1ODI3ZDYzZDJiY2I3NzIwOGI1NGRhYzhiZWYyIiwiYnl0ZXMiOjE5fSx7InVyaSI6InNlZ18xMjAxLjEubTRzIiwibXNuIjoxMjAxLCJwYXJ0IjoxLCJzaGEyNTYiOiIzNWJkZGUwMWI4MzkyNTIwODUyM2Q0YjkxYTgyMTY1YzY4MmU4YWUyOTA1OGVjMDE2NWE0ZmZhMWMxZTE4NGQ4IiwiYnl0ZXMiOjE5fV19",
+        "signature": "bC9WcpWXtLUlST6j0TTkx6_OkFdLsgNSEI2dilucSQ7VJUPoxr5Vg1g8xJ-LsOcjdwEaY3lxxh0C3107LvIxAA"
+      }
+    },
+    {
+      "name": "other-key",
+      "description": "Signed by another key.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAxfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0XzRjYjAwZWRmYWY4NTExZTAubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9LHsidXJpIjoic2VnXzEyMDEuMC5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjAsInNoYTI1NiI6IjYyMDY2NzczMjg0Yzk3YjIwOGUyMTk3NDg3NDc3MTVmY2I0YTU4MjdkNjNkMmJjYjc3MjA4YjU0ZGFjOGJlZjIiLCJieXRlcyI6MTl9LHsidXJpIjoic2VnXzEyMDEuMS5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjEsInNoYTI1NiI6IjM1YmRkZTAxYjgzOTI1MjA4NTIzZDRiOTFhODIxNjVjNjgyZThhZTI5MDU4ZWMwMTY1YTRmZmExYzFlMTg0ZDgiLCJieXRlcyI6MTl9XX0",
+        "signature": "wDND0-im1w0cQi-OgqSrTYppoHAYa4Ox7wSy0vO5FWXimi9T4OICOXnpC-e5uGkwsr2GgVBF_sZAVpMYW1VuDw"
+      }
+    },
+    {
+      "name": "schema-field",
+      "description": "schema names the other envelope type.",
+      "envelope": {
+        "schema": "beam-media-usage/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAxfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0XzRjYjAwZWRmYWY4NTExZTAubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9LHsidXJpIjoic2VnXzEyMDEuMC5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjAsInNoYTI1NiI6IjYyMDY2NzczMjg0Yzk3YjIwOGUyMTk3NDg3NDc3MTVmY2I0YTU4MjdkNjNkMmJjYjc3MjA4YjU0ZGFjOGJlZjIiLCJieXRlcyI6MTl9LHsidXJpIjoic2VnXzEyMDEuMS5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjEsInNoYTI1NiI6IjM1YmRkZTAxYjgzOTI1MjA4NTIzZDRiOTFhODIxNjVjNjgyZThhZTI5MDU4ZWMwMTY1YTRmZmExYzFlMTg0ZDgiLCJieXRlcyI6MTl9XX0",
+        "signature": "bC9WcpWXtLUlST6j0TTkx6_OkFdLsgNSEI2dilucSQ7VJUPoxr5Vg1g8xJ-LsOcjdwEaY3lxxh0C3107LvIxAA"
+      }
+    },
+    {
+      "name": "cross-schema-signature",
+      "description": "Signed under the other schema's domain, relabelled.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAxfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0XzRjYjAwZWRmYWY4NTExZTAubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9LHsidXJpIjoic2VnXzEyMDEuMC5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjAsInNoYTI1NiI6IjYyMDY2NzczMjg0Yzk3YjIwOGUyMTk3NDg3NDc3MTVmY2I0YTU4MjdkNjNkMmJjYjc3MjA4YjU0ZGFjOGJlZjIiLCJieXRlcyI6MTl9LHsidXJpIjoic2VnXzEyMDEuMS5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjEsInNoYTI1NiI6IjM1YmRkZTAxYjgzOTI1MjA4NTIzZDRiOTFhODIxNjVjNjgyZThhZTI5MDU4ZWMwMTY1YTRmZmExYzFlMTg0ZDgiLCJieXRlcyI6MTl9XX0",
+        "signature": "ArZ4pDZEWdI-EZ9SjorFO8mlPmoiM-cjqL2KSp-yZ-JdQehSFsZ3E89DunymvEB5wA8ASFxX-Bpl3RUrqy5PCg"
+      }
+    },
+    {
+      "name": "padded-signature",
+      "description": "Base64url padding.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAxfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0XzRjYjAwZWRmYWY4NTExZTAubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9LHsidXJpIjoic2VnXzEyMDEuMC5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjAsInNoYTI1NiI6IjYyMDY2NzczMjg0Yzk3YjIwOGUyMTk3NDg3NDc3MTVmY2I0YTU4MjdkNjNkMmJjYjc3MjA4YjU0ZGFjOGJlZjIiLCJieXRlcyI6MTl9LHsidXJpIjoic2VnXzEyMDEuMS5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjEsInNoYTI1NiI6IjM1YmRkZTAxYjgzOTI1MjA4NTIzZDRiOTFhODIxNjVjNjgyZThhZTI5MDU4ZWMwMTY1YTRmZmExYzFlMTg0ZDgiLCJieXRlcyI6MTl9XX0",
+        "signature": "bC9WcpWXtLUlST6j0TTkx6_OkFdLsgNSEI2dilucSQ7VJUPoxr5Vg1g8xJ-LsOcjdwEaY3lxxh0C3107LvIxAA="
+      }
+    },
+    {
+      "name": "entry-outside-window",
+      "description": "Signed, but an entry's msn is beyond window.last_msn.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAwfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0XzRjYjAwZWRmYWY4NTExZTAubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9LHsidXJpIjoic2VnXzEyMDEuMC5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjAsInNoYTI1NiI6IjYyMDY2NzczMjg0Yzk3YjIwOGUyMTk3NDg3NDc3MTVmY2I0YTU4MjdkNjNkMmJjYjc3MjA4YjU0ZGFjOGJlZjIiLCJieXRlcyI6MTl9LHsidXJpIjoic2VnXzEyMDEuMS5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjEsInNoYTI1NiI6IjM1YmRkZTAxYjgzOTI1MjA4NTIzZDRiOTFhODIxNjVjNjgyZThhZTI5MDU4ZWMwMTY1YTRmZmExYzFlMTg0ZDgiLCJieXRlcyI6MTl9XX0",
+        "signature": "-WVWfTUAblVkMP09gu8VeotAPx38nG-sgZ17Qu5ueOfL2ZlMT496cy7mgBDkag3QyUqbzTJMfEs9-hFrC7MGAA"
+      }
+    },
+    {
+      "name": "init-unversioned",
+      "description": "Signed, but the init segment is named init.mp4, not init_<16 hex of its SHA-256>.mp4.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAxfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0Lm1wNCIsInNoYTI1NiI6IjRjYjAwZWRmYWY4NTExZTA4OWY5ZjYwNmRmMjdkNmEzNTk5MmNlOTVjNjJkODM5YTI1YTRmZTVmZDM1YWFkMmMifSwiZW50cmllcyI6W3sidXJpIjoic2VnXzEyMDAubTRzIiwibXNuIjoxMjAwLCJwYXJ0IjpudWxsLCJzaGEyNTYiOiIyYzBkNzIxMDVlYTJhNDczYjQwOTk1YzBmM2Q1OTJkMmJkNTgyYjEwZDU5ZGY2YWM5ZDQwYWZjNTUzNmNmZWYwIiwiYnl0ZXMiOjIwfSx7InVyaSI6InNlZ18xMjAxLjAubTRzIiwibXNuIjoxMjAxLCJwYXJ0IjowLCJzaGEyNTYiOiI2MjA2Njc3MzI4NGM5N2IyMDhlMjE5NzQ4NzQ3NzE1ZmNiNGE1ODI3ZDYzZDJiY2I3NzIwOGI1NGRhYzhiZWYyIiwiYnl0ZXMiOjE5fSx7InVyaSI6InNlZ18xMjAxLjEubTRzIiwibXNuIjoxMjAxLCJwYXJ0IjoxLCJzaGEyNTYiOiIzNWJkZGUwMWI4MzkyNTIwODUyM2Q0YjkxYTgyMTY1YzY4MmU4YWUyOTA1OGVjMDE2NWE0ZmZhMWMxZTE4NGQ4IiwiYnl0ZXMiOjE5fV19",
+        "signature": "msgzOGGDJxUfVy6qdQeABPyNTMpuMdT23yVKVZ9aQcLjqNfos-LR1XloUyGNcT9ahCicmg5ppripCwUaizuzDg"
+      }
+    },
+    {
+      "name": "init-name-hash-mismatch",
+      "description": "Signed, but the init name's version is not the start of its sha256.",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAxfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0X2U2YWFhZDJlZmZkOGMzMzYubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9LHsidXJpIjoic2VnXzEyMDEuMC5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjAsInNoYTI1NiI6IjYyMDY2NzczMjg0Yzk3YjIwOGUyMTk3NDg3NDc3MTVmY2I0YTU4MjdkNjNkMmJjYjc3MjA4YjU0ZGFjOGJlZjIiLCJieXRlcyI6MTl9LHsidXJpIjoic2VnXzEyMDEuMS5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjEsInNoYTI1NiI6IjM1YmRkZTAxYjgzOTI1MjA4NTIzZDRiOTFhODIxNjVjNjgyZThhZTI5MDU4ZWMwMTY1YTRmZmExYzFlMTg0ZDgiLCJieXRlcyI6MTl9XX0",
+        "signature": "or55mQhj2d-mW-K3QvHYExSQpmxhDxOSk8WwjPN4DsvVRlYNNvwn4SDPz7CPu1z2MOTt-C5qaxVGlzuYaemUAw"
+      }
+    }
+  ],
+  "node_key": {
+    "public_key": "MMsOZpF_QBdgLnDCnHGnbtxKTDypdnpXyHLrOulBiTM",
+    "seed": "c68cb23546ebb055aea4032155529f726f78a9ae5cbb79a6a177a374ebd88bea"
+  },
+  "schema": "beam-segment-manifest/v1",
+  "segments": [
+    {
+      "uri": "init_4cb00edfaf8511e0.mp4",
+      "body": "696e6974207365676d656e74206f662037323070",
+      "expect": true
+    },
+    {
+      "uri": "seg_1200.m4s",
+      "body": "7365676d656e742031323030206f662037323070",
+      "expect": true
+    },
+    {
+      "uri": "seg_1201.1.m4s",
+      "body": "7061727420313230312e31206f662037323070",
+      "expect": true
+    },
+    {
+      "uri": "seg_1201.1.m4s",
+      "body": "7061727420313230312e30206f662037323070",
+      "expect": false
+    },
+    {
+      "uri": "seg_1200.m4s",
+      "body": "7365676d656f742031323030206f662037323070",
+      "expect": false
+    },
+    {
+      "uri": "seg_1202.m4s",
+      "body": "7365676d656e742031323030206f662037323070",
+      "expect": false
+    }
+  ],
+  "valid": [
+    {
+      "name": "live-window",
+      "description": "Signed by the node key.",
+      "payload_json": "{\"schema_version\":\"beam-segment-manifest/v1\",\"session_id\":\"msn_test0000000000000000000000\",\"node_id\":\"package-1\",\"rendition_id\":\"720p\",\"topology_epoch\":3,\"sequence\":7,\"issued_at_ms\":1798761600000,\"ended\":false,\"window\":{\"first_msn\":1186,\"last_msn\":1201},\"page\":null,\"init\":{\"uri\":\"init_4cb00edfaf8511e0.mp4\",\"sha256\":\"4cb00edfaf8511e089f9f606df27d6a35992ce95c62d839a25a4fe5fd35aad2c\"},\"entries\":[{\"uri\":\"seg_1200.m4s\",\"msn\":1200,\"part\":null,\"sha256\":\"2c0d72105ea2a473b40995c0f3d592d2bd582b10d59df6ac9d40afc5536cfef0\",\"bytes\":20},{\"uri\":\"seg_1201.0.m4s\",\"msn\":1201,\"part\":0,\"sha256\":\"62066773284c97b208e219748747715fcb4a5827d63d2bcb77208b54dac8bef2\",\"bytes\":19},{\"uri\":\"seg_1201.1.m4s\",\"msn\":1201,\"part\":1,\"sha256\":\"35bdde01b83925208523d4b91a82165c682e8ae29058ec0165a4ffa1c1e184d8\",\"bytes\":19}]}",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6NywiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6ZmFsc2UsIndpbmRvdyI6eyJmaXJzdF9tc24iOjExODYsImxhc3RfbXNuIjoxMjAxfSwicGFnZSI6bnVsbCwiaW5pdCI6eyJ1cmkiOiJpbml0XzRjYjAwZWRmYWY4NTExZTAubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9LHsidXJpIjoic2VnXzEyMDEuMC5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjAsInNoYTI1NiI6IjYyMDY2NzczMjg0Yzk3YjIwOGUyMTk3NDg3NDc3MTVmY2I0YTU4MjdkNjNkMmJjYjc3MjA4YjU0ZGFjOGJlZjIiLCJieXRlcyI6MTl9LHsidXJpIjoic2VnXzEyMDEuMS5tNHMiLCJtc24iOjEyMDEsInBhcnQiOjEsInNoYTI1NiI6IjM1YmRkZTAxYjgzOTI1MjA4NTIzZDRiOTFhODIxNjVjNjgyZThhZTI5MDU4ZWMwMTY1YTRmZmExYzFlMTg0ZDgiLCJieXRlcyI6MTl9XX0",
+        "signature": "bC9WcpWXtLUlST6j0TTkx6_OkFdLsgNSEI2dilucSQ7VJUPoxr5Vg1g8xJ-LsOcjdwEaY3lxxh0C3107LvIxAA"
+      }
+    },
+    {
+      "name": "vod-page",
+      "description": "Signed by the node key.",
+      "payload_json": "{\"schema_version\":\"beam-segment-manifest/v1\",\"session_id\":\"msn_test0000000000000000000000\",\"node_id\":\"package-1\",\"rendition_id\":\"720p\",\"topology_epoch\":3,\"sequence\":9,\"issued_at_ms\":1798761600000,\"ended\":true,\"window\":{\"first_msn\":1024,\"last_msn\":1279},\"page\":{\"index\":4,\"count\":5},\"init\":{\"uri\":\"init_4cb00edfaf8511e0.mp4\",\"sha256\":\"4cb00edfaf8511e089f9f606df27d6a35992ce95c62d839a25a4fe5fd35aad2c\"},\"entries\":[{\"uri\":\"seg_1200.m4s\",\"msn\":1200,\"part\":null,\"sha256\":\"2c0d72105ea2a473b40995c0f3d592d2bd582b10d59df6ac9d40afc5536cfef0\",\"bytes\":20}]}",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6OSwiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJlbmRlZCI6dHJ1ZSwid2luZG93Ijp7ImZpcnN0X21zbiI6MTAyNCwibGFzdF9tc24iOjEyNzl9LCJwYWdlIjp7ImluZGV4Ijo0LCJjb3VudCI6NX0sImluaXQiOnsidXJpIjoiaW5pdF80Y2IwMGVkZmFmODUxMWUwLm1wNCIsInNoYTI1NiI6IjRjYjAwZWRmYWY4NTExZTA4OWY5ZjYwNmRmMjdkNmEzNTk5MmNlOTVjNjJkODM5YTI1YTRmZTVmZDM1YWFkMmMifSwiZW50cmllcyI6W3sidXJpIjoic2VnXzEyMDAubTRzIiwibXNuIjoxMjAwLCJwYXJ0IjpudWxsLCJzaGEyNTYiOiIyYzBkNzIxMDVlYTJhNDczYjQwOTk1YzBmM2Q1OTJkMmJkNTgyYjEwZDU5ZGY2YWM5ZDQwYWZjNTUzNmNmZWYwIiwiYnl0ZXMiOjIwfV19",
+        "signature": "TAKfH9x6lS9___qo2lneqW-pBvIDXW23O117eERDn5nu_LjjnlWhnGI_t0SoFR6fqYwVqLyNASa1MVsMy5ftCA"
+      }
+    },
+    {
+      "name": "page-not-ended",
+      "description": "Signed by the node key.",
+      "payload_json": "{\"schema_version\":\"beam-segment-manifest/v1\",\"session_id\":\"msn_test0000000000000000000000\",\"node_id\":\"package-1\",\"rendition_id\":\"720p\",\"topology_epoch\":3,\"sequence\":10,\"issued_at_ms\":1798761600000,\"ended\":false,\"window\":{\"first_msn\":1024,\"last_msn\":1279},\"page\":{\"index\":4,\"count\":5},\"init\":{\"uri\":\"init_4cb00edfaf8511e0.mp4\",\"sha256\":\"4cb00edfaf8511e089f9f606df27d6a35992ce95c62d839a25a4fe5fd35aad2c\"},\"entries\":[{\"uri\":\"seg_1200.m4s\",\"msn\":1200,\"part\":null,\"sha256\":\"2c0d72105ea2a473b40995c0f3d592d2bd582b10d59df6ac9d40afc5536cfef0\",\"bytes\":20}]}",
+      "envelope": {
+        "schema": "beam-segment-manifest/v1",
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6ImJlYW0tc2VnbWVudC1tYW5pZmVzdC92MSIsInNlc3Npb25faWQiOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJub2RlX2lkIjoicGFja2FnZS0xIiwicmVuZGl0aW9uX2lkIjoiNzIwcCIsInRvcG9sb2d5X2Vwb2NoIjozLCJzZXF1ZW5jZSI6MTAsImlzc3VlZF9hdF9tcyI6MTc5ODc2MTYwMDAwMCwiZW5kZWQiOmZhbHNlLCJ3aW5kb3ciOnsiZmlyc3RfbXNuIjoxMDI0LCJsYXN0X21zbiI6MTI3OX0sInBhZ2UiOnsiaW5kZXgiOjQsImNvdW50Ijo1fSwiaW5pdCI6eyJ1cmkiOiJpbml0XzRjYjAwZWRmYWY4NTExZTAubXA0Iiwic2hhMjU2IjoiNGNiMDBlZGZhZjg1MTFlMDg5ZjlmNjA2ZGYyN2Q2YTM1OTkyY2U5NWM2MmQ4MzlhMjVhNGZlNWZkMzVhYWQyYyJ9LCJlbnRyaWVzIjpbeyJ1cmkiOiJzZWdfMTIwMC5tNHMiLCJtc24iOjEyMDAsInBhcnQiOm51bGwsInNoYTI1NiI6IjJjMGQ3MjEwNWVhMmE0NzNiNDA5OTVjMGYzZDU5MmQyYmQ1ODJiMTBkNTlkZjZhYzlkNDBhZmM1NTM2Y2ZlZjAiLCJieXRlcyI6MjB9XX0",
+        "signature": "E3Rloro6YeD9LNYamHsU6rPkYZNhPQ_CCR2PbnXUiiyup3diS92Q3nXVJ1pmN9uQgVklZdKPSBbiK4ZZeZRMDQ"
+      }
+    }
+  ],
+  "verify": [
+    {
+      "name": "fresh",
+      "manifest": "live-window",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 7,
+      "page": null,
+      "expect": "ok"
+    },
+    {
+      "name": "stale",
+      "manifest": "live-window",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 8,
+      "page": null,
+      "expect": "manifest_stale"
+    },
+    {
+      "name": "other-rendition",
+      "manifest": "live-window",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "1080p",
+      "node_id": "package-1",
+      "min_sequence": 0,
+      "page": null,
+      "expect": "manifest_mismatch"
+    },
+    {
+      "name": "other-session",
+      "manifest": "live-window",
+      "session_id": "msn_other000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 0,
+      "page": null,
+      "expect": "manifest_mismatch"
+    },
+    {
+      "name": "other-packager",
+      "manifest": "live-window",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-2",
+      "min_sequence": 0,
+      "page": null,
+      "expect": "manifest_mismatch"
+    },
+    {
+      "name": "vod-page",
+      "manifest": "vod-page",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 0,
+      "page": 4,
+      "expect": "ok"
+    },
+    {
+      "name": "vod-seek-back",
+      "manifest": "vod-page",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 100,
+      "page": 4,
+      "expect": "ok"
+    },
+    {
+      "name": "vod-other-page",
+      "manifest": "vod-page",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 0,
+      "page": 3,
+      "expect": "manifest_mismatch"
+    },
+    {
+      "name": "vod-page-not-ended",
+      "manifest": "page-not-ended",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 0,
+      "page": 4,
+      "expect": "manifest_mismatch"
+    },
+    {
+      "name": "live-expected-got-page",
+      "manifest": "vod-page",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 0,
+      "page": null,
+      "expect": "manifest_mismatch"
+    },
+    {
+      "name": "page-expected-got-live",
+      "manifest": "live-window",
+      "session_id": "msn_test0000000000000000000000",
+      "rendition_id": "720p",
+      "node_id": "package-1",
+      "min_sequence": 0,
+      "page": 0,
+      "expect": "manifest_mismatch"
+    }
+  ]
+}

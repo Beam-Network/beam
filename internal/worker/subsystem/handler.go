@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Beam-Network/beam/internal/registryauth"
+	"github.com/Beam-Network/beam/internal/worker/planeapi"
 	workloadcheckpoint "github.com/Beam-Network/beam/internal/workload/checkpoint"
 	"github.com/Beam-Network/beam/internal/workload/delivery"
 	"github.com/Beam-Network/beam/internal/workload/domain"
@@ -26,9 +28,6 @@ var ErrProcessExited = errors.New("Worker subsystem process exited abnormally")
 
 type commandFactory func(context.Context, domain.Kind, string) (*exec.Cmd, error)
 
-// ProcessHandler validates in the control process and executes in a fresh,
-// specialized subprocess. A crash is contained to the workload and recovery
-// starts another subprocess from the last durable checkpoint.
 type ProcessHandler struct {
 	delegate runtime.Handler
 	config   Config
@@ -46,6 +45,10 @@ func NewProcessHandler(delegate runtime.Handler, config Config) (*ProcessHandler
 	return &ProcessHandler{delegate: delegate, config: config, command: func(ctx context.Context, kind domain.Kind, encoded string) (*exec.Cmd, error) {
 		command := exec.CommandContext(ctx, executable, "subsystem", "--kind", string(kind))
 		command.Env = append(sanitizedEnvironment(), ConfigEnvironment+"="+encoded)
+		if config.RegistryAuthInline != "" && kind == domain.KindRunSeat {
+
+			command.Env = append(command.Env, registryauth.Environment+"="+config.RegistryAuthInline)
+		}
 		command.Cancel = func() error {
 			if command.Process == nil {
 				return os.ErrProcessDone
@@ -53,6 +56,7 @@ func NewProcessHandler(delegate runtime.Handler, config Config) (*ProcessHandler
 			return command.Process.Signal(syscall.SIGTERM)
 		}
 		command.WaitDelay = 5 * time.Second
+		dieWithParent(command)
 		return command, nil
 	}}, nil
 }
@@ -70,6 +74,7 @@ func (h *ProcessHandler) Execute(ctx context.Context, spec domain.Spec) (domain.
 		workloadprogress.Report(ctx, map[string]string{
 			"phase": "subsystem_restarting", "kind": string(h.Kind()), "attempt": fmt.Sprint(attempt + 1),
 		})
+
 		ctx = delivery.WithResumed(ctx)
 	}
 	return domain.Result{}, ErrProcessExited
@@ -99,38 +104,9 @@ func (h *ProcessHandler) executeOnce(ctx context.Context, spec domain.Spec) (dom
 	if err := command.Start(); err != nil {
 		return domain.Result{}, fmt.Errorf("start %s subsystem: %w", h.Kind(), err)
 	}
-	var result *domain.Result
-	var executionError error
-	streamErr := decodeEvents(stdout, func(event Event) error {
-		switch event.Type {
-		case "progress":
-			workloadprogress.Report(ctx, event.Progress)
-		case "checkpoint":
-			if event.Checkpoint == nil {
-				return errors.New("subsystem emitted an empty checkpoint")
-			}
-			if err := workloadcheckpoint.Apply(ctx, *event.Checkpoint); err != nil {
-				return err
-			}
-		case "result":
-			if event.Result == nil {
-				return errors.New("subsystem emitted an empty result")
-			}
-			copy := *event.Result
-			result = &copy
-			if event.Error != "" {
-				executionError = errors.New(event.Error)
-			}
-		case "error":
-			if event.Error == "" {
-				return errors.New("subsystem emitted an unspecified error")
-			}
-			executionError = errors.New(event.Error)
-		default:
-			return fmt.Errorf("unknown subsystem event %q", event.Type)
-		}
-		return nil
-	})
+
+	collector := planeapi.Collector{Source: "subsystem"}
+	streamErr := decodeEvents(stdout, func(event Event) error { return collector.Apply(ctx, event) })
 	waitErr := command.Wait()
 	if streamErr != nil {
 		return domain.Result{}, streamErr
@@ -145,6 +121,7 @@ func (h *ProcessHandler) executeOnce(ctx context.Context, spec domain.Spec) (dom
 		}
 		return domain.Result{}, fmt.Errorf("%w: %s: %v", ErrProcessExited, h.Kind(), waitErr)
 	}
+	result, executionError := collector.Outcome()
 	if result == nil {
 		if executionError != nil {
 			return domain.Result{}, executionError

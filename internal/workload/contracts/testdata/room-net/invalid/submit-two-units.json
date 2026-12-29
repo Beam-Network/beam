@@ -1,0 +1,40 @@
+{
+  "schema": "room.net",
+  "message": "room_workload_submit",
+  "description": "A relay takes one unit of room.net.direct.v1.",
+  "payload": {
+    "type": "room_workload_submit",
+    "schema_version": "room-workload/v1",
+    "kind": "room.net",
+    "workload_id": "rnet_0f3a9c2b7d14e6a8",
+    "idempotency_key": "rnet_0f3a9c2b7d14e6a8",
+    "room_id": "btr_room_7f3a9c2b",
+    "channel_id": "btr_channel_net7f3a",
+    "source_member_id": "btr_member_alice7f3a",
+    "targets": [
+      {
+        "member_id": "btr_member_bob9c2b"
+      }
+    ],
+    "authorization_epoch": 40,
+    "plan_epoch": 7,
+    "required_capacity": {
+      "capability": "room.net.direct.v1",
+      "units": 2
+    },
+    "expires_at": "2027-01-01T01:00:00Z",
+    "details": {
+      "session_id": "rnet_0f3a9c2b7d14e6a8",
+      "protocol": "net-datagram/v1",
+      "heartbeat_timeout_ms": 30000,
+      "member_regions": [
+        "weur",
+        "enam"
+      ]
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "required_capacity.units"
+  }
+}

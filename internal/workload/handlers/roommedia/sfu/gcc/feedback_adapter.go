@@ -89,20 +89,20 @@ func (f *feedbackAdapter) unpackStatusVectorChunk(
 		var arrival time.Time
 		if symbol == rtcp.TypeTCCPacketReceivedSmallDelta || symbol == rtcp.TypeTCCPacketReceivedLargeDelta {
 			if len(deltas)-1 < deltaIndex {
-				return deltaIndex, refTime, uint16(len(symbols)), acks, errInvalidFeedback
+				return deltaIndex, refTime, uint16(len(symbols)), acks, errInvalidFeedback //nolint:gosec // G115
 			}
 			refTime = refTime.Add(time.Duration(deltas[deltaIndex].Delta) * time.Microsecond)
 			arrival = refTime
 			deltaIndex++
 		}
 
-		if ack, ok := f.history.get(start + uint16(i)); ok {
+		if ack, ok := f.history.get(start + uint16(i)); ok { //nolint:gosec // G115
 			ack.Arrival = arrival
 			acks = append(acks, ack)
 		}
 	}
 
-	return deltaIndex, refTime, uint16(len(symbols)), acks, nil
+	return deltaIndex, refTime, uint16(len(symbols)), acks, nil //nolint:gosec // G115
 }
 
 func (f *feedbackAdapter) onTransportCCFeedback(feedback *rtcp.TransportLayerCC) ([]acknowledgment, error) {
@@ -113,11 +113,13 @@ func (f *feedbackAdapter) onTransportCCFeedback(feedback *rtcp.TransportLayerCC)
 	index := feedback.BaseSequenceNumber
 	referenceTime := int64(feedback.ReferenceTime & 0xffffff)
 	if f.referenceTimeInitialized {
+
 		delta := (referenceTime-f.referenceTime+(1<<23))&0xffffff - (1 << 23)
 		referenceTime = f.referenceTime + delta
 	}
 	refTime := time.Time{}.Add(time.Duration(referenceTime) * 64 * time.Millisecond)
 	recvDeltas := feedback.RecvDeltas
+
 	remaining := feedback.PacketStatusCount
 
 	for _, chunk := range feedback.PacketChunks {

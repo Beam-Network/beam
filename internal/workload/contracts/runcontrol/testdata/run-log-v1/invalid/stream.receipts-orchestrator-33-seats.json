@@ -1,0 +1,402 @@
+{
+	"contract": "run-log/v1",
+	"description": "An orchestrator batches at most 32 seats per entry.",
+	"message_type": "stream.receipts",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stream_receipts",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_stage_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-12T12:00:00Z",
+		"kind": "stream.receipts",
+		"payload": {
+			"seat_id": "seat_stage_1",
+			"round": 12,
+			"lanes": [
+				{
+					"seat_id": "seat_stage_1",
+					"lane": "fwd",
+					"peer": "seat_worker_1",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_1",
+					"lane": "fwd",
+					"peer": "seat_worker_2",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_2",
+					"lane": "fwd",
+					"peer": "seat_worker_3",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_3",
+					"lane": "fwd",
+					"peer": "seat_worker_4",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_4",
+					"lane": "fwd",
+					"peer": "seat_worker_5",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_5",
+					"lane": "fwd",
+					"peer": "seat_worker_6",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_6",
+					"lane": "fwd",
+					"peer": "seat_worker_7",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_7",
+					"lane": "fwd",
+					"peer": "seat_worker_8",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_8",
+					"lane": "fwd",
+					"peer": "seat_worker_9",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_9",
+					"lane": "fwd",
+					"peer": "seat_worker_10",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_10",
+					"lane": "fwd",
+					"peer": "seat_worker_11",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_11",
+					"lane": "fwd",
+					"peer": "seat_worker_12",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_12",
+					"lane": "fwd",
+					"peer": "seat_worker_13",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_13",
+					"lane": "fwd",
+					"peer": "seat_worker_14",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_14",
+					"lane": "fwd",
+					"peer": "seat_worker_15",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_15",
+					"lane": "fwd",
+					"peer": "seat_worker_16",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_16",
+					"lane": "fwd",
+					"peer": "seat_worker_17",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_17",
+					"lane": "fwd",
+					"peer": "seat_worker_18",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_18",
+					"lane": "fwd",
+					"peer": "seat_worker_19",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_19",
+					"lane": "fwd",
+					"peer": "seat_worker_20",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_20",
+					"lane": "fwd",
+					"peer": "seat_worker_21",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_21",
+					"lane": "fwd",
+					"peer": "seat_worker_22",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_22",
+					"lane": "fwd",
+					"peer": "seat_worker_23",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_23",
+					"lane": "fwd",
+					"peer": "seat_worker_24",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_24",
+					"lane": "fwd",
+					"peer": "seat_worker_25",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_25",
+					"lane": "fwd",
+					"peer": "seat_worker_26",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_26",
+					"lane": "fwd",
+					"peer": "seat_worker_27",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_27",
+					"lane": "fwd",
+					"peer": "seat_worker_28",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_28",
+					"lane": "fwd",
+					"peer": "seat_worker_29",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_29",
+					"lane": "fwd",
+					"peer": "seat_worker_30",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_30",
+					"lane": "fwd",
+					"peer": "seat_worker_31",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_31",
+					"lane": "fwd",
+					"peer": "seat_worker_32",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				},
+				{
+					"seat_id": "seat_worker_32",
+					"lane": "fwd",
+					"peer": "seat_worker_33",
+					"dir": "out",
+					"frames": 1,
+					"bytes": 16777216,
+					"units": 4,
+					"lost": 0,
+					"chain_head": "7777777777777777777777777777777777777777777777777777777777777777"
+				}
+			],
+			"batch": {
+				"merkle_root": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+				"artifact": {
+					"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+					"size_bytes": 8192,
+					"media_type": "application/octet-stream"
+				}
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.lanes"
+	}
+}

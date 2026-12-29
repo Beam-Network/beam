@@ -1,0 +1,37 @@
+{
+	"contract": "run-log/v1",
+	"description": "A round step occurrence numbers its round from 1.",
+	"message_type": "step.opened",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_step_opened",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "step.opened",
+		"payload": {
+			"phase": "round",
+			"round": 0,
+			"step_id": "aggregate",
+			"epoch": 1,
+			"expected": {
+				"count": 8,
+				"digest": "5555555555555555555555555555555555555555555555555555555555555555"
+			},
+			"deadline_at": "2026-10-31T12:01:00Z",
+			"base_versions": {
+				"model": 2
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.round"
+	}
+}

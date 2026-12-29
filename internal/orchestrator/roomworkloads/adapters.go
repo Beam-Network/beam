@@ -81,9 +81,17 @@ func (s progressSink[T, R]) DeliverRoomWorkloadProgress(ctx context.Context, val
 			value.Details = encoded
 		}
 	case domain.KindRoomStream:
-		// StreamStrategy.ValidateProgress has checked the runtime against the
-		// attempt; a runtime-only report is an announcement, not progress.
+
 		var details contracts.StreamProgressDetails
+		if err := json.Unmarshal(value.Details, &details); err != nil {
+			return err
+		}
+		if details.Runtime != nil {
+			return announceRuntime(ctx, sink, value, details.Runtime)
+		}
+	case domain.KindRoomNet:
+
+		var details contracts.NetProgressDetails
 		if err := json.Unmarshal(value.Details, &details); err != nil {
 			return err
 		}
@@ -139,6 +147,37 @@ func (m *Manager) resultStatus(value contracts.RoomGenericResult) resultStatus {
 		status = m.streamResultStatus(status, value)
 	case domain.KindRoomMedia:
 		status = mediaResultStatus(status, value.Details)
+	case domain.KindRoomNet:
+		status = m.netResultStatus(status, value)
+	}
+	return status
+}
+
+func (m *Manager) netResultStatus(status resultStatus, value contracts.RoomGenericResult) resultStatus {
+	var result contracts.NetResultDetails
+	_ = json.Unmarshal(value.Details, &result)
+	status.details = contracts.NetStatusDetails{RoomNetCounters: result.RoomNetCounters, Worker: result.RoomNetCounters}
+	dropped := false
+	for _, target := range result.Targets {
+		destination := streamDestinationState(target.State)
+		dropped = dropped || destination == contracts.DestinationDropped
+		status.destinations = append(status.destinations, contracts.RoomDestinationStatusWire{
+			TargetMemberID: target.TargetMemberID, Status: destination, Reason: target.Reason})
+	}
+	if len(result.Targets) == 0 {
+		if record, ok := recordForIdentity(m.net, value.Identity); ok {
+			for _, target := range record.Definition.Workload.Targets {
+				status.destinations = append(status.destinations, contracts.RoomDestinationStatusWire{TargetMemberID: target.MemberID,
+					Status: contracts.DestinationFailed, Reason: truncatedReason(result.TerminalReason)})
+			}
+		}
+	}
+	switch {
+	case status.state != contracts.RoomCompleted:
+	case result.TerminalReason == contracts.RoomNetEnded && dropped:
+		status.state = contracts.RoomPartial
+	default:
+		status.state = terminalState(status.state, result.TerminalReason)
 	}
 	return status
 }
@@ -230,7 +269,6 @@ func (m *Manager) streamResultStatus(status resultStatus, value contracts.RoomGe
 	return status
 }
 
-// streamDestinationState maps a Worker stream target state to its destination.
 func streamDestinationState(state string) contracts.RoomDestinationState {
 	switch state {
 	case contracts.RoomStreamTargetJoining:

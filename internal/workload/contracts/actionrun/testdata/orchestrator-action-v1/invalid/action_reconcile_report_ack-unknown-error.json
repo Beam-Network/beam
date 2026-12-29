@@ -1,0 +1,22 @@
+{
+	"contract": "action-run/v1",
+	"description": "Ack error codes are closed.",
+	"message_type": "action_reconcile_report_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_reconcile_report_ack",
+	"payload": {
+		"type": "action_reconcile_report_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_rr_1",
+		"accepted": false,
+		"error": {
+			"code": "try_again",
+			"detail": null
+		},
+		"page": 1
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "error.code"
+	}
+}

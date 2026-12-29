@@ -7,8 +7,12 @@ import (
 	"os"
 	"time"
 
+	"github.com/Beam-Network/beam/internal/registryauth"
+	computehost "github.com/Beam-Network/beam/internal/worker/planes/compute/host"
+	computelanes "github.com/Beam-Network/beam/internal/worker/planes/compute/lanes"
+	computeseat "github.com/Beam-Network/beam/internal/worker/planes/compute/seat"
+	computeserve "github.com/Beam-Network/beam/internal/worker/planes/compute/serve"
 	"github.com/Beam-Network/beam/internal/workload/domain"
-	actionhandler "github.com/Beam-Network/beam/internal/workload/handlers/action"
 	distributionhandler "github.com/Beam-Network/beam/internal/workload/handlers/distribution"
 	roomhandler "github.com/Beam-Network/beam/internal/workload/handlers/room"
 	roommediahandler "github.com/Beam-Network/beam/internal/workload/handlers/roommedia"
@@ -19,10 +23,8 @@ import (
 )
 
 type Config struct {
-	ActionRoot                string        `json:"action_root,omitempty"`
 	ActionCache               string        `json:"action_cache,omitempty"`
 	ActionScratch             string        `json:"action_scratch,omitempty"`
-	ActionNodeBinary          string        `json:"action_node_binary,omitempty"`
 	ActionOCIBinary           string        `json:"action_oci_binary,omitempty"`
 	ActionWasmtime            string        `json:"action_wasmtime,omitempty"`
 	ActionPermissions         []string      `json:"action_permissions,omitempty"`
@@ -35,7 +37,6 @@ type Config struct {
 	ActionOutputLimitBytes    int64         `json:"action_output_limit_bytes,omitempty"`
 	ActionMaximumBytes        int64         `json:"action_maximum_bytes,omitempty"`
 	RequirePublisherSignature bool          `json:"require_publisher_signature"`
-	AllowLegacyNode           bool          `json:"allow_legacy_node"`
 	AllowPublicListeners      bool          `json:"allow_public_listeners"`
 	ControlAddress            string        `json:"control_address,omitempty"`
 	ControlToken              string        `json:"control_token,omitempty"`
@@ -50,6 +51,20 @@ type Config struct {
 	MediaTURNUsernamePrefix   string        `json:"media_turn_username_prefix,omitempty"`
 	MediaMaxViewers           int           `json:"media_max_viewers,omitempty"`
 	MediaWebRTCEnabled        bool          `json:"media_webrtc_enabled,omitempty"`
+	ActionGPUCount            int64         `json:"action_gpu_count,omitempty"`
+	ActionGPULockDirectory    string        `json:"action_gpu_lock_directory,omitempty"`
+	ActionMaxPids             int64         `json:"action_max_pids,omitempty"`
+	ActionRuntimeUnsigned     bool          `json:"action_runtime_unsigned,omitempty"`
+
+	ServeSeats bool `json:"serve_seats,omitempty"`
+
+	ActionRegistryAuthFile string `json:"action_registry_auth_file,omitempty"`
+
+	RegistryAuthInline string `json:"-"`
+
+	ServeModelCacheBytes        int64  `json:"serve_model_cache_bytes,omitempty"`
+	ServePrefetch               string `json:"serve_prefetch,omitempty"`
+	ServePrefetchBytesPerSecond int64  `json:"serve_prefetch_bytes_per_second,omitempty"`
 }
 
 func (c Config) ForKind(kind domain.Kind) Config {
@@ -59,17 +74,33 @@ func (c Config) ForKind(kind domain.Kind) Config {
 	case domain.KindTransferMultipart, domain.KindTransferSourceDigest, domain.KindRoomDatagram,
 		domain.KindRoomMessage, domain.KindRoomCommand:
 		return Config{}
-	case domain.KindActionExecute:
-		return Config{
-			ActionRoot: c.ActionRoot, ActionCache: c.ActionCache, ActionScratch: c.ActionScratch,
-			ActionNodeBinary: c.ActionNodeBinary, ActionOCIBinary: c.ActionOCIBinary, ActionWasmtime: c.ActionWasmtime,
+	case domain.KindRunSeat:
+		config := Config{
+			ActionCache: c.ActionCache, ActionScratch: c.ActionScratch,
+			ActionOCIBinary: c.ActionOCIBinary, ActionWasmtime: c.ActionWasmtime,
 			ActionPermissions: c.ActionPermissions, ActionHostRPCMethods: c.ActionHostRPCMethods,
 			ActionRegistryHosts: c.ActionRegistryHosts, ActionControlHosts: c.ActionControlHosts,
 			ActionPublisherKeys: c.ActionPublisherKeys, ActionMaximumTimeout: c.ActionMaximumTimeout,
 			ActionMemoryLimitMB: c.ActionMemoryLimitMB, ActionOutputLimitBytes: c.ActionOutputLimitBytes,
 			ActionMaximumBytes: c.ActionMaximumBytes, RequirePublisherSignature: c.RequirePublisherSignature,
-			AllowLegacyNode: c.AllowLegacyNode,
+			ActionGPUCount:         c.ActionGPUCount,
+			ActionGPULockDirectory: c.ActionGPULockDirectory,
+			ActionMaxPids:          c.ActionMaxPids,
+			ActionRuntimeUnsigned:  c.ActionRuntimeUnsigned,
+			ServeSeats:             c.ServeSeats,
+			ServeModelCacheBytes:   c.ServeModelCacheBytes,
+			ServePrefetch:          c.ServePrefetch,
+
+			ServePrefetchBytesPerSecond: c.ServePrefetchBytesPerSecond,
 		}
+		config.ActionRegistryAuthFile = c.ActionRegistryAuthFile
+		if kind == domain.KindRunSeat {
+
+			config.ControlAddress, config.ControlToken = c.ControlAddress, c.ControlToken
+		}
+		return config
+	case domain.KindRunSignal:
+		return Config{ActionScratch: c.ActionScratch}
 	case domain.KindTunnelHTTP, domain.KindTunnelTCP:
 		return Config{AllowPublicListeners: c.AllowPublicListeners}
 	case domain.KindRoomMedia:
@@ -112,17 +143,37 @@ func BuildHandler(kind domain.Kind, config Config) (runtime.Handler, error) {
 			return nil, err
 		}
 		return distributionhandler.NewHandler(func() distributionhandler.Transport { return transport }, nil), nil
-	case domain.KindActionExecute:
-		return actionhandler.NewHandler(actionhandler.Config{
-			ActionRoot: config.ActionRoot, CacheRoot: config.ActionCache, ScratchRoot: config.ActionScratch,
-			NodeBinary: config.ActionNodeBinary, OCIBinary: config.ActionOCIBinary, WasmtimeBinary: config.ActionWasmtime,
-			AllowedPermissions: config.ActionPermissions, AllowedHostRPCMethods: config.ActionHostRPCMethods,
-			RegistryHosts: config.ActionRegistryHosts, ControlHosts: config.ActionControlHosts,
-			TrustedPublisherKeys: config.ActionPublisherKeys, MaximumTimeout: config.ActionMaximumTimeout,
-			MemoryLimitMB: config.ActionMemoryLimitMB, OutputLimitBytes: config.ActionOutputLimitBytes,
-			MaximumActionBytes: config.ActionMaximumBytes, RequirePublisherSignature: config.RequirePublisherSignature,
-			AllowLegacyNode: config.AllowLegacyNode,
-		})
+	case domain.KindRunSeat:
+		transport, err := newCircuitTransport(config.ControlAddress, config.ControlToken)
+		if err != nil {
+			return nil, err
+		}
+		lanes, err := newRunLanes(config.ControlAddress, config.ControlToken)
+		if err != nil {
+			return nil, err
+		}
+
+		registryAuth, err := registryauth.Load(config.ActionRegistryAuthFile, os.Getenv(registryauth.Environment))
+		if err != nil {
+			return nil, err
+		}
+
+		_ = os.Unsetenv(registryauth.Environment)
+		seatActionConfig := ActionConfig(config)
+		seatActionConfig.RegistryAuth = registryAuth
+		seatConfig := computeseat.SeatConfig{Config: seatActionConfig,
+			Transport: func() computeseat.ExchangeTransport { return transport },
+			Lanes:     func() computelanes.LaneHost { return lanes }}
+		if config.ServeSeats {
+			mounts, err := newServeMounts(config.ControlAddress, config.ControlToken)
+			if err != nil {
+				return nil, err
+			}
+			seatConfig.ServeMounts = func() computeserve.ServeMounter { return mounts }
+		}
+		return computeseat.NewSeatHandler(seatConfig)
+	case domain.KindRunSignal:
+		return computeseat.NewSignalHandler(config.ActionScratch), nil
 	case domain.KindTunnelHTTP:
 		return tunnelhandler.NewHTTPHandler(tunnelhandler.Config{AllowPublicListeners: config.AllowPublicListeners}), nil
 	case domain.KindTunnelTCP:
@@ -144,5 +195,25 @@ func BuildHandler(kind domain.Kind, config Config) (runtime.Handler, error) {
 		return roomworkloadhandlers.NewCommandHandler(nil), nil
 	default:
 		return nil, errors.New("workload kind has no isolated subsystem implementation")
+	}
+}
+
+func ActionConfig(config Config) computehost.Config {
+	return computehost.Config{
+		CacheRoot: config.ActionCache, ScratchRoot: config.ActionScratch,
+		OCIBinary: config.ActionOCIBinary, WasmtimeBinary: config.ActionWasmtime,
+		AllowedPermissions: config.ActionPermissions, AllowedHostRPCMethods: config.ActionHostRPCMethods,
+		RegistryHosts: config.ActionRegistryHosts, ControlHosts: config.ActionControlHosts,
+		TrustedPublisherKeys: config.ActionPublisherKeys, MaximumTimeout: config.ActionMaximumTimeout,
+		MemoryLimitMB: config.ActionMemoryLimitMB, OutputLimitBytes: config.ActionOutputLimitBytes,
+		MaximumActionBytes: config.ActionMaximumBytes, RequirePublisherSignature: config.RequirePublisherSignature,
+		GPUCount:              config.ActionGPUCount,
+		GPULockDirectory:      config.ActionGPULockDirectory,
+		MaxPids:               config.ActionMaxPids,
+		ActionRuntimeUnsigned: config.ActionRuntimeUnsigned,
+		ModelCacheBytes:       config.ServeModelCacheBytes,
+		ModelPrefetch:         config.ServePrefetch,
+
+		ModelPrefetchBytesPerSecond: config.ServePrefetchBytesPerSecond,
 	}
 }

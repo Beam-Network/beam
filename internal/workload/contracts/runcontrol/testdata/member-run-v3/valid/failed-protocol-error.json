@@ -1,0 +1,14 @@
+{
+	"contract": "member-run/v3",
+	"description": "The program failed.",
+	"message_type": "failed",
+	"direction": "program",
+	"payload": {
+		"type": "failed",
+		"code": "program_protocol_error",
+		"message": "unexpected frame"
+	},
+	"expect": {
+		"valid": true
+	}
+}

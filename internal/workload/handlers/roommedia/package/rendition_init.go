@@ -65,6 +65,7 @@ func (r *rendition) setInit(data []byte) error {
 		r.drain(true)
 	}
 	if open := r.current(); open != nil {
+
 		if len(open.parts) > 0 {
 			r.complete(open)
 		} else {

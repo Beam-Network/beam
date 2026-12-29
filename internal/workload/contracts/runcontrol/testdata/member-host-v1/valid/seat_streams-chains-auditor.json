@@ -1,0 +1,48 @@
+{
+	"contract": "member-host/v1",
+	"description": "The epoch-3 directory after a replacement, sent to the auditor seat: Worker seats carry an opaque orchestrator label.",
+	"message_type": "seat_streams",
+	"payload": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_2",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_audit_0",
+		"epoch": 3,
+		"directory": {
+			"sha256": "44639115de06a024e7bcf7ed2062193e2141914cf427231bd564f80ad1ac42dc",
+			"size_bytes": 947,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/44639115de06a024e7bcf7ed2062193e2141914cf427231bd564f80ad1ac42dc?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": [
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 3,
+				"lane": "tap",
+				"from_seat": "seat_stage_1b",
+				"to_seat": "seat_audit_0",
+				"carrier": "worker-tls",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "6FEsXxQzu5vM8xWQ2e/IWLtTKcc4U7Y+sJNBbA3poxY5vPYQ4t07t9WzyvbUO0mdo5gABsEIEgLOwoLTvUJyCQ=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 3,
+				"lane": "tap",
+				"from_seat": "seat_stage_3",
+				"to_seat": "seat_audit_0",
+				"carrier": "worker-tls",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "4EAjzcMlyjSHmkcDfAM2IjMUKNCQ4sl/cg9tYZVkY82XE1zZ+r89VtpAzHl/BR+GcC7jB68NWzRO0iJKAsBqBA=="
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

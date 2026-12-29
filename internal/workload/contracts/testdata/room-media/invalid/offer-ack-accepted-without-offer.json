@@ -1,0 +1,13 @@
+{
+  "schema": "room.media",
+  "message": "media_node_offer_request_ack",
+  "description": "An accepted offer request carries the fresh offer.",
+  "payload": {
+    "type": "media_node_offer_request_ack",
+    "accepted": true
+  },
+  "expect": {
+    "valid": false,
+    "path": "offer"
+  }
+}

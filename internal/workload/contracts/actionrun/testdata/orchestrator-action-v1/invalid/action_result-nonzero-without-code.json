@@ -1,0 +1,45 @@
+{
+	"contract": "action-run/v1",
+	"description": "action_exit_nonzero carries the exit code.",
+	"message_type": "action_result",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_result",
+	"payload": {
+		"type": "action_result",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_res_1",
+		"run_id": "run_01HZY8K3QW",
+		"execution_id": "run_01HZY8K3QW_r0",
+		"attempt_id": "att_r0_1",
+		"rank": 0,
+		"worker_id": "worker-gpu-0",
+		"status": "failed",
+		"finished_at": "2026-10-29T14:05:00Z",
+		"exit_code": null,
+		"failure": {
+			"code": "action_exit_nonzero",
+			"detail": null,
+			"retryable": false
+		},
+		"outputs": [
+			{
+				"name": "final-model",
+				"path": "outputs/final.safetensors",
+				"size_bytes": 16106127360,
+				"sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+			}
+		],
+		"log_tail": "round 10/10 done",
+		"usage": {
+			"wall_seconds": 3605.2,
+			"cpu_seconds": 21000,
+			"gpu_seconds": 7210.4,
+			"exchange_bytes_sent": 10737418240,
+			"exchange_bytes_received": 21474836480
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "exit_code"
+	}
+}

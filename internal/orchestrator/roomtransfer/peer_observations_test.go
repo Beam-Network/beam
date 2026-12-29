@@ -49,6 +49,7 @@ func TestRoomResultCarriesLaneBoundPeerObservations(t *testing.T) {
 		domain.Result{State: domain.StateCompleted, Outputs: map[string]string{"peer_observations": string(encoded)}}); err != nil {
 		t.Fatal(err)
 	}
+
 	if err := service.DeliverResult(context.Background(), dispatch.Record{WorkloadKey: laneB.WorkloadKey},
 		domain.Result{State: domain.StateCompleted, Outputs: map[string]string{"peer_observations": "{"}}); err != nil {
 		t.Fatal(err)
@@ -75,33 +76,24 @@ func TestRoomResultCarriesLaneBoundPeerObservations(t *testing.T) {
 func TestRoomCheckpointCarriesLaneBoundPeerObservations(t *testing.T) {
 	now := time.Now().UTC()
 	store := NewMemoryStore()
-	service, err := NewService(Config{Now: func() time.Time { return now }}, testDispatcher(t, now, &testControl{}), store)
-	if err != nil {
-		t.Fatal(err)
-	}
-	service.RegisterProvisioner(newTestProvisioner(t, now))
-	sink := &testRoomSink{}
+	service, batch, checkpoint := checkpointReplayFixture(t, &now, store)
+	sink := &checkpointReplaySink{}
 	service.RegisterSink(sink)
-	batch := testBatch(t, now)
-	batch.Lanes = batch.Lanes[:1]
-	if err := service.Submit(context.Background(), batch); err != nil {
-		t.Fatal(err)
-	}
-	laneID := batch.Lanes[0].LaneID
 	record, _ := store.Get(batch.BatchID)
-	lease := record.Lanes[laneID].TargetLeases["target-1"]
-	valid := testLaneObservation("valid", laneID, "2001:db8::1", lease, now)
-	foreignLease := testLaneObservation("foreign-lease", laneID, "203.0.113.2", lease, now)
+	lease := record.Lanes[checkpointLaneID].TargetLeases["target-1"]
+	valid := testLaneObservation("valid", checkpointLaneID, "2001:db8::1", lease, now)
+	foreignLease := testLaneObservation("foreign-lease", checkpointLaneID, "203.0.113.2", lease, now)
 	foreignLease.LeaseID = "lease-other"
-	payload, _ := json.Marshal(map[string]any{
-		"peer_observations": map[string][]contracts.RoomPeerObservation{"target-1": {valid, foreignLease}}})
-	workloadID, attemptID := workloadIdentity(batch.BatchID, laneID, batch.SnapshotVersion, batch.Lanes[0].Attempt)
-	if err := service.DeliverCheckpoint(context.Background(), domain.Checkpoint{WorkloadID: workloadID, AttemptID: attemptID,
-		Kind: domain.KindRoomTransfer, Schema: contracts.RoomTransferSchemaVersion, Sequence: 1, Payload: payload}); err != nil {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(checkpoint.Payload, &payload); err != nil {
 		t.Fatal(err)
 	}
-	result := sink.only(t)
-	if !reflect.DeepEqual(result.PeerObservations, []contracts.RoomPeerObservation{valid}) {
-		t.Fatalf("checkpoint observations %+v", result.PeerObservations)
+	payload["peer_observations"], _ = json.Marshal(map[string][]contracts.RoomPeerObservation{"target-1": {valid, foreignLease}})
+	checkpoint.Payload, _ = json.Marshal(payload)
+	if err := service.DeliverCheckpoint(context.Background(), checkpoint); err != nil {
+		t.Fatal(err)
+	}
+	if len(sink.results) != 1 || !reflect.DeepEqual(sink.results[0].PeerObservations, []contracts.RoomPeerObservation{valid}) {
+		t.Fatalf("checkpoint results %+v", sink.results)
 	}
 }

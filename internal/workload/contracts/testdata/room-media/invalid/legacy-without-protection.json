@@ -1,0 +1,60 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_offer",
+  "description": "webrtc-worker-v1 still requires channel E2EE.",
+  "payload": {
+    "type": "room_workload_offer",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "wl-media-legacy",
+    "room_id": "room_7f3a",
+    "channel_id": "chan_media_1",
+    "source_member_id": "member-publisher-1",
+    "destination_snapshot": {
+      "snapshot_version": 1,
+      "targets": []
+    },
+    "authorization_epoch": 1,
+    "plan_epoch": 1,
+    "unit_id": "wl-media-legacy:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "required_capacity": {
+      "capability": "room.media.webrtc.v1",
+      "units": 1
+    },
+    "path_authorizations": {
+      "source": {
+        "path_id": "wl-media-legacy:unit/epoch-1/attempt-1/source",
+        "role": "source",
+        "protocol": "webrtc",
+        "expires_at": "2027-01-01T01:00:00Z",
+        "coordinator_signature": "sig-fixture"
+      },
+      "targets": []
+    },
+    "offer_expires_at": "2027-01-01T00:01:00Z",
+    "details": {
+      "session_id": "wl-media-legacy",
+      "resume_from_sequence": 0,
+      "replay": false,
+      "service": "publish",
+      "profile": "webrtc-worker-v1",
+      "tracks": [
+        {
+          "track_id": "video",
+          "kind": "video"
+        },
+        {
+          "track_id": "audio",
+          "kind": "audio"
+        }
+      ],
+      "layers": []
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "details.protection"
+  }
+}

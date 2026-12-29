@@ -3,11 +3,10 @@ package main
 import (
 	"flag"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
-	"time"
 
-	"github.com/Beam-Network/beam/internal/beamlink/wcp"
 	"github.com/Beam-Network/beam/internal/worker/mediafleet"
 	mediaplane "github.com/Beam-Network/beam/internal/worker/planes/media"
 )
@@ -28,6 +27,7 @@ type mediaRoleFlags struct {
 	cacheMemoryBytes   *int64
 	gpuEncoderSessions *int
 	gpus               *string
+	gpuShare           *bool
 	edgeDomain         *string
 	probeTrustedCIDRs  *string
 	checkpointS        *int
@@ -38,7 +38,7 @@ func registerMediaRoleFlags(flags *flag.FlagSet) mediaRoleFlags {
 		roles: flags.String("media-roles", os.Getenv("BEAM_MEDIA_ROLES"),
 			"comma-separated media roles this Worker serves: media.sfu, media.relay, media.ingest, media.transcode, media.package, media.shield, media.edge (empty: none)"),
 		region: flags.String("media-region", os.Getenv("BEAM_MEDIA_REGION"),
-			"media region claim, a broad region: wnam, enam, sam, weur, eeur, apac, oc, afr, me"),
+			"media region claim, a broad region: wnam, enam, sam, weur, eeur, apac, oc, afr, me (Core verifies it by RTT)"),
 		egressMbps:  flags.Int64("media-egress-mbps", envInt64("BEAM_MEDIA_EGRESS_MBPS", 0), "declared media egress bandwidth in Mbit/s"),
 		ingressMbps: flags.Int64("media-ingress-mbps", envInt64("BEAM_MEDIA_INGRESS_MBPS", 0), "declared media ingress bandwidth in Mbit/s (required with media.ingest)"),
 		selfTest: flags.Bool("media-self-test", os.Getenv("BEAM_MEDIA_SELF_TEST") != "false",
@@ -58,46 +58,45 @@ func registerMediaRoleFlags(flags *flag.FlagSet) mediaRoleFlags {
 		gpuEncoderSessions: flags.Int("media-gpu-encoder-sessions", envIntOrDefault("BEAM_MEDIA_GPU_ENCODER_SESSIONS", -1),
 			"NVENC sessions offered to media.transcode (-1: detected with nvidia-smi; 0: no GPU encoding, the Worker serves source and audio-only ladders only)"),
 		gpus: flags.String("media-gpus", envOrDefault("BEAM_MEDIA_GPUS", "auto"),
-			"NVIDIA GPUs media.transcode encodes on: auto (the NVENC GPUs nvidia-smi lists), none, or a comma list of nvidia-smi indexes"),
+			"NVIDIA GPUs media.transcode encodes on: auto (the NVENC GPUs nvidia-smi lists that are not seat GPUs, devices 0..--gpu-count-1), none, or a comma list of nvidia-smi indexes, which must not be seat GPUs unless --media-gpu-share; --gpu-count auto stops before the first one listed"),
+		gpuShare: flags.Bool("media-gpu-share", os.Getenv("BEAM_MEDIA_GPU_SHARE") == "true",
+			"let media.transcode encode on seat GPUs too: both planes report them and the GPU locks in --gpu-lock-dir decide at run time (a device is one GPU seat's or the transcoders', never both at once)"),
 		edgeDomain: flags.String("media-edge-domain", os.Getenv("BEAM_MEDIA_EDGE_DOMAIN"),
-			"local override of the edge domain; the network's domain arrives with each media capacity acknowledgement and wins; this Worker's edge host is <label>.edge.<domain>"),
+			"local and development override of the edge domain: Core sends the network's domain in its capacity acknowledgement and wins; this Worker's edge host is <label>.edge.<domain>"),
 		checkpointS: flags.Int("media-recording-checkpoint-s", envIntOrDefault("BEAM_MEDIA_RECORDING_CHECKPOINT_S", mediafleet.RecordingCheckpointDefaultS),
-			"checkpoint interval in seconds of a recording generation (media.package), 60-3600"),
+			"checkpoint interval in seconds of a recording generation (media.package), 60-3600: playlists, manifest pages and recording.json are rewritten so a crashed packager's recording stays playable"),
 		probeTrustedCIDRs: flags.String("media-probe-trusted-cidrs", os.Getenv("BEAM_MEDIA_PROBE_TRUSTED_CIDRS"),
-			"comma-separated CIDRs or addresses of the network's bandwidth probe sources; they get a reserved probe slot and budget"),
+			"comma-separated CIDRs or addresses of BeamCore's bandwidth probe sources (published by the network); they get a reserved probe slot and budget"),
 	}
 }
 
-type mediaListenerFlags struct {
-	workerID, stateDir, listenAddress, advertiseURL, publicIP string
-	udpPortMin, udpPortMax                                    uint16
-	iceServers                                                []string
-	turnSecret, turnUsernamePrefix                            string
-	turnCredentialTTL, publisherReconnectGrace                time.Duration
-	maxViewers                                                int
-	allowPublicListeners, legacyProcess, webRTC               bool
-}
-
-func mediaPlaneConfig(listener mediaListenerFlags, roles mediaRoleFlags) mediaplane.Config {
-	return mediaplane.Config{WorkerID: listener.workerID, StateDir: listener.stateDir, WebRTC: listener.webRTC,
-		ListenAddress: listener.listenAddress, AdvertiseURL: listener.advertiseURL, PublicIP: listener.publicIP,
-		UDPPortMin: listener.udpPortMin, UDPPortMax: listener.udpPortMax, ICEServers: listener.iceServers,
-		TURNSecret: listener.turnSecret, TURNCredentialTTL: listener.turnCredentialTTL, TURNUsernamePrefix: listener.turnUsernamePrefix,
-		MaxViewers: listener.maxViewers, PublisherReconnectGrace: listener.publisherReconnectGrace,
-		AllowPublicListeners: listener.allowPublicListeners, LegacyProcess: listener.legacyProcess,
+func mediaPlaneConfig(f *workerFlags, webrtc bool) mediaplane.Config {
+	roles := f.mediaRoles
+	return mediaplane.Config{WorkerID: f.workerID, StateDir: filepath.Dir(f.statePath), WebRTC: webrtc,
+		ListenAddress: f.mediaAddr, AdvertiseURL: f.mediaAdvertiseURL, PublicIP: f.mediaPublicIP,
+		UDPPortMin: uint16(f.mediaUDPPortMin), UDPPortMax: uint16(f.mediaUDPPortMax), ICEServers: splitList(f.mediaICEServers),
+		TURNSecret: f.mediaTURNSecret, TURNCredentialTTL: f.mediaTURNCredentialTTL, TURNUsernamePrefix: f.mediaTURNUsernamePrefix,
+		MaxViewers: f.mediaMaxViewers, PublisherReconnectGrace: f.mediaPublisherReconnectGrace,
+		AllowPublicListeners: f.allowPublicNetwork, LegacyProcess: f.subsystemMode == "process",
 		Roles: mediaplane.Roles{Roles: *roles.roles, Region: *roles.region, EgressMbps: *roles.egressMbps,
 			IngressMbps: *roles.ingressMbps, SelfTest: *roles.selfTest, SelfTestURL: *roles.selfTestURL,
 			HTTPSAddr: *roles.httpsAddr, RTMPPort: *roles.rtmpPort, RTMPSPort: *roles.rtmpsPort, SRTPort: *roles.srtPort,
 			CacheDir: *roles.cacheDir, CacheBytes: *roles.cacheBytes, CacheMemoryBytes: *roles.cacheMemoryBytes,
-			GPUEncoderSessions: *roles.gpuEncoderSessions, GPUs: *roles.gpus, EdgeDomain: *roles.edgeDomain,
-			ProbeTrustedCIDRs: *roles.probeTrustedCIDRs, RecordingCheckpointS: *roles.checkpointS}}
+			GPUEncoderSessions: *roles.gpuEncoderSessions, GPUs: *roles.gpus, GPUShare: *roles.gpuShare, EdgeDomain: *roles.edgeDomain,
+			ProbeTrustedCIDRs: *roles.probeTrustedCIDRs, RecordingCheckpointS: *roles.checkpointS},
+		SeatGPUs: f.gpuCount, GPULockDirectory: f.gpuLockDir}
 }
 
-func mediaBinder(fleet *mediafleet.Fleet) wcp.MediaBinder {
-	if fleet == nil {
+func mediaGPUs(f *workerFlags) []int {
+	roles, err := mediafleet.ParseRoles(*f.mediaRoles.roles)
+	if err != nil || len(roles) == 0 || *f.mediaRoles.gpuShare {
 		return nil
 	}
-	return fleet
+	selection, err := mediafleet.ParseGPUs(*f.mediaRoles.gpus)
+	if err != nil {
+		return nil
+	}
+	return selection.Devices
 }
 
 func envInt64(name string, fallback int64) int64 {

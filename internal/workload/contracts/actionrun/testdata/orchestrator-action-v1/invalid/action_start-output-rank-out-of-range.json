@@ -1,0 +1,152 @@
+{
+	"contract": "action-run/v1",
+	"description": "An output's producing ranks are below group_size.",
+	"message_type": "action_start",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_start",
+	"payload": {
+		"type": "action_start",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_start_1",
+		"run_id": "run_01HZY8K3QW",
+		"offer_id": "off_1",
+		"shared": {
+			"action_package_name": "@beam/synthetic-trainer",
+			"action_version": "1.4.0",
+			"entrypoint": "train",
+			"artifact_sha256": "3b7e5c1d9a2f4e6b8c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
+			"timeout_seconds": 61200,
+			"input": {
+				"rounds": 10,
+				"round_compute_seconds": 30
+			},
+			"config": {
+				"exchange_file_mib": 1024
+			},
+			"registry_artifact": {
+				"url": "https://registry.b1m.ai/v2/artifacts/3b7e5c1d?sig=short-lived",
+				"media_type": "application/vnd.oci.image.layer.v1.tar",
+				"size_bytes": 52428800
+			},
+			"sandbox": {
+				"runtime": "oci",
+				"oci_image": "ghcr.io/example-org/synthetic-trainer@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+				"command": [
+					"python",
+					"/action/train.py"
+				]
+			},
+			"host_rpc_methods": [
+				"logger.info",
+				"logger.error",
+				"group.members",
+				"group.wait",
+				"exchange.send",
+				"exchange.receive",
+				"checkpoint.publish",
+				"progress.report"
+			],
+			"shape": "group",
+			"group_size": 3,
+			"attempt": 1,
+			"placement": "external_workers",
+			"trust_level": "external",
+			"resources": {
+				"cpu_millis": 8000,
+				"memory_bytes": 34359738368,
+				"scratch_bytes": 107374182400,
+				"shm_bytes": 8589934592,
+				"gpu": {
+					"count": 1,
+					"model": "NVIDIA A100 80GB",
+					"vram_bytes": 85899345920
+				}
+			},
+			"inputs": [
+				{
+					"name": "base-model",
+					"path": "inputs/base-model.safetensors",
+					"distribution": "shared",
+					"transfer_id": "tr_dist_base",
+					"size_bytes": 16106127360
+				},
+				{
+					"name": "shard",
+					"path": "inputs/shard.parquet",
+					"distribution": "per_rank"
+				}
+			],
+			"outputs": [
+				{
+					"name": "final-model",
+					"path": "outputs/final.safetensors",
+					"required": true,
+					"max_bytes": 21474836480,
+					"ranks": [
+						3
+					]
+				}
+			],
+			"exchange": {
+				"session_id": "xs_run_01HZY8K3QW",
+				"limits": {
+					"max_file_bytes": 2147483648,
+					"total_bytes_budget": 107374182400,
+					"inbox_max_bytes": 8589934592
+				},
+				"expires_at": "2026-10-30T06:00:00Z"
+			},
+			"checkpoint_destination": {
+				"max_checkpoint_bytes": 21474836480
+			},
+			"member_loss_policy": "continue",
+			"retry_policy": {
+				"retry": "none",
+				"resume": "checkpoint",
+				"max_attempts": 2
+			}
+		},
+		"executions": [
+			{
+				"rank": 0,
+				"execution_id": "run_01HZY8K3QW_r0",
+				"task_id": "att_r0_1",
+				"lease_expires_at": "2026-10-29T13:01:10Z",
+				"inputs": [
+					{
+						"name": "shard",
+						"transfer_id": "tr_shard_0"
+					}
+				]
+			},
+			{
+				"rank": 1,
+				"execution_id": "run_01HZY8K3QW_r1",
+				"task_id": "att_r1_1",
+				"lease_expires_at": "2026-10-29T13:01:10Z",
+				"inputs": [
+					{
+						"name": "shard",
+						"transfer_id": "tr_shard_1"
+					}
+				]
+			},
+			{
+				"rank": 2,
+				"execution_id": "run_01HZY8K3QW_r2",
+				"task_id": "att_r2_1",
+				"lease_expires_at": "2026-10-29T13:01:10Z",
+				"inputs": [
+					{
+						"name": "shard",
+						"transfer_id": "tr_shard_2"
+					}
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "shared.outputs.0.ranks"
+	}
+}

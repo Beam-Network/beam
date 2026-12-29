@@ -1,0 +1,25 @@
+{
+	"contract": "action-run/v1",
+	"description": "One execution spec could not be mapped onto action.execute.",
+	"message_type": "action_start_ack",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_start_ack",
+	"payload": {
+		"type": "action_start_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_start_1",
+		"accepted": true,
+		"error": null,
+		"run_id": "run_01HZY8K3QW",
+		"attempts": [
+			{
+				"attempt_id": "att_r0_1",
+				"dispatched": false,
+				"reason": "invalid_payload",
+				"detail": "sandbox.command too long for the Worker"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

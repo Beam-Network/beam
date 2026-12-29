@@ -1,0 +1,37 @@
+{
+	"contract": "member-run/v3",
+	"description": "A whole-model seat's contribution to an all-reduce by shard (item 157): one output per part on the step's object port, each with its shard.",
+	"message_type": "step.result",
+	"direction": "program",
+	"payload": {
+		"type": "step.result",
+		"phase": "round",
+		"round": 3,
+		"step_id": "sparseloco",
+		"outputs": [
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights-0.bin",
+				"shard": 0
+			},
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights-1.bin",
+				"shard": 1
+			},
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights-2.bin",
+				"shard": 2
+			}
+		],
+		"metrics": {
+			"loss": 2.31
+		},
+		"units": 8,
+		"base_version": 0
+	},
+	"expect": {
+		"valid": true
+	}
+}

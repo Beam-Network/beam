@@ -1,0 +1,20 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A run grant request's public key is the base64 of 32 bytes (item 195).",
+	"message_type": "models_grant",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.models_grant",
+	"payload": {
+		"type": "models_grant",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_grant_1",
+		"run_id": "drun_grant_1",
+		"seat_id": "seat_train_1",
+		"attempt_id": "seat_train_1-a1",
+		"public_key": "E75P6uryBMf9M1j8nAByGIHRdCeBKCJ+xnTzf3/pe2"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "public_key"
+	}
+}

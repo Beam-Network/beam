@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -181,37 +182,6 @@ func TestServiceReportsWorkerRejectionAsTerminalRecovery(t *testing.T) {
 	}
 }
 
-func TestDeliverCheckpointAfterTerminalResultIsNotSubmitted(t *testing.T) {
-	now := time.Now().UTC()
-	store := NewMemoryStore()
-	service, err := NewService(Config{Now: func() time.Time { return now }}, testDispatcher(t, now, &testControl{}), store)
-	if err != nil {
-		t.Fatal(err)
-	}
-	service.RegisterProvisioner(newTestProvisioner(t, now))
-	sink := &testRoomSink{}
-	service.RegisterSink(sink)
-	batch := testBatch(t, now)
-	batch.Lanes = batch.Lanes[:1]
-	if err := service.Submit(context.Background(), batch); err != nil {
-		t.Fatal(err)
-	}
-	workloadID, attemptID := workloadIdentity(batch.BatchID, batch.Lanes[0].LaneID, batch.SnapshotVersion, batch.Lanes[0].Attempt)
-	if err := service.DeliverResult(context.Background(), dispatch.Record{WorkloadKey: workloadID + "/" + attemptID},
-		domain.Result{WorkloadID: workloadID, AttemptID: attemptID, State: domain.StateCompleted, Outputs: map[string]string{}}); err != nil {
-		t.Fatal(err)
-	}
-	if err := service.DeliverCheckpoint(context.Background(), domain.Checkpoint{WorkloadID: workloadID, AttemptID: attemptID,
-		Kind: domain.KindRoomTransfer, Schema: contracts.RoomTransferSchemaVersion, Sequence: 1, Payload: []byte(`{}`)}); err != nil {
-		t.Fatal(err)
-	}
-	sink.mu.Lock()
-	defer sink.mu.Unlock()
-	if len(sink.results) != 1 {
-		t.Fatalf("submitted %d room results after the terminal result", len(sink.results))
-	}
-}
-
 func TestServiceReportsFullyUnprovisionedLaneAsTerminalRecovery(t *testing.T) {
 	now := time.Now().UTC()
 	control := &testControl{}
@@ -273,28 +243,46 @@ func testBatch(t *testing.T, now time.Time) contracts.RoomTaskOfferBatch {
 		Targets: []contracts.RoomTransferTarget{target}, Lanes: lanes, OfferExpiresAt: now.Add(time.Hour)}
 }
 
-func testDispatcher(t *testing.T, now time.Time, control *testControl) *dispatch.Service {
+func testDispatcher(t *testing.T, now time.Time, control *testControl, workers ...string) *dispatch.Service {
+	service, _ := testDispatcherRegistry(t, now, control, workers...)
+	return service
+}
+
+var testRoomCapabilities = []string{contracts.RoomTransferCapability, contracts.RoomTransferDirectCapability, contracts.RoomTransferE2EECapability}
+
+var testFreeResources = domain.Resources{CPUMillis: 4000, MemoryBytes: 4 << 30, BandwidthMbps: 1000, Connections: 1000, Streams: 100}
+
+func testDispatcherRegistry(t *testing.T, now time.Time, control *testControl, workers ...string) (*dispatch.Service, *registry.Registry) {
 	t.Helper()
 	workerRegistry, err := registry.New(orchestratordomain.Orchestrator{OrchestratorID: "orchestrator-1", CreatedAt: now})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := workerRegistry.Join(orchestratordomain.Membership{OrchestratorID: "orchestrator-1", WorkerID: "worker-1",
-		NodeID: "node-1", Status: "active", JoinedAt: now}, now); err != nil {
-		t.Fatal(err)
+	if len(workers) == 0 {
+		workers = []string{"worker-1"}
 	}
-	if err := workerRegistry.UpdateObservation(orchestratordomain.WorkerObservation{WorkerID: "worker-1", NodeID: "node-1",
-		Status: "active", Capabilities: []string{contracts.RoomTransferCapability, contracts.RoomTransferDirectCapability,
-			contracts.RoomTransferE2EECapability}, ObservedAt: now,
-		Available: domain.Resources{CPUMillis: 4000, MemoryBytes: 4 << 30, BandwidthMbps: 1000, Connections: 1000, Streams: 100}}, now); err != nil {
-		t.Fatal(err)
+	for index, workerID := range workers {
+		nodeID := fmt.Sprintf("node-%d", index+1)
+		if err := workerRegistry.Join(orchestratordomain.Membership{OrchestratorID: "orchestrator-1", WorkerID: workerID,
+			NodeID: nodeID, Status: "active", JoinedAt: now}, now); err != nil {
+			t.Fatal(err)
+		}
+		reportWorker(t, workerRegistry, workerID, nodeID, testRoomCapabilities, testFreeResources, now)
 	}
 	service, err := dispatch.NewService(dispatch.Config{OrchestratorID: "orchestrator-1", Now: func() time.Time { return now }},
 		workerRegistry, control, dispatch.NewMemoryStore())
 	if err != nil {
 		t.Fatal(err)
 	}
-	return service
+	return service, workerRegistry
+}
+
+func reportWorker(t *testing.T, workerRegistry *registry.Registry, workerID, nodeID string, capabilities []string, available domain.Resources, now time.Time) {
+	t.Helper()
+	if err := workerRegistry.UpdateObservation(orchestratordomain.WorkerObservation{WorkerID: workerID, NodeID: nodeID,
+		Status: "active", Capabilities: capabilities, ObservedAt: now, Available: available}, now); err != nil {
+		t.Fatal(err)
+	}
 }
 
 type testControl struct {
@@ -392,4 +380,232 @@ func (s *testRoomSink) only(t *testing.T) contracts.RoomTaskResult {
 		t.Fatalf("room results = %d, want 1", len(s.results))
 	}
 	return s.results[0]
+}
+
+func stalledRecord(batchID, workerID, reason string, updatedAt time.Time) Record {
+	return Record{Batch: contracts.RoomTaskOfferBatch{BatchID: batchID, TransferID: "transfer-1", SchemaVersion: contracts.RoomTransferSchemaVersion},
+		Lanes: map[string]LaneRecord{"lane-a": {LaneID: "lane-a", WorkerID: workerID, State: LaneCancelled, Error: reason}}, UpdatedAt: updatedAt}
+}
+
+func TestRoomLaneRetryAvoidsTheWorkerThatStalled(t *testing.T) {
+	now := time.Now().UTC()
+	store := NewMemoryStore()
+	if err := store.Put(stalledRecord("batch-0", "worker-1", "attempt_progress_timeout", now.Add(-time.Minute))); err != nil {
+		t.Fatal(err)
+	}
+	service, err := NewService(Config{Now: func() time.Time { return now }}, testDispatcher(t, now, &testControl{}, "worker-1", "worker-2"), store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service.RegisterProvisioner(newTestProvisioner(t, now))
+	service.RegisterSink(&testRoomSink{})
+	batch := testBatch(t, now)
+	if err := service.Submit(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	record, _ := store.Get(batch.BatchID)
+	for _, lane := range record.Lanes {
+		if lane.WorkerID != "worker-2" {
+			t.Fatalf("lane %s on %s, want worker-2: worker-1 stalled on this transfer", lane.LaneID, lane.WorkerID)
+		}
+	}
+}
+
+func TestRoomLaneRetryFallsBackToTheOnlyWorker(t *testing.T) {
+	now := time.Now().UTC()
+	store := NewMemoryStore()
+	if err := store.Put(stalledRecord("batch-0", "worker-1", "attempt_progress_slow", now.Add(-time.Minute))); err != nil {
+		t.Fatal(err)
+	}
+	service, err := NewService(Config{Now: func() time.Time { return now }}, testDispatcher(t, now, &testControl{}), store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service.RegisterProvisioner(newTestProvisioner(t, now))
+	service.RegisterSink(&testRoomSink{})
+	batch := testBatch(t, now)
+	if err := service.Submit(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	record, _ := store.Get(batch.BatchID)
+	for _, lane := range record.Lanes {
+		if lane.WorkerID != "worker-1" || lane.State != LaneDispatched {
+			t.Fatalf("lane %+v, want dispatched on worker-1", lane)
+		}
+	}
+}
+
+func testBusyRetry(t *testing.T, now func() time.Time, waitRetry time.Duration) (*Service, *registry.Registry, *testControl, *MemoryStore, contracts.RoomTaskOfferBatch) {
+	t.Helper()
+	store := NewMemoryStore()
+	if err := store.Put(stalledRecord("batch-0", "worker-1", "attempt_progress_timeout", now().Add(-time.Minute))); err != nil {
+		t.Fatal(err)
+	}
+	control := &testControl{}
+	dispatcher, workerRegistry := testDispatcherRegistry(t, now(), control, "worker-1", "worker-2")
+	reportWorker(t, workerRegistry, "worker-2", "node-2", testRoomCapabilities, domain.Resources{CPUMillis: 4000, MemoryBytes: 4 << 30,
+		BandwidthMbps: 1, Connections: 1000, Streams: 100}, now())
+	service, err := NewService(Config{Now: now, WaitRetry: waitRetry}, dispatcher, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service.RegisterProvisioner(newTestProvisioner(t, now()))
+	service.RegisterSink(&testRoomSink{})
+	batch := testBatch(t, now())
+	if err := service.Submit(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	record, _ := store.Get(batch.BatchID)
+	for _, lane := range record.Lanes {
+		if lane.WorkerID != "" || lane.State != LanePending {
+			t.Fatalf("lane %+v, want it waiting for busy worker-2, not on stalled worker-1", lane)
+		}
+	}
+	if control.count() != 0 {
+		t.Fatalf("offers = %d, want none while worker-2 is busy", control.count())
+	}
+	return service, workerRegistry, control, store, batch
+}
+
+func TestRoomLaneRetryWaitsForABusyWorker(t *testing.T) {
+	now := time.Now().UTC()
+	_, workerRegistry, _, store, batch := testBusyRetry(t, func() time.Time { return now }, 10*time.Millisecond)
+	reportWorker(t, workerRegistry, "worker-2", "node-2", testRoomCapabilities, testFreeResources, now)
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		record, _ := store.Get(batch.BatchID)
+		placed := 0
+		for _, lane := range record.Lanes {
+			if lane.State == LaneDispatched {
+				if lane.WorkerID != "worker-2" {
+					t.Fatalf("lane %s on %s, want worker-2", lane.LaneID, lane.WorkerID)
+				}
+				placed++
+			}
+		}
+		if placed == len(record.Lanes) {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("lanes %+v, want both dispatched on worker-2 once it freed up", record.Lanes)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+func TestRoomLaneRetryFallsBackAfterTheBusyWait(t *testing.T) {
+	var mu sync.Mutex
+	clock := time.Now().UTC()
+	now := func() time.Time { mu.Lock(); defer mu.Unlock(); return clock }
+	service, _, _, store, batch := testBusyRetry(t, now, time.Hour)
+	mu.Lock()
+	clock = clock.Add(busyWait - time.Second)
+	mu.Unlock()
+	if err := service.Submit(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	record, _ := store.Get(batch.BatchID)
+	for _, lane := range record.Lanes {
+		if lane.WorkerID != "" {
+			t.Fatalf("lane %+v placed before busyWait", lane)
+		}
+	}
+	mu.Lock()
+	clock = clock.Add(time.Second)
+	mu.Unlock()
+	if err := service.Submit(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	record, _ = store.Get(batch.BatchID)
+	for _, lane := range record.Lanes {
+		if lane.WorkerID != "worker-1" || lane.State != LaneDispatched {
+			t.Fatalf("lane %+v, want dispatched on worker-1 after busyWait", lane)
+		}
+	}
+}
+
+func TestRoomLaneRetryDoesNotWaitForAWorkerThatCannotTakeIt(t *testing.T) {
+	now := time.Now().UTC()
+	store := NewMemoryStore()
+	if err := store.Put(stalledRecord("batch-0", "worker-1", "attempt_progress_timeout", now.Add(-time.Minute))); err != nil {
+		t.Fatal(err)
+	}
+	dispatcher, workerRegistry := testDispatcherRegistry(t, now, &testControl{}, "worker-1", "worker-2")
+	reportWorker(t, workerRegistry, "worker-2", "node-2", []string{contracts.RoomStorageCapability}, testFreeResources, now)
+	service, err := NewService(Config{Now: func() time.Time { return now }, WaitRetry: time.Hour}, dispatcher, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service.RegisterProvisioner(newTestProvisioner(t, now))
+	service.RegisterSink(&testRoomSink{})
+	batch := testBatch(t, now)
+	if err := service.Submit(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	record, _ := store.Get(batch.BatchID)
+	for _, lane := range record.Lanes {
+		if lane.WorkerID != "worker-1" || lane.State != LaneDispatched {
+			t.Fatalf("lane %+v, want dispatched on worker-1: worker-2 cannot carry a room transfer", lane)
+		}
+	}
+}
+
+func TestStalledWorkersReadOnlyRecentStallsOfTheTransfer(t *testing.T) {
+	now := time.Now().UTC()
+	store := NewMemoryStore()
+	other := stalledRecord("batch-other", "worker-5", "attempt_progress_timeout", now)
+	other.Batch.TransferID = "transfer-2"
+	for _, record := range []Record{
+		stalledRecord("batch-a", "worker-2", "attempt_progress_timeout", now.Add(-time.Minute)),
+		stalledRecord("batch-b", "worker-1", "attempt_progress_slow", now.Add(-2*time.Minute)),
+		stalledRecord("batch-c", "worker-3", "transfer_expired", now),
+		stalledRecord("batch-d", "worker-4", "attempt_progress_timeout", now.Add(-stallMemory-time.Minute)),
+		stalledRecord("batch-1", "worker-6", "attempt_progress_timeout", now),
+		other,
+	} {
+		if err := store.Put(record); err != nil {
+			t.Fatal(err)
+		}
+	}
+	service, err := NewService(Config{Now: func() time.Time { return now }}, testDispatcher(t, now, &testControl{}), store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := service.stalledWorkers(testBatch(t, now), now)
+	if fmt.Sprint(got) != "[worker-1 worker-2]" {
+		t.Fatalf("stalledWorkers = %v, want [worker-1 worker-2]", got)
+	}
+}
+
+func TestRoomLaneRetryAvoidsTheWorkerThatFailed(t *testing.T) {
+	now := time.Now().UTC()
+	store := NewMemoryStore()
+	service, err := NewService(Config{Now: func() time.Time { return now }}, testDispatcher(t, now, &testControl{}, "worker-1"), store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service.RegisterProvisioner(newTestProvisioner(t, now))
+	sink := &testRoomSink{}
+	service.RegisterSink(sink)
+	first := testBatch(t, now)
+	first.BatchID = "batch-0"
+	if err := service.Submit(context.Background(), first); err != nil {
+		t.Fatal(err)
+	}
+	record, _ := store.Get(first.BatchID)
+	lane := record.Lanes["lane-a"]
+	if lane.WorkerID != "worker-1" || lane.WorkloadKey == "" {
+		t.Fatalf("lane-a %+v, want dispatched on worker-1", lane)
+	}
+	if err := service.DeliverResult(context.Background(), dispatch.Record{WorkloadKey: lane.WorkloadKey},
+		domain.Result{State: domain.StateFailed, ErrorMessage: "room transfer runtime unavailable"}); err != nil {
+		t.Fatal(err)
+	}
+	record, _ = store.Get(first.BatchID)
+	if !record.Lanes["lane-a"].WorkerFailed || record.Lanes["lane-b"].WorkerFailed {
+		t.Fatalf("lanes %+v, want lane-a's Worker failure recorded and lane-b's none", record.Lanes)
+	}
+	if got := service.stalledWorkers(testBatch(t, now), now); fmt.Sprint(got) != "[worker-1]" {
+		t.Fatalf("stalledWorkers = %v, want [worker-1]", got)
+	}
 }

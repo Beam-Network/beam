@@ -25,7 +25,8 @@ type NodeTLS struct {
 	Addr           string
 	GetCertificate func(*tls.ClientHelloInfo) (*tls.Certificate, error)
 	Certificate    func(hostname string) *tls.Certificate
-	WrapHTTPS      func(http.Handler) http.Handler
+
+	WrapHTTPS func(http.Handler) http.Handler
 }
 
 var fleetMissing sync.Once

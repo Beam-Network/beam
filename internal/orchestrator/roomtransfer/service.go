@@ -5,11 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/Beam-Network/beam/internal/orchestrator/dispatch"
+	"github.com/Beam-Network/beam/internal/orchestrator/scheduling"
 	"github.com/Beam-Network/beam/internal/workload/contracts"
 	"github.com/Beam-Network/beam/internal/workload/domain"
 )
@@ -37,11 +40,14 @@ type ResultSink interface {
 type Config struct {
 	Now       func() time.Time
 	Resources domain.Resources
+
+	WaitRetry time.Duration
 }
 
 type Service struct {
 	mu          sync.RWMutex
 	batchLocks  sync.Map
+	retries     sync.Map
 	laneLocks   sync.Map
 	config      Config
 	dispatcher  *dispatch.Service
@@ -66,6 +72,9 @@ func NewService(config Config, dispatcher *dispatch.Service, store Store) (*Serv
 	if config.Resources.Connections == 0 {
 		config.Resources.Connections = 16
 	}
+	if config.WaitRetry == 0 {
+		config.WaitRetry = time.Second
+	}
 	service := &Service{config: config, dispatcher: dispatcher, store: store}
 	dispatcher.RegisterSink(dispatch.SourceRoomTransfer, service)
 	return service, nil
@@ -76,7 +85,34 @@ func (s *Service) RegisterProvisioner(value Provisioner) {
 	s.provisioner = value
 	s.mu.Unlock()
 }
+
+func (s *Service) ReplaceProvisioner(current, next Provisioner) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.provisioner != current {
+		return false
+	}
+	s.provisioner = next
+	return true
+}
 func (s *Service) RegisterSink(value ResultSink) { s.mu.Lock(); s.sink = value; s.mu.Unlock() }
+
+func (s *Service) RedeemLane(ctx context.Context, request RedeemRequest) (contracts.TunnelLease, error) {
+	s.mu.RLock()
+	provisioner := s.provisioner
+	s.mu.RUnlock()
+	if provisioner == nil {
+		return contracts.TunnelLease{}, errors.New("Tunnel lease provisioner is not connected")
+	}
+	lease, err := provisioner.Redeem(ctx, request)
+	if err != nil {
+		return contracts.TunnelLease{}, err
+	}
+	if err := verifyRedeemedLease(request.Intent, lease, s.config.Now().UTC()); err != nil {
+		return contracts.TunnelLease{}, err
+	}
+	return lease, nil
+}
 
 func (s *Service) CapabilityAvailable() bool {
 	s.mu.RLock()
@@ -90,7 +126,6 @@ func (s *Service) CapabilityAvailable() bool {
 	return err == nil
 }
 
-// Capability follows live worker availability, using the same placement rules.
 func (s *Service) StorageCapabilityAvailable() bool {
 	s.mu.RLock()
 	ready := s.provisioner != nil && s.sink != nil
@@ -226,6 +261,7 @@ func (s *Service) cancelBatch(ctx context.Context, batchID string, request contr
 			record.Lanes[laneID] = lane
 			changed = true
 		}
+
 		if changed {
 			record.UpdatedAt = request.CancelledAt.UTC()
 			if err := s.store.Put(record); err != nil {
@@ -246,6 +282,65 @@ func (s *Service) cancelBatch(ctx context.Context, batchID string, request contr
 		}
 	}
 	return failures
+}
+
+const stallMemory = 10 * time.Minute
+
+var stallReasons = map[string]bool{"attempt_progress_timeout": true, "attempt_progress_slow": true}
+
+func (s *Service) stalledWorkers(batch contracts.RoomTaskOfferBatch, now time.Time) []string {
+	seen := map[string]bool{}
+	var workers []string
+	for _, record := range s.store.List() {
+		if record.Batch.BatchID == batch.BatchID || record.Batch.TransferID != batch.TransferID ||
+			record.Batch.SchemaVersion != batch.SchemaVersion || now.Sub(record.UpdatedAt) > stallMemory {
+			continue
+		}
+		for _, lane := range record.Lanes {
+			stalled := (lane.State == LaneCancelled && stallReasons[lane.Error]) || lane.WorkerFailed
+			if stalled && lane.WorkerID != "" && !seen[lane.WorkerID] {
+				seen[lane.WorkerID] = true
+				workers = append(workers, lane.WorkerID)
+			}
+		}
+	}
+	sort.Strings(workers)
+	return workers
+}
+
+const busyWait = 8 * time.Second
+
+var errLaneWaiting = errors.New("room lane waits for a busy Worker")
+
+func (s *Service) selectWorker(batch contracts.RoomTaskOfferBatch, lane contracts.RoomSourceLane, offeredAt, now time.Time) (scheduling.Placement, error) {
+	required, resources := batchCapabilities(batch), s.resourcesFor(batch, lane)
+	stalled := s.stalledWorkers(batch, now)
+	if len(stalled) == 0 {
+		return s.dispatcher.SelectWorker(required, resources, nil)
+	}
+	placement, err := s.dispatcher.SelectWorker(required, resources, stalled)
+	if err == nil {
+		return placement, nil
+	}
+	busy := slices.ContainsFunc(placement.Rejected, func(rejection scheduling.Rejection) bool {
+		return rejection.Reason == scheduling.ReasonInsufficientResources
+	})
+	if busy && now.Sub(offeredAt) < busyWait {
+		return scheduling.Placement{}, errLaneWaiting
+	}
+	return s.dispatcher.SelectWorker(required, resources, nil)
+}
+
+func (s *Service) retryWaiting(ctx context.Context, batch contracts.RoomTaskOfferBatch) {
+	if _, scheduled := s.retries.LoadOrStore(batch.BatchID, true); scheduled {
+		return
+	}
+	time.AfterFunc(s.config.WaitRetry, func() {
+		s.retries.Delete(batch.BatchID)
+		if ctx.Err() == nil {
+			_ = s.Submit(ctx, batch)
+		}
+	})
 }
 
 func (s *Service) Accept(batch contracts.RoomTaskOfferBatch) error {
@@ -284,6 +379,15 @@ func (s *Service) Submit(ctx context.Context, batch contracts.RoomTaskOfferBatch
 		}()
 	}
 	group.Wait()
+	waiting := false
+	for index, err := range failures {
+		if errors.Is(err, errLaneWaiting) {
+			waiting, failures[index] = true, nil
+		}
+	}
+	if waiting {
+		s.retryWaiting(ctx, batch)
+	}
 	return errors.Join(failures...)
 }
 
@@ -308,7 +412,10 @@ func (s *Service) startLane(ctx context.Context, batch contracts.RoomTaskOfferBa
 		return nil
 	}
 	if lane.WorkerID == "" {
-		placement, err := s.dispatcher.SelectWorker(batchCapabilities(batch), s.resourcesFor(batch, offerLane), nil)
+		placement, err := s.selectWorker(batch, offerLane, record.CreatedAt, s.config.Now().UTC())
+		if errors.Is(err, errLaneWaiting) {
+			return err
+		}
 		if err != nil {
 			return fmt.Errorf("select Worker for room lane %s: %w", offerLane.LaneID, err)
 		}
@@ -385,20 +492,18 @@ func (s *Service) DeliverCheckpoint(ctx context.Context, checkpoint domain.Check
 		return errors.New("room transfer batch disappeared")
 	}
 	lane := record.Lanes[laneID]
-	if lane.State != LaneDispatched {
-		return nil
-	}
 	offer, ok := findOfferLane(record.Batch, laneID)
 	if !ok {
 		return errors.New("room transfer lane disappeared")
 	}
 	var value struct {
-		SourceReceipts   map[int64]contracts.SourceRangeReceipt  `json:"source_receipts"`
-		TargetReceipts   map[string]contracts.TargetRangeReceipt `json:"target_receipts"`
-		FinalReceipts    map[string]contracts.FinalTargetReceipt `json:"final_receipts"`
-		StorageResults   map[string]contracts.StorageRangeResult `json:"storage_results"`
-		SourceReads      map[int64]contracts.SourceReadEvidence  `json:"source_reads"`
-		PeerObservations json.RawMessage                         `json:"peer_observations"`
+		SourceReceipts map[int64]contracts.SourceRangeReceipt  `json:"source_receipts"`
+		TargetReceipts map[string]contracts.TargetRangeReceipt `json:"target_receipts"`
+		FinalReceipts  map[string]contracts.FinalTargetReceipt `json:"final_receipts"`
+		StorageResults map[string]contracts.StorageRangeResult `json:"storage_results"`
+		SourceReads    map[int64]contracts.SourceReadEvidence  `json:"source_reads"`
+
+		PeerObservations json.RawMessage `json:"peer_observations"`
 	}
 	if err := json.Unmarshal(checkpoint.Payload, &value); err != nil {
 		return fmt.Errorf("decode room transfer checkpoint: %w", err)
@@ -439,13 +544,14 @@ func (s *Service) DeliverCheckpoint(ctx context.Context, checkpoint domain.Check
 	if err := s.verifyReceipts(record.Batch, offer, lane, result); err != nil {
 		return err
 	}
-	if err := s.submitResult(ctx, &lane, result); err != nil {
+	if lane.Checkpoint != nil && checkpoint.Sequence <= lane.Checkpoint.Sequence {
+		return nil
+	}
+	lane.Checkpoint = &CheckpointDelivery{Sequence: checkpoint.Sequence, Result: result, Pending: true}
+	if err := s.saveLane(record.Batch.BatchID, lane); err != nil {
 		return err
 	}
-	lane.SourceReceipts, lane.TargetReceipts, lane.FinalTargetReceipts = result.SourceReceipts, result.TargetReceipts, result.FinalTargetReceipts
-	lane.StorageResults = result.StorageResults
-	lane.SourceReads = result.SourceReads
-	return s.saveLane(record.Batch.BatchID, lane)
+	return s.deliverCheckpoint(ctx, record.Batch, lane)
 }
 
 func (s *Service) provision(ctx context.Context, batch contracts.RoomTaskOfferBatch, offer contracts.RoomSourceLane, lane *LaneRecord) error {
@@ -565,6 +671,15 @@ func (s *Service) DeliverResult(ctx context.Context, task dispatch.Record, resul
 	if err := s.verifyReceipts(record.Batch, offer, lane, roomResult); err != nil {
 		return err
 	}
+	if slices.ContainsFunc(roomResult.Failures, func(failure contracts.RoomFailure) bool { return failure.Origin == "worker" }) {
+
+		lane.WorkerFailed = true
+		record.Lanes[laneID] = lane
+		record.UpdatedAt = s.config.Now().UTC()
+		if err := s.store.Put(record); err != nil {
+			return err
+		}
+	}
 	if err := s.submitResult(ctx, &lane, roomResult); err != nil {
 		return err
 	}
@@ -622,6 +737,7 @@ func (s *Service) DeliverProgress(ctx context.Context, task dispatch.Record, pro
 
 func (s *Service) Replay(ctx context.Context) {
 	for _, record := range s.store.List() {
+		s.replayCheckpoints(ctx, record.Batch.BatchID)
 		_ = s.Submit(ctx, record.Batch)
 	}
 }

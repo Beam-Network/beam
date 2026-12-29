@@ -32,11 +32,13 @@ type Track struct {
 	identity string
 	kind     webrtc.RTPCodecType
 
-	mu         sync.RWMutex
-	info       mediacontracts.Track
-	layers     []*Layer
-	owner      *publisherConn
-	detached   time.Time
+	mu     sync.RWMutex
+	info   mediacontracts.Track
+	layers []*Layer
+
+	owner    *publisherConn
+	detached time.Time
+
 	lostFrom   *publisherConn
 	serverMute bool
 
@@ -103,6 +105,7 @@ func (t *Track) detachedUntil(untilMS int64) bool {
 func (t *Track) mirrorState(state string, graceUntilMS *int64) bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+
 	if state != mediacontracts.TrackDetached || graceUntilMS == nil {
 		state, graceUntilMS = "", nil
 	}
@@ -186,6 +189,7 @@ func (t *Track) Layer(rid string) *Layer {
 	if rid == "" {
 		layer.spatial = 0
 	}
+
 	if len(t.layers) > 0 {
 		if sinks := t.layers[0].sinks.Load(); sinks != nil {
 			copied := append([]*DownTrack(nil), (*sinks)...)
@@ -264,16 +268,19 @@ type Layer struct {
 	sinkMu    sync.Mutex
 	templates atomic.Pointer[ddTemplates]
 
-	lastPacket                  atomic.Int64
-	started                     atomic.Int64
-	lastKeyframe                atomic.Int64
-	lastPLI                     atomic.Int64
-	pliPending                  atomic.Bool
-	width                       atomic.Int32
-	height                      atomic.Int32
+	lastPacket atomic.Int64
+
+	started      atomic.Int64
+	lastKeyframe atomic.Int64
+	lastPLI      atomic.Int64
+	pliPending   atomic.Bool
+	width        atomic.Int32
+	height       atomic.Int32
+
 	meteredWidth, meteredHeight atomic.Int32
 	rate                        rateMeter
-	temporal                    atomic.Bool
+
+	temporal atomic.Bool
 }
 
 func (l *Layer) RID() string { return l.rid }
@@ -353,13 +360,14 @@ func (l *Layer) RequestKeyframe() {
 type PacketMeta struct {
 	Keyframe     bool
 	StartOfFrame bool
-	Temporal     int
-	DD           []byte
-	FrameNumber  uint16
-	VP8          *vp8Descriptor
-	AudioLevel   int
-	Voice        bool
-	Mime         string
+
+	Temporal    int
+	DD          []byte
+	FrameNumber uint16
+	VP8         *vp8Descriptor
+	AudioLevel  int
+	Voice       bool
+	Mime        string
 }
 
 func (l *Layer) Feed(source *Source, packet *rtp.Packet, ids ExtensionIDs, mime string) {
@@ -392,6 +400,7 @@ func (l *Layer) Feed(source *Source, packet *rtp.Packet, ids ExtensionIDs, mime 
 	if sinks == nil {
 		return
 	}
+
 	batch := l.track.session.opts.Factory.sendBatch()
 	batch.hold()
 	defer batch.release()

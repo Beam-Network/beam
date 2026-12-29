@@ -1,0 +1,40 @@
+{
+	"contract": "member-run/v3",
+	"description": "A merge names the step.closed record its admitted set comes from.",
+	"message_type": "merge.request",
+	"payload": {
+		"type": "merge.request",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"object": "model",
+		"base_version": 11,
+		"version": 12,
+		"contributions": [
+			{
+				"contribution_sequence": 501,
+				"seat_id": "seat_learner_1",
+				"path": "contributions/sync-model/12/501.bin",
+				"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"base_version": 11,
+				"units": 2,
+				"weight": 0.83
+			},
+			{
+				"contribution_sequence": 502,
+				"seat_id": "seat_learner_2",
+				"path": "contributions/sync-model/12/502.bin",
+				"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+				"base_version": 10,
+				"units": 2,
+				"weight": 0.06
+			}
+		],
+		"output_path": "versions/model/12.bin"
+	},
+	"expect": {
+		"valid": false,
+		"error": "missing_field",
+		"path": "closed_sequence"
+	}
+}

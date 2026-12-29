@@ -6,20 +6,16 @@ type HTTPEndpoint struct {
 	Headers map[string]string `json:"headers,omitempty"`
 }
 
-// Destination upload protocols. An empty protocol is UploadProtocolPresignedPut.
 const (
 	UploadProtocolPresignedPut      = "presigned_put"
 	UploadProtocolAuthenticatedPart = "authenticated_part_v1"
 	UploadProtocolAuthenticatedForm = "authenticated_form_v1"
-	// UploadProfileBox is the Box upload-session part and small-file form profile.
+
 	UploadProfileBox = "box"
 )
 
-// TransferBufferOverheadBytes is the transport reservation added to every buffered range.
 const TransferBufferOverheadBytes = 4 << 20
 
-// AuthenticatedPartProbeBytes is the largest provider part BeamCore plans for
-// authenticated destinations (Box: 8, 16 or 32 MiB); capability probes reserve it.
 const AuthenticatedPartProbeBytes = 32 << 20
 
 type TransferPart struct {
@@ -31,9 +27,7 @@ type TransferPart struct {
 	Offset         int64        `json:"offset,omitempty"`
 	Length         int64        `json:"length,omitempty"`
 	ExpectedSHA256 string       `json:"expected_sha256,omitempty"`
-	// Protocol selects how Destination is written; Destination.Method is the declared method.
-	// The authenticated protocols buffer the range, send its digest, retry with the same
-	// buffer up to MaxAttempts and verify the provider receipt.
+
 	Protocol    string         `json:"protocol,omitempty"`
 	Profile     string         `json:"profile,omitempty"`
 	Digest      *UploadDigest  `json:"digest,omitempty"`
@@ -42,28 +36,21 @@ type TransferPart struct {
 	Form        *UploadForm    `json:"form,omitempty"`
 }
 
-// Authenticated reports whether the destination uses an authenticated upload protocol.
 func (part TransferPart) Authenticated() bool {
 	return part.Protocol == UploadProtocolAuthenticatedPart || part.Protocol == UploadProtocolAuthenticatedForm
 }
 
-// UploadDigest names the digest of the sent bytes and the header that carries it.
-// Format is "sha=base64" (Digest: sha=<base64>) or "hex".
 type UploadDigest struct {
 	Algorithm string `json:"algorithm"`
 	Header    string `json:"header"`
 	Format    string `json:"format"`
 }
 
-// UploadReceipt locates the provider receipt in the JSON response. Path is a
-// dot-separated path whose numeric segments index arrays; Fields must be present.
 type UploadReceipt struct {
 	Path   string   `json:"path"`
 	Fields []string `json:"fields"`
 }
 
-// UploadForm describes a multipart form upload: the Attributes JSON part comes
-// first, then the range bytes as FileField named Filename.
 type UploadForm struct {
 	Attributes string `json:"attributes"`
 	FileField  string `json:"file_field"`
@@ -71,15 +58,15 @@ type UploadForm struct {
 }
 
 type MultipartTransfer struct {
-	Parts  []TransferPart `json:"parts"`
-	Fanout bool           `json:"fanout,omitempty"`
+	Parts []TransferPart `json:"parts"`
+
+	Fanout bool `json:"fanout,omitempty"`
 }
 
 const FanoutDestinationConcurrency = 8
 
 const FanoutCheckpointSchema = "beam.transfer.fanout/1"
 
-// Delivery evidence only. Source buffers, endpoints and credentials are never checkpointed.
 type FanoutCheckpoint struct {
 	Bytes   int64             `json:"bytes"`
 	Outputs map[string]string `json:"outputs"`
@@ -98,9 +85,6 @@ type DistributionDestination struct {
 	Endpoint      HTTPEndpoint `json:"endpoint"`
 }
 
-// DistributionTransfer assigns one node in an Orchestrator-computed dissemination
-// tree. Exactly one root reads Source; every other node reads its parent
-// Circuit and streams concurrently to its children and external destinations.
 type DistributionTransfer struct {
 	TransferID     string                    `json:"transfer_id"`
 	CircuitID      string                    `json:"circuit_id,omitempty"`
@@ -113,6 +97,13 @@ type DistributionTransfer struct {
 	Length         int64                     `json:"length"`
 	ExpectedSHA256 string                    `json:"expected_sha256,omitempty"`
 }
+
+const ActionRuntimeSourceSystem = "beam-action-runtime"
+
+const (
+	ActionResultExitCode  = "action_exit_code"
+	ActionResultRetryable = "action_retryable"
+)
 
 type ActionExecution struct {
 	TaskID            string                   `json:"task_id"`
@@ -128,11 +119,13 @@ type ActionExecution struct {
 	ArtifactPublisher *ActionArtifactPublisher `json:"artifact_publisher,omitempty"`
 	Sandbox           ActionSandbox            `json:"sandbox"`
 	HostRPCMethods    []string                 `json:"host_rpc_methods,omitempty"`
+
+	MemoryBytes int64 `json:"memory_bytes,omitempty"`
+	SHMBytes    int64 `json:"shm_bytes,omitempty"`
+
+	ImagePull bool `json:"image_pull,omitempty"`
 }
 
-// ActionRegistryArtifact is a short-lived, Orchestrator-issued download capability.
-// The Worker caches bytes by ArtifactSHA256; the URL and its headers are never
-// exposed to the sandbox.
 type ActionRegistryArtifact struct {
 	URL                string            `json:"url"`
 	Headers            map[string]string `json:"headers,omitempty"`
@@ -142,16 +135,12 @@ type ActionRegistryArtifact struct {
 	PublisherSignature string            `json:"publisher_signature,omitempty"`
 }
 
-// ActionSecretBroker is consumed only by the Worker host RPC server. Tokens
-// and returned secret values are never added to the sandbox environment.
 type ActionSecretBroker struct {
 	Endpoint     string   `json:"endpoint"`
 	BearerToken  string   `json:"bearer_token"`
 	AllowedNames []string `json:"allowed_names,omitempty"`
 }
 
-// ActionArtifactPublisher is a bounded upload capability. The host streams a
-// sandbox scratch file to Endpoint and returns the durable artifact reference.
 type ActionArtifactPublisher struct {
 	Endpoint         string            `json:"endpoint"`
 	BearerToken      string            `json:"bearer_token"`
@@ -159,9 +148,6 @@ type ActionArtifactPublisher struct {
 	MaxArtifactBytes int64             `json:"max_artifact_bytes,omitempty"`
 }
 
-// ActionSandbox selects a strong execution backend. OCI images must be pinned
-// by digest and are run without network or Linux capabilities. WASI modules
-// receive only a preopened workspace and deterministic execution fuel.
 type ActionSandbox struct {
 	Runtime    string   `json:"runtime"`
 	OCIImage   string   `json:"oci_image,omitempty"`

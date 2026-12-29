@@ -1,0 +1,52 @@
+{
+	"contract": "member-run/v3",
+	"description": "Merge an intermediate tree node: two items of one batched entry and a single contribution.",
+	"message_type": "merge.request",
+	"direction": "host",
+	"payload": {
+		"type": "merge.request",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"object": "model",
+		"node_id": "node_l1_0",
+		"base_version": 11,
+		"closed_sequence": 418,
+		"version": null,
+		"contributions": [
+			{
+				"contribution_sequence": 501,
+				"item": 0,
+				"seat_id": "seat_learner_1",
+				"path": "contributions/sync-model/12/501.0.bin",
+				"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"base_version": 11,
+				"units": 2,
+				"weight": 0.83
+			},
+			{
+				"contribution_sequence": 501,
+				"item": 1,
+				"seat_id": "seat_learner_3",
+				"path": "contributions/sync-model/12/501.1.bin",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+				"base_version": 11,
+				"units": 2,
+				"weight": 0.11
+			},
+			{
+				"contribution_sequence": 502,
+				"seat_id": "seat_learner_2",
+				"path": "contributions/sync-model/12/502.bin",
+				"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+				"base_version": 10,
+				"units": 2,
+				"weight": 0.06
+			}
+		],
+		"output_path": "merges/model/12/node_l1_0.bin"
+	},
+	"expect": {
+		"valid": true
+	}
+}

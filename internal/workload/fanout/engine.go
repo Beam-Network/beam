@@ -1,5 +1,3 @@
-// Package fanout provides a small, reusable source-to-branches execution
-// kernel. Drivers own transport, data validation, and proof formats.
 package fanout
 
 import (
@@ -52,9 +50,6 @@ func NewFanoutEngine[S, B, R any](config Config, driver Driver[S, B, R]) (*Fanou
 	return &FanoutEngine[S, B, R]{config: config, driver: driver}, nil
 }
 
-// Run reads each distinct source group once and delivers it through a bounded
-// branch queue. completed is copied, allowing durable callers to resume without
-// repeating acknowledged branch I/O.
 func (e *FanoutEngine[S, B, R]) Run(ctx context.Context, source S, branches []B,
 	completed map[string]R, lifecycle Lifecycle[B, R]) (Result[R], error) {
 	result := Result[R]{Branches: make(map[string]R, len(completed)), Failures: make(map[string]error)}

@@ -1,0 +1,17 @@
+{
+	"contract": "member-run/v3",
+	"description": "An evaluator's score in millionths.",
+	"message_type": "score",
+	"direction": "program",
+	"payload": {
+		"type": "score",
+		"step_id": "sync-model",
+		"round": 12,
+		"contribution_sequence": 501,
+		"value": 830000,
+		"method": "heldout-loss"
+	},
+	"expect": {
+		"valid": true
+	}
+}

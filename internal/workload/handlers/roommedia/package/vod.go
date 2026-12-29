@@ -62,13 +62,14 @@ func runVOD(ctx context.Context, env *broadcast.Env) error {
 	env.Players = role.viewers.Players
 	go env.RunLoad(ctx, 2*time.Second, announce)
 	for {
+		changed := role.node.Changed()
+		if _, present := role.node.Self(); !present {
+			return nil
+		}
 		select {
 		case <-ctx.Done():
 			return nil
-		case <-role.node.Changed():
-			if _, present := role.node.Self(); !present {
-				return nil
-			}
+		case <-changed:
 		}
 	}
 }
@@ -103,6 +104,7 @@ func (v *vodRole) load(ctx context.Context, recording mc.NodeRecording) error {
 	if len(v.generations) == 0 {
 		return errors.New("the recording has no playable generation (no recording.json)")
 	}
+
 	if ladder := v.node.Topology().Ladder; ladder != nil {
 		for _, video := range ladder.Video {
 			if seen[video.RenditionID] {
@@ -273,6 +275,7 @@ func (v *vodRole) serve(response http.ResponseWriter, request *http.Request) {
 		broadcast.WriteError(response, http.StatusBadRequest, "invalid_request", "GET only")
 		return
 	}
+
 	broadcast.Hold(response, time.Minute)
 	rest := strings.TrimPrefix(request.URL.Path, "/v1/hls/"+v.node.SessionID+"/")
 	now := time.Now()

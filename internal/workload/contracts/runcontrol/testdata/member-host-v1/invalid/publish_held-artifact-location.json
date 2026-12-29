@@ -1,0 +1,35 @@
+{
+	"contract": "member-host/v1",
+	"description": "The held artifact is named by identity only: its file is artifacts/<sha256>.",
+	"message_type": "publish_held",
+	"payload": {
+		"type": "publish_held",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ph_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"output": "final_model",
+		"artifact": {
+			"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+			"size_bytes": 1048576,
+			"media_type": "application/octet-stream",
+			"location": {
+				"kind": "agent-held",
+				"seat_id": "seat_holder"
+			}
+		},
+		"transfer_id": "tr_out_final_model",
+		"channel_id": "btr_channel_run7f3a9c",
+		"recipients": [
+			"btr_member_alice",
+			"btr_member_bob"
+		],
+		"retain_seconds": 604800,
+		"deadline_at": "2026-10-31T13:00:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "unknown_field",
+		"path": "artifact.location"
+	}
+}

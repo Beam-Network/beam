@@ -1,0 +1,27 @@
+{
+	"contract": "member-run/v3",
+	"description": "The engine opens a compute step.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 12,
+		"step_id": "inner-train",
+		"slot": "inner",
+		"duty": "compute",
+		"inputs": [
+			{
+				"port": "model",
+				"paths": [
+					"versions/model/11.bin"
+				]
+			}
+		],
+		"deadline_at": null,
+		"config_version": 1
+	},
+	"expect": {
+		"valid": true
+	}
+}

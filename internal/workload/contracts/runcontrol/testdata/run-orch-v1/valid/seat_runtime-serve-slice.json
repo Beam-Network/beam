@@ -1,0 +1,24 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A slice of a split serve (item 156) is a lane seat: the Worker holding shard 0 of the serve role announces the run's run-streams/v1 endpoint once its grants name the head's worker-tls pair (feed), never a serve-sessions/v1 one; the head on the Web Agent serves the session.",
+	"message_type": "seat_runtime",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_runtime",
+	"payload": {
+		"type": "seat_runtime",
+		"schema_version": "run-orch/v1",
+		"message_id": "orch-rt-slice-0",
+		"run_id": "drun_split_1",
+		"seat_id": "seat_serve_0",
+		"attempt_id": "seat_serve_0-a1",
+		"runtime": {
+			"protocol": "run-streams/v1",
+			"base_url": "https://w1.part-1.lab.example.net:9472",
+			"tls_certificate_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+			"host": "node_Kq3mZ0aW1bX2cY3dZ4eA5fB6gC7",
+			"expires_at": "2026-11-15T12:00:00Z"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

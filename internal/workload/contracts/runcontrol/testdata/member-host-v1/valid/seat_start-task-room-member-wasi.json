@@ -1,0 +1,91 @@
+{
+	"contract": "member-host/v1",
+	"description": "A task seat on a room member running its slot in a WASI sandbox (beam-sandbox/v1, C4), through the coordinator.",
+	"message_type": "seat_start",
+	"payload": {
+		"type": "seat_start",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_3",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_client_2",
+		"role": "client",
+		"lifetime": "task",
+		"backend": "room-members",
+		"holder": {
+			"kind": "room-member",
+			"member_id": "btr_member_client02",
+			"agent_id": "agent_client02"
+		},
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"epoch": 1,
+		"key_id": "agentkey_22222222222222222222222222222222",
+		"engine_key_id": "enginekey_1",
+		"object_channel_id": "btr_channel_run7f3a",
+		"permissions": [
+			"state.read:model"
+		],
+		"slots": [
+			{
+				"slot": "train",
+				"package": "@acme/fedavg-train",
+				"version": "1.2.0",
+				"artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"descriptor": {
+					"entrypoint": "train.wasm",
+					"sandbox": {
+						"runtime": "wasi",
+						"fuel": 500000000
+					},
+					"timeout_seconds": 3600,
+					"registry_artifact": {
+						"url": "https://registry.beam.example/v1/artifacts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"media_type": "application/vnd.beam.action+tar",
+						"size_bytes": 4194304
+					},
+					"manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+				},
+				"consumes": [
+					{
+						"port": "model",
+						"cardinality": "one",
+						"action_port": "model",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"produces": [
+					{
+						"port": "update",
+						"optional": false,
+						"action_port": "update",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "report",
+						"optional": false,
+						"action_port": "report",
+						"kind": "json",
+						"format": "application/json"
+					}
+				],
+				"config": {
+					"epochs": 1,
+					"batchSize": 64
+				}
+			}
+		],
+		"resources": {
+			"cpu_millis": 4000,
+			"memory_bytes": 8589934592,
+			"scratch_bytes": 21474836480
+		},
+		"session": null,
+		"install": [],
+		"log_after": 4,
+		"lease_expires_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

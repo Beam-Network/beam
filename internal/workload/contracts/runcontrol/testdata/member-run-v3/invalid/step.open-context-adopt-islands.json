@@ -1,0 +1,42 @@
+{
+	"contract": "member-run/v3",
+	"description": "Only a single seat's contribution is adopted.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 12,
+		"step_id": "inner-train",
+		"slot": "inner",
+		"duty": "compute",
+		"inputs": [
+			{
+				"port": "model",
+				"paths": [
+					"versions/model/11.bin"
+				]
+			}
+		],
+		"deadline_at": null,
+		"config_version": 1,
+		"context": {
+			"shape": {
+				"decision": 1,
+				"kind": "islands",
+				"seats": 2,
+				"gpus": {
+					"count": 4,
+					"offset": 4,
+					"total": 8
+				},
+				"outer": "adopt"
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "context.shape.outer"
+	}
+}

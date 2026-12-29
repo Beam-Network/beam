@@ -1,0 +1,70 @@
+{
+	"contract": "run-log/v1",
+	"description": "An orchestrator batches the receipts of two of its Worker seats, its own seat first.",
+	"message_type": "stream.receipts",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stream_receipts",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_stage_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-12T12:00:00Z",
+		"kind": "stream.receipts",
+		"payload": {
+			"seat_id": "seat_stage_1",
+			"round": 12,
+			"lanes": [
+				{
+					"seat_id": "seat_stage_1",
+					"lane": "fwd",
+					"peer": "seat_stage_0",
+					"dir": "in",
+					"frames": 256,
+					"bytes": 4294967296,
+					"units": 1024,
+					"lost": 0,
+					"chain_head": "1111111111111111111111111111111111111111111111111111111111111111"
+				},
+				{
+					"seat_id": "seat_stage_1",
+					"lane": "fwd",
+					"peer": "seat_stage_2",
+					"dir": "out",
+					"frames": 256,
+					"bytes": 4294967296,
+					"units": 1024,
+					"lost": 0,
+					"chain_head": "6666666666666666666666666666666666666666666666666666666666666666"
+				},
+				{
+					"seat_id": "seat_stage_2",
+					"lane": "fwd",
+					"peer": "seat_stage_1",
+					"dir": "in",
+					"frames": 256,
+					"bytes": 4294967296,
+					"units": 1024,
+					"lost": 0,
+					"chain_head": "6666666666666666666666666666666666666666666666666666666666666666"
+				}
+			],
+			"batch": {
+				"merkle_root": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+				"artifact": {
+					"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+					"size_bytes": 8192,
+					"media_type": "application/octet-stream"
+				}
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

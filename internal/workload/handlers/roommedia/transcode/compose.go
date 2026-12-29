@@ -21,8 +21,10 @@ const (
 	minAudioSlots = 8
 	maxAudioSlots = 64
 	opusFrameMS   = 20
-	welcomeWait   = 2 * time.Second
-	encoderDrain  = 5 * time.Second
+
+	welcomeWait = 2 * time.Second
+
+	encoderDrain = 5 * time.Second
 )
 
 const (
@@ -32,32 +34,36 @@ const (
 )
 
 type composer struct {
-	role          *Role
-	slotCount     int
-	parent        mc.TopologyNode
-	pc            *webrtc.PeerConnection
-	events        *webrtc.DataChannel
-	start         time.Time
-	failed        chan error
-	fail          sync.Once
-	meter         *usage.Connection
-	welcomed      chan struct{}
-	welcome       sync.Once
+	role      *Role
+	slotCount int
+	parent    mc.TopologyNode
+	pc        *webrtc.PeerConnection
+	events    *webrtc.DataChannel
+	start     time.Time
+	failed    chan error
+	fail      sync.Once
+	meter     *usage.Connection
+	welcomed  chan struct{}
+	welcome   sync.Once
+
 	hasVideo      bool
 	width, height int
 
 	mu           sync.Mutex
 	tracks       map[string]mc.Track
 	participants map[string]mc.Participant
+
 	spoke        map[string]int64
 	audioMIDs    []string
 	audioBinding map[string]string
 	slots        map[string]*audioSlot
 	commandID    int
-	video        []*videoSlot
-	feeds        map[string]*videoFeed
-	pending      *pendingSwitch
-	played       bool
+
+	video   []*videoSlot
+	feeds   map[string]*videoFeed
+	pending *pendingSwitch
+
+	played bool
 }
 
 func newComposer(r *Role, parent mc.TopologyNode) *composer {
@@ -84,7 +90,7 @@ func (r *Role) runFromSFU(ctx context.Context, parent mc.TopologyNode) error {
 		return errors.New("an e2ee session cannot be transcoded")
 	}
 	if r.source {
-		return errors.New("a source ladder copies one ingest source; an sfu composition is encoded")
+		return errors.New("a source ladder copies one ingest source; an sfu composition is encoded (S28, S52)")
 	}
 	runCtx, cancel := r.parentWatch(ctx, parent)
 	defer cancel()
@@ -96,6 +102,7 @@ func (r *Role) runFromSFU(ctx context.Context, parent mc.TopologyNode) error {
 		r.composeSlots = minAudioSlots
 	}
 	c := newComposer(r, parent)
+
 	identity := broadcast.StringPtr(mc.NodeIdentityPrefix + parent.NodeID)
 	c.meter = r.env.Usage.OpenWith(usage.ConnectionInfo{Identity: identity, Direction: broadcast.DirectionIngress,
 		Transport: broadcast.TransportUpstream, Detached: true, Versions: usage.OnlyV2}).Meter()
@@ -175,6 +182,7 @@ func (c *composer) encodeRun(ctx context.Context, upstream *broadcast.Connection
 		<-writeErr
 		return err
 	}
+
 	stopWriter()
 	cause := result
 	var switched *layoutSwitch
@@ -221,9 +229,10 @@ func (c *composer) write(ctx context.Context, mkv *mkvWriter, run *programRun) e
 }
 
 type programRun struct {
-	c             *composer
-	layout        layout
-	start         int64
+	c      *composer
+	layout layout
+	start  int64
+
 	picture       []byte
 	pictureHeight int
 	feeds         []*runFeed
@@ -231,10 +240,12 @@ type programRun struct {
 }
 
 type runFeed struct {
-	feed    *videoFeed
-	track   uint64
-	place   rect
-	tag     *bandTag
+	feed  *videoFeed
+	track uint64
+	place rect
+
+	tag *bandTag
+
 	config  videoFrame
 	carried []videoFrame
 	hidden  int

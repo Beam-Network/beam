@@ -1,0 +1,48 @@
+{
+	"contract": "run-log/v1",
+	"description": "Seat entry score.submitted scoring two items of one reports.batched entry and a single entry.",
+	"message_type": "score.submitted",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_score_submitted_items",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_eval_1",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_eval01"
+			},
+			"key_id": "agent_key_eval01"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "score.submitted",
+		"payload": {
+			"seat_id": "seat_eval_1",
+			"step_id": "sync-model",
+			"round": 12,
+			"scores": [
+				{
+					"contribution_sequence": 501,
+					"item": 0,
+					"value": 830000
+				},
+				{
+					"contribution_sequence": 501,
+					"item": 1,
+					"value": 120000
+				},
+				{
+					"contribution_sequence": 502,
+					"value": 500000
+				}
+			],
+			"method": "heldout-loss"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

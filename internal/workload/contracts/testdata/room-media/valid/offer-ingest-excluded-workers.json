@@ -1,0 +1,228 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_offer",
+  "description": "An ingest node offer naming Workers the orchestrator must skip: one Core excluded for the node and one whose edge host has no DNS record or certificate yet (§ 10, § 13).",
+  "payload": {
+    "type": "room_workload_offer",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_ingest-1",
+    "room_id": "mprj_test0000000000000000000000",
+    "channel_id": "msn_test0000000000000000000000",
+    "source_member_id": "media:mprj_test0000000000000000000000",
+    "destination_snapshot": {
+      "snapshot_version": 1,
+      "targets": []
+    },
+    "authorization_epoch": 1,
+    "plan_epoch": 3,
+    "unit_id": "mwl_ingest-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "required_capacity": {
+      "capability": "room.media.ingest.v1",
+      "units": 1
+    },
+    "path_authorizations": {
+      "source": {
+        "path_id": "mwl_ingest-1:unit/epoch-1/attempt-1/source",
+        "role": "source",
+        "protocol": "beam.media.node/1",
+        "expires_at": "2027-01-01T01:00:00Z",
+        "coordinator_signature": "sig-fixture"
+      },
+      "targets": []
+    },
+    "offer_expires_at": "2027-01-01T00:01:00Z",
+    "details": {
+      "session_id": "msn_test0000000000000000000000",
+      "profile": "ingest-v1",
+      "node_id": "ingest-1",
+      "role": "ingest",
+      "topology": {
+        "delivery_profile": "broadcast",
+        "epoch": 3,
+        "expires_at_ms": 1798765200000,
+        "ingest": {
+          "protocols": [
+            "whip",
+            "rtmp",
+            "rtmps",
+            "srt"
+          ],
+          "stream_keys": [
+            {
+              "key_id": "msk_0123456789abcdefghijklmnop",
+              "sha256": "91efca2fd6c86ff3b43adcc3fddcfac7b6939661773b20f3f3443689f8ed267d"
+            }
+          ]
+        },
+        "issued_at_ms": 1798761600000,
+        "ladder": {
+          "audio": [
+            {
+              "bitrate_bps": 128000,
+              "channels": 2,
+              "codec": "aac",
+              "rendition_id": "audio",
+              "sample_rate": 48000
+            }
+          ],
+          "gop_ms": 2000,
+          "video": [
+            {
+              "bitrate_bps": 6000000,
+              "codec": "h264",
+              "fps_max": 60,
+              "height": 1080,
+              "rendition_id": "1080p",
+              "width": 1920
+            },
+            {
+              "bitrate_bps": 3000000,
+              "codec": "h264",
+              "fps_max": 60,
+              "height": 720,
+              "rendition_id": "720p",
+              "width": 1280
+            },
+            {
+              "bitrate_bps": 1200000,
+              "codec": "h264",
+              "fps_max": 30,
+              "height": 480,
+              "rendition_id": "480p",
+              "width": 854
+            },
+            {
+              "bitrate_bps": 700000,
+              "codec": "h264",
+              "fps_max": 30,
+              "height": 360,
+              "rendition_id": "360p",
+              "width": 640
+            }
+          ]
+        },
+        "links": [
+          {
+            "child": "transcode-1",
+            "parent": "ingest-1"
+          }
+        ],
+        "nodes": [
+          {
+            "endpoints": [
+              {
+                "kind": "whip",
+                "url": "https://worker-ingest-1.edge.example.net/v1/ingest/msn_test0000000000000000000000/whip"
+              },
+              {
+                "kind": "rtmp",
+                "url": "rtmp://worker-ingest-1.edge.example.net:1935/live"
+              },
+              {
+                "kind": "rtmps",
+                "url": "rtmps://worker-ingest-1.edge.example.net:1936/live"
+              },
+              {
+                "kind": "srt",
+                "url": "srt://worker-ingest-1.edge.example.net:9000"
+              },
+              {
+                "kind": "pull",
+                "url": "https://worker-ingest-1.edge.example.net/v1/pull/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-ingest-1.edge.example.net",
+            "node_id": "ingest-1",
+            "node_key": "AZPypgvOJnloclY4Gc4tGjTb1G9OQ_Fteoo2IqxT4kM",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "ingest-v1",
+            "region": "enam",
+            "role": "ingest",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-ingest-1",
+            "workload_id": "mwl_ingest-1"
+          },
+          {
+            "endpoints": [
+              {
+                "kind": "pull",
+                "url": "https://worker-transcode-1.edge.example.net/v1/pull/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-transcode-1.edge.example.net",
+            "node_id": "transcode-1",
+            "node_key": "ELcVFT8Yb9D41auu_etfKhXGPWMpp-qEMR6r39Jx82Y",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "transcode-v1",
+            "region": "enam",
+            "role": "transcode",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-transcode-1",
+            "workload_id": "mwl_transcode-1"
+          }
+        ],
+        "packaging": {
+          "dvr_window_s": 7200,
+          "part_ms": 500,
+          "recording": true,
+          "segment_ms": 2000
+        },
+        "project_id": "mprj_test0000000000000000000000",
+        "protection": {
+          "frame_scheme": null,
+          "key_provider": null,
+          "mode": "protected",
+          "segment_encryption": "cbcs"
+        },
+        "revision": 7,
+        "room": null,
+        "schema_version": "media-topology/v1",
+        "session_id": "msn_test0000000000000000000000",
+        "tokens": {
+          "audience": "beam-media",
+          "deny": {
+            "identities": [],
+            "nonces": [
+              {
+                "exp": 1798762200,
+                "nonce": "n0nce-revoked-00009"
+              }
+            ]
+          },
+          "keys": [
+            {
+              "kid": "test-k1",
+              "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A"
+            },
+            {
+              "kid": "beam-svc-1",
+              "public_key": "StZypS2Q8j61hx_TizYHe4Xj5MaFoTcWBPY9xz4QheA"
+            }
+          ]
+        },
+        "view": {
+          "node_id": "ingest-1"
+        }
+      },
+      "service_token": null,
+      "content_keys": null,
+      "playback_secret": null,
+      "recording": null,
+      "resume_from_sequence": 0,
+      "replay": false,
+      "heartbeat_timeout_ms": 30000,
+      "excluded_workers": [
+        "worker-drained-1",
+        "worker-unready-1"
+      ]
+    }
+  },
+  "expect": {
+    "valid": true
+  }
+}

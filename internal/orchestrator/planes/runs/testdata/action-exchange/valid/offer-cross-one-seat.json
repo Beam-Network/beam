@@ -1,0 +1,78 @@
+{
+	"schema": "action.exchange",
+	"message": "offer",
+	"description": "Orchestrator B holds one seat of the run: a one-seat session with its cross-orchestrator peer, the same token and version as A's.",
+	"payload": {
+		"type": "room_workload_offer",
+		"schema_version": "room-workload/v1",
+		"kind": "action.exchange",
+		"workload_id": "xs-drun_7f3a9c-b",
+		"room_id": "room_7f3a9c",
+		"channel_id": "drun_7f3a9c",
+		"source_member_id": "5grwvaef5zxb26fz9rcqpdws57cterhpnehxcpcnohgkutqy",
+		"destination_snapshot": {
+			"snapshot_version": 1,
+			"targets": []
+		},
+		"authorization_epoch": 1,
+		"plan_epoch": 1,
+		"unit_id": "5grwvaef5zxb26fz9rcqpdws57cterhpnehxcpcnohgkutqy",
+		"epoch": 1,
+		"attempt": 1,
+		"required_capacity": {
+			"capability": "action.exchange",
+			"units": 1
+		},
+		"path_authorizations": {
+			"source": {
+				"path_id": "xs-drun_7f3a9c-b",
+				"role": "source",
+				"protocol": "beam.run.exchange/1",
+				"expires_at": "2026-10-31T18:00:00Z",
+				"coordinator_signature": "dhJpKOEe4McTa3aYBYb7WTfDYdD4VxBBEEd1XGWg4U0"
+			},
+			"targets": []
+		},
+		"offer_expires_at": "2026-10-31T12:00:15.000Z",
+		"details": {
+			"run_id": "drun_7f3a9c",
+			"hotkey": "5grwvaef5zxb26fz9rcqpdws57cterhpnehxcpcnohgkutqy",
+			"seats": [
+				{
+					"seat_id": "seat_stage_2",
+					"attempt_id": "att_stage_2",
+					"group_id": "grp_stage_2",
+					"rank": 0
+				}
+			],
+			"limits": {
+				"max_file_bytes": 1073741824,
+				"total_bytes_budget": 68719476736,
+				"inbox_max_bytes": 4294967296
+			},
+			"expires_at": "2026-10-31T18:00:00Z",
+			"protocols": [
+				"beam.run.exchange/1",
+				"beam.run.stream/1"
+			],
+			"cross": {
+				"token": "_d_4S13JRJI1N0a5Y57Za0OZIRHda8DYo8n03svLkbg",
+				"plan_version": 1,
+				"peers": [
+					{
+						"seat_id": "seat_stage_1",
+						"attempt_id": "att_stage_1",
+						"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+						"worker_id": "worker-a1",
+						"node_id": "node_5QzA72QHEWhkoQdqyl-RwGZQtKs",
+						"endpoint": "203.0.113.11:7443",
+						"lane_key": "yvA0+vGmCLnOT/LtJuJjMb6blXLS7p/ASA7wzj7wACc="
+					}
+				]
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -151,6 +151,7 @@ func (r *Relay) current(u *upstream) bool {
 
 func (r *Relay) run(u *upstream) {
 	defer func() {
+
 		if value := recover(); value != nil {
 			u.recovered("upstream loop", value)
 			if replacement := r.replace(u); replacement != nil {

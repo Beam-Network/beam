@@ -61,15 +61,23 @@ func ChannelIngestURLsFor(channelID, domain string, key *string) (ChannelIngestU
 }
 
 const (
-	IngestGrantQueryParameter     = "grant"
-	IngestGrantTTLSeconds         = 30
+	IngestGrantQueryParameter = "grant"
+
+	IngestGrantTTLSeconds = 30
+
 	IngestGrantMaxLifetimeSeconds = 60
-	IngestGrantNoncesMax          = 4096
-	ErrGrantInvalid               = "grant_invalid"
-	ErrGrantUsed                  = "grant_used"
-	ErrGrantRequired              = "grant_required"
-	ErrGrantRateLimited           = "rate_limited"
-	WorkerFeatureChannelIngest    = "channel_ingest"
+
+	IngestGrantNoncesMax = 4096
+
+	ErrGrantInvalid = "grant_invalid"
+
+	ErrGrantUsed = "grant_used"
+
+	ErrGrantRequired = "grant_required"
+
+	ErrGrantRateLimited = "rate_limited"
+
+	WorkerFeatureChannelIngest = "channel_ingest"
 )
 
 var streamKeyIDPatternGrant = regexp.MustCompile(`^msk_[0-9a-z]{26}$`)

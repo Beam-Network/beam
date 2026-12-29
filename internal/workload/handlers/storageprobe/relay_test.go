@@ -128,7 +128,7 @@ func (s testSigner) intent(t *testing.T, now time.Time, change func(*contracts.S
 		t.Fatal(err)
 	}
 	intent := contracts.StorageProbeRelayIntent{
-		SchemaVersion: contracts.StorageProbeRelayIntentSchema, KeyID: s.keyID, Environment: "prod",
+		SchemaVersion: contracts.StorageProbeRelayIntentSchema, KeyID: s.keyID, Environment: "dev",
 		RelayID: randomRelayID(t), OrchestratorHotkey: testHotkey, WorkerID: testWorkerID, Host: testHost,
 		Port: 443, IssuedAt: now.UTC().Format("2006-01-02T15:04:05.000Z"),
 		ExpiresAt:  now.Add(30 * time.Second).UTC().Format("2006-01-02T15:04:05.000Z"),
@@ -146,8 +146,6 @@ func (s testSigner) intent(t *testing.T, now time.Time, change func(*contracts.S
 	return contracts.StorageProbeRelayOpen{RelayID: intent.RelayID, Intent: raw, Signature: signature}
 }
 
-// v1Intent signs a v1 intent exactly as the v1 contract did: v1 schema and the
-// v1 signature domain.
 func (s testSigner) v1Intent(t *testing.T, now time.Time) contracts.StorageProbeRelayOpen {
 	t.Helper()
 	open := s.intent(t, now, func(intent *contracts.StorageProbeRelayIntent) { intent.SchemaVersion = "storage-probe-relay/v1" })
@@ -160,8 +158,6 @@ func (s testSigner) v1Intent(t *testing.T, now time.Time) contracts.StorageProbe
 	return open
 }
 
-// storageHost stands in for the storage host: the dial seam records the vetted
-// address and connects to this loopback listener instead.
 type storageHost struct {
 	listener net.Listener
 	dialed   chan netip.AddrPort
@@ -209,7 +205,7 @@ func (h *storageHost) accept(t *testing.T) net.Conn {
 func newTestService(t *testing.T, signer testSigner, host *storageHost, change func(*Config)) *Service {
 	t.Helper()
 	config := Config{
-		WorkerID: testWorkerID, PublicKey: signer.publicKey,
+		Environment: "dev", WorkerID: testWorkerID, PublicKeys: []string{signer.publicKey},
 		Resolve: func(context.Context, string) ([]netip.Addr, error) { return []netip.Addr{testPublicAddress}, nil },
 	}
 	if host != nil {
@@ -234,22 +230,27 @@ func sendFrame(link *Link, relayID string, seq int64, data []byte) {
 	link.Data(contracts.StorageProbeRelayData{RelayID: relayID, Seq: seq, Data: base64.StdEncoding.EncodeToString(data)})
 }
 
-func TestBeamCorePublicKeyMatchesContractKeyID(t *testing.T) {
-	service, err := New(Config{WorkerID: testWorkerID})
-	if err != nil {
-		t.Fatal(err)
+func TestPinnedPublicKeysMatchContractKeyIDs(t *testing.T) {
+	for environment, keyID := range map[string]string{"dev": "ea518c5b81b91659", "prod": "593c98f42ac3b155"} {
+		service, err := New(Config{Environment: environment, WorkerID: testWorkerID})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ids := service.KeyIDs(); len(ids) != 1 || ids[0] != keyID {
+			t.Fatalf("%s key ids=%v, want %s", environment, ids, keyID)
+		}
 	}
-	if service.keyID != "593c98f42ac3b155" {
-		t.Fatalf("key id=%s, want 593c98f42ac3b155", service.keyID)
+	if _, err := New(Config{Environment: "staging", WorkerID: testWorkerID}); err == nil {
+		t.Fatal("environment without pinned keys was accepted")
 	}
-	if _, err := New(Config{WorkerID: testWorkerID, PublicKey: "not-a-key"}); err == nil {
-		t.Fatal("malformed key was accepted")
+	if _, err := New(Config{Environment: "dev", WorkerID: testWorkerID, PublicKeys: []string{"not-a-key"}}); err == nil {
+		t.Fatal("malformed override key was accepted")
 	}
 }
 
 func TestRelayVerifiesContractTestVectors(t *testing.T) {
 	vectorIntent := func(host string, port int) json.RawMessage {
-		return json.RawMessage(`{"schema_version":"storage-probe-relay/v2","key_id":"56475aa75463474c","environment":"prod",` +
+		return json.RawMessage(`{"schema_version":"storage-probe-relay/v2","key_id":"56475aa75463474c","environment":"dev",` +
 			`"relay_id":"6f1c2a4e-8b3d-4c5e-9f60-7a8b9c0d1e2f","orchestrator_hotkey":"` + testHotkey + `",` +
 			`"worker_id":"worker-7d1f","host":"` + host + `","port":` + strconv.Itoa(port) + `,` +
 			`"issued_at":"2026-10-01T12:00:00.000Z","expires_at":"2026-10-01T12:00:45.000Z","max_bytes_up":65536,` +
@@ -261,10 +262,10 @@ func TestRelayVerifiesContractTestVectors(t *testing.T) {
 		dialed                netip.AddrPort
 	}{
 		{name: "hostname", host: "example-bucket.s3.us-east-1.amazonaws.com", port: 443,
-			signature: "Y-47UO2ad7PXHce8W93_QYeTDDUmGn-EDgkdAzzFYrJB7p1cE0Ohxoqw9yzDbsNnrDrpTjC3zWvQ4KxgSFFiDQ",
+			signature: "XpeeggB4jEPxb7r5qD1zQthVOBhRZxTQPBgHN9K1qL-ztwV3R_GcugRotH8knlcWuu0fvH2dTsqE3E16nddoDw",
 			dialed:    netip.AddrPortFrom(testPublicAddress, 443)},
 		{name: "IP literal", host: "2606:4700:4700::1111", port: 9443,
-			signature: "tAkRGsmw1op6UcPeofax9qspnZPYDlW4BliA5HwUr_rNu5gC3kYYeRPmBxx0QEKMtNphj9x6PofdTqfPnXFLCQ",
+			signature: "0y9syYovFinfeXrKvYGcspgWzKzEWXN2ojnOTNYbPYXp4QFeWikyCkvTX9nqfdiUdFv2BoJNeokLuPduauNtDA",
 			dialed:    netip.MustParseAddrPort("[2606:4700:4700::1111]:9443")},
 	} {
 		t.Run(vector.name, func(t *testing.T) {
@@ -272,7 +273,7 @@ func TestRelayVerifiesContractTestVectors(t *testing.T) {
 				Intent: vectorIntent(vector.host, vector.port), Signature: vector.signature}
 			host := newStorageHost(t)
 			service, err := New(Config{
-				WorkerID: testWorkerID, PublicKey: "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+				Environment: "dev", WorkerID: testWorkerID, PublicKeys: []string{"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"},
 				Now: func() time.Time { return time.Date(2026, 10, 1, 12, 0, 10, 0, time.UTC) },
 				Resolve: func(_ context.Context, name string) ([]netip.Addr, error) {
 					if name != "example-bucket.s3.us-east-1.amazonaws.com" {
@@ -359,7 +360,7 @@ func TestRelayRefusesInvalidIntentsWithoutDialing(t *testing.T) {
 		{name: "unknown key", reason: contracts.StorageProbeRelayIntentInvalid,
 			open: func() contracts.StorageProbeRelayOpen { return other.intent(t, now, nil) }},
 		{name: "environment", reason: contracts.StorageProbeRelayIntentInvalid, open: func() contracts.StorageProbeRelayOpen {
-			return signer.intent(t, now, func(intent *contracts.StorageProbeRelayIntent) { intent.Environment = "dev" })
+			return signer.intent(t, now, func(intent *contracts.StorageProbeRelayIntent) { intent.Environment = "prod" })
 		}},
 		{name: "worker", reason: contracts.StorageProbeRelayIntentInvalid, open: func() contracts.StorageProbeRelayOpen {
 			return signer.intent(t, now, func(intent *contracts.StorageProbeRelayIntent) { intent.WorkerID = "worker-other" })

@@ -1,0 +1,31 @@
+{
+	"contract": "member-host/v1",
+	"description": "Live progress of a training invocation: step 112 of 300 with the trainer's latest loss and eval loss, and its sample answer at step 100, as it reported them through progress.report.",
+	"message_type": "seat_progress",
+	"payload": {
+		"type": "seat_progress",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_prog_2",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_trainer_1",
+		"sent_at": "2026-12-02T18:00:05Z",
+		"invocation_id": "inv_train_1",
+		"phase": "compute",
+		"transfers": [],
+		"steps": {
+			"done": 112,
+			"total": 300
+		},
+		"metrics": {
+			"loss": 0.58,
+			"eval_loss": 0.61
+		},
+		"sample": {
+			"step": 100,
+			"text": "damaged"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

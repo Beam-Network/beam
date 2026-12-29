@@ -2,6 +2,7 @@ package broadcast
 
 import (
 	"bytes"
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -38,9 +39,12 @@ type Details struct {
 	ResumeFromSequence uint64          `json:"resume_from_sequence"`
 	Replay             bool            `json:"replay"`
 	HeartbeatTimeoutMS int64           `json:"heartbeat_timeout_ms"`
-	BucketAccess       *BucketAccess   `json:"bucket_access"`
-	MediaSequenceFloor *int64          `json:"media_sequence_floor"`
-	ExcludedWorkers    []string        `json:"excluded_workers,omitempty"`
+
+	BucketAccess *BucketAccess `json:"bucket_access"`
+
+	MediaSequenceFloor *int64 `json:"media_sequence_floor"`
+
+	ExcludedWorkers []string `json:"excluded_workers,omitempty"`
 
 	Service    string          `json:"service"`
 	Tracks     json.RawMessage `json:"tracks"`
@@ -165,6 +169,7 @@ func checkDetails(details Details, topology *mc.Topology) error {
 		}
 	}
 	vodPackage := details.Role == mc.RolePackage && vod
+
 	wantRecording := details.Role == mc.RolePackage && !vod && topology.Packaging != nil && topology.Packaging.Recording ||
 		details.Role == mc.RoleRecord
 	if (wantRecording || vodPackage) != (details.Recording != nil) {
@@ -201,6 +206,7 @@ func checkDetails(details Details, topology *mc.Topology) error {
 			return errors.New("playback_secret must be 32 bytes of hex")
 		}
 	}
+
 	sframeVOD := ServesRecording(topology)
 	switch details.Role {
 	case mc.RoleTranscode, mc.RolePackage:
@@ -238,10 +244,11 @@ type Node struct {
 	signer Signer
 	secret []byte
 
-	mu         sync.RWMutex
-	topology   *mc.Topology
-	verifier   *mc.TokenVerifier
-	changed    chan struct{}
+	mu       sync.RWMutex
+	topology *mc.Topology
+	verifier *mc.TokenVerifier
+	changed  chan struct{}
+
 	waitLogged [2]int64
 }
 
@@ -298,6 +305,25 @@ func (n *Node) Changed() <-chan struct{} {
 	n.mu.RLock()
 	defer n.mu.RUnlock()
 	return n.changed
+}
+
+func (n *Node) WatchView(ctx context.Context, keep func() bool) (context.Context, context.CancelFunc) {
+	runCtx, cancel := context.WithCancel(ctx)
+	go func() {
+		for {
+			changed := n.Changed()
+			if !keep() {
+				cancel()
+				return
+			}
+			select {
+			case <-runCtx.Done():
+				return
+			case <-changed:
+			}
+		}
+	}()
+	return runCtx, cancel
 }
 
 func (n *Node) Apply(topology *mc.Topology) bool {

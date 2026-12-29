@@ -33,7 +33,6 @@ const (
 	RoomWorkerHTTPSTransport       = "worker_https"
 )
 
-// Bounds of a Worker-served room stream lease.
 const (
 	RoomStreamMaxFrameBytes         = 65_536
 	RoomStreamMaxTargets            = 64
@@ -43,7 +42,6 @@ const (
 	RoomStreamMaxHeartbeatTimeoutMS = 300_000
 )
 
-// Worker-side states of one stream target.
 const (
 	RoomStreamTargetJoining   = "joining"
 	RoomStreamTargetActive    = "active"
@@ -52,7 +50,6 @@ const (
 	RoomStreamTargetFailed    = "failed"
 )
 
-// Terminal reasons of a stream result.
 const (
 	RoomStreamEnded         = "ended"
 	RoomStreamSourceAborted = "source_aborted"
@@ -61,7 +58,6 @@ const (
 	RoomStreamExpired       = "expired"
 )
 
-// Destination reasons the Worker assigns to stream targets.
 const (
 	RoomStreamReasonTargetJoinTimeout      = "target_join_timeout"
 	RoomStreamReasonTargetHeartbeatTimeout = "target_heartbeat_timeout"
@@ -99,9 +95,6 @@ const (
 	DestinationFailed       RoomDestinationState = "failed"
 )
 
-// The Wire types below mirror BeamCore's canonical flat room-workload/v1
-// schemas. Private-internal definitions and path leases are intentionally
-// separate and translated only at connector boundaries.
 type RoomCapacityRequirement struct {
 	Capability string `json:"capability"`
 	Units      int64  `json:"units"`
@@ -167,8 +160,6 @@ type RoomWorkloadOfferWire[T any] struct {
 	Details             T                       `json:"details"`
 }
 
-// Validate checks a canonical offer. allowNoTargets admits an empty destination
-// snapshot; callers set it only for late-join room media.
 func (v RoomWorkloadOfferWire[T]) Validate(now time.Time, allowNoTargets bool) error {
 	return v.ValidateProtocol(now, allowNoTargets, RoomPathProtocol(v.Kind))
 }
@@ -241,6 +232,8 @@ func RoomPathProtocol(kind domain.Kind) string {
 		return "btr-stream"
 	case domain.KindRoomMedia:
 		return "webrtc"
+	case domain.KindRoomNet:
+		return RoomNetPathProtocol
 	default:
 		return string(kind)
 	}
@@ -254,8 +247,6 @@ func (v RoomPathAuthorization) validate(pathID, role, targetMemberID, protocol s
 	return nil
 }
 
-// Validate checks a canonical submission. allowNoTargets admits an empty target
-// list; callers set it only for late-join room media.
 func (v RoomWorkloadSubmitWire[T]) Validate(now time.Time, allowNoTargets bool) error {
 	if v.Type != RoomWorkloadSubmit || v.SchemaVersion != RoomWorkloadSchema || !IsLogicalRoomWorkloadKind(v.Kind) || v.WorkloadID == "" || v.IdempotencyKey == "" ||
 		v.RoomID == "" || v.ChannelID == "" || v.SourceMemberID == "" || (len(v.Targets) == 0 && !allowNoTargets) || len(v.Targets) > 10_000 ||
@@ -349,7 +340,8 @@ func (v RoomWorkloadCancelWire) Validate() error {
 
 func IsLogicalRoomWorkloadKind(kind domain.Kind) bool {
 	switch kind {
-	case domain.KindRoomDatagram, domain.KindRoomMessage, domain.KindRoomCommand, domain.KindRoomStream, domain.KindRoomMedia:
+	case domain.KindRoomDatagram, domain.KindRoomMessage, domain.KindRoomCommand, domain.KindRoomStream, domain.KindRoomMedia,
+		domain.KindRoomNet:
 		return true
 	default:
 		return false
@@ -370,13 +362,13 @@ type RoomWorkloadProvisioningResultWire struct {
 	Epoch          uint64      `json:"epoch"`
 	Attempt        uint64      `json:"attempt"`
 	ProvisioningID string      `json:"provisioning_id"`
-	WorkerID       *string     `json:"worker_id"`
-	Admitted       bool        `json:"admitted"`
-	Reason         *string     `json:"reason"`
-	ReportedAt     time.Time   `json:"reported_at"`
+
+	WorkerID   *string   `json:"worker_id"`
+	Admitted   bool      `json:"admitted"`
+	Reason     *string   `json:"reason"`
+	ReportedAt time.Time `json:"reported_at"`
 }
 
-// Private-internal identity and definition models.
 type RoomWorkloadIdentity struct {
 	WorkloadID         string      `json:"workload_id"`
 	Kind               domain.Kind `json:"kind"`
@@ -464,12 +456,15 @@ type RoomWorkerTarget struct {
 }
 
 type RoomWorkerSpec[T any] struct {
-	Schema     string               `json:"schema"`
-	Identity   RoomWorkloadIdentity `json:"identity"`
-	Source     RoomPathLease        `json:"source"`
-	Targets    []RoomWorkerTarget   `json:"targets"`
-	Details    T                    `json:"details"`
-	Redelivery bool                 `json:"redelivery,omitempty"`
+	Schema   string               `json:"schema"`
+	Identity RoomWorkloadIdentity `json:"identity"`
+	Source   RoomPathLease        `json:"source"`
+	Targets  []RoomWorkerTarget   `json:"targets"`
+	Details  T                    `json:"details"`
+
+	Redelivery bool `json:"redelivery,omitempty"`
+
+	LoadMetrics bool `json:"load_metrics,omitempty"`
 }
 
 type RoomPathRedemptionRequest struct {
@@ -492,7 +487,6 @@ type RoomGenericResult struct {
 	Failures []RoomWorkloadFailure `json:"failures"`
 }
 
-// Canonical typed strategy details.
 type DatagramDefinitionDetails struct {
 	TTLMS          int64 `json:"ttl_ms"`
 	MaxPacketBytes int   `json:"max_packet_bytes"`
@@ -548,9 +542,6 @@ type RoomMessageRuntime struct {
 	TargetAccessTokens   []RoomStreamTargetToken `json:"target_access_tokens"`
 }
 
-// RoomWorkloadRuntimeWire announces the private runtime of one Worker attempt
-// on room_workload_runtime. Runtime holds room-message-runtime/v2 for
-// room.message and room-stream-runtime/v1 for room.stream.
 type RoomWorkloadRuntimeWire struct {
 	Type          string          `json:"type"`
 	SchemaVersion string          `json:"schema_version"`
@@ -564,7 +555,6 @@ type RoomWorkloadRuntimeWire struct {
 	ReportedAt    time.Time       `json:"reported_at"`
 }
 
-// NewRoomWorkloadRuntimeWire builds the announcement for an attempt identity.
 func NewRoomWorkloadRuntimeWire(identity RoomWorkloadIdentity, runtime any, reportedAt time.Time) (RoomWorkloadRuntimeWire, error) {
 	encoded, err := json.Marshal(runtime)
 	if err != nil {
@@ -592,8 +582,6 @@ func (runtime RoomMessageRuntime) Validate(identity RoomWorkloadIdentity, target
 	return validateRoleTokens("message", runtime.SourceAccessToken, runtime.TargetAccessTokens, targetMemberIDs)
 }
 
-// RoomStreamRuntime is room-stream-runtime/v1: the private endpoint of one
-// Worker stream attempt with one source token and one token per target.
 type RoomStreamRuntime struct {
 	SchemaVersion        string                  `json:"schema_version"`
 	WorkloadID           string                  `json:"workload_id"`
@@ -615,8 +603,6 @@ type RoomStreamTargetToken struct {
 	AccessToken    string `json:"access_token"`
 }
 
-// Validate checks the runtime against the attempt identity and the attempt's
-// destination member IDs.
 func (runtime RoomStreamRuntime) Validate(identity RoomWorkloadIdentity, targetMemberIDs []string, now time.Time) error {
 	if runtime.SchemaVersion != RoomStreamRuntimeSchema || runtime.WorkloadID != identity.WorkloadID ||
 		runtime.UnitID != identity.UnitID || runtime.Epoch != identity.Epoch || runtime.Attempt != identity.Attempt ||
@@ -671,8 +657,6 @@ func validateRoleTokens(kind, source string, targets []RoomStreamTargetToken, ta
 	return nil
 }
 
-// ValidRoomWorkerAccessToken reports whether token encodes 32 random bytes
-// with unpadded base64url, the form Workers issue for direct room runtimes.
 func ValidRoomWorkerAccessToken(token string) bool {
 	if len(token) != 43 {
 		return false
@@ -776,9 +760,6 @@ type StreamUnitDetails struct {
 	HeartbeatTimeoutMS int64  `json:"heartbeat_timeout_ms"`
 }
 
-// Validate applies the room.stream.direct.v1 rules: a protected
-// beam-mls-stream-v1 session that never replays, block or drop_oldest
-// backpressure, a bounded replay window, and a bounded heartbeat timeout.
 func (v StreamUnitDetails) Validate() error {
 	if v.SessionID == "" || v.Replay || v.Protocol != RoomStreamProtectionProtocol ||
 		(v.BackpressurePolicy != "block" && v.BackpressurePolicy != "drop_oldest") ||
@@ -796,7 +777,6 @@ func (v StreamDefinitionDetails) Validate() error {
 		MaxBufferBytes: v.MaxBufferBytes, HeartbeatTimeoutMS: v.HeartbeatTimeoutMS}.Validate()
 }
 
-// RoomStreamTargetState is one target's Worker-side delivery state.
 type RoomStreamTargetState struct {
 	TargetMemberID   string  `json:"target_member_id"`
 	State            string  `json:"state"`
@@ -804,8 +784,6 @@ type RoomStreamTargetState struct {
 	Reason           *string `json:"reason"`
 }
 
-// ValidateRoomStreamTargets checks 1..64 unique targets with known states and
-// bounded reasons.
 func ValidateRoomStreamTargets(targets []RoomStreamTargetState) error {
 	if len(targets) == 0 || len(targets) > RoomStreamMaxTargets {
 		return errors.New("room.stream requires between 1 and 64 targets")
@@ -829,8 +807,6 @@ func ValidateRoomStreamTargets(targets []RoomStreamTargetState) error {
 	return nil
 }
 
-// StreamProgressDetails is either runtime-only ({"runtime":…}) or counters
-// with per-target state, never both.
 type StreamProgressDetails struct {
 	Sequence      uint64                  `json:"sequence"`
 	Bytes         int64                   `json:"bytes"`
@@ -972,9 +948,6 @@ type MediaResultDetails struct {
 	TerminalReason string                      `json:"terminal_reason"`
 }
 
-// ValidateWebRTCMediaAdmission applies worker-hosted WebRTC media admission:
-// a lifetime of at most 23 hours, no replay, audio or video tracks with unique
-// ids, and a source member that is not also a target.
 func ValidateWebRTCMediaAdmission(identity RoomWorkloadIdentity, targetMemberIDs []string, details MediaUnitDetails, now time.Time) error {
 	if !now.Before(identity.ExpiresAt) || identity.ExpiresAt.After(now.Add(23*time.Hour)) {
 		return errors.New("room media lifetime must be at most 23 hours")

@@ -1,0 +1,23 @@
+{
+	"contract": "member-host/v1",
+	"description": "A transfer source names the TR transfer it serves.",
+	"message_type": "transfer_source",
+	"payload": {
+		"type": "transfer_source",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ts_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"artifact": {
+			"sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+			"size_bytes": 1048576,
+			"media_type": "application/x-tar"
+		},
+		"deadline_at": "2026-10-31T12:10:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "missing_field",
+		"path": "transfer_id"
+	}
+}

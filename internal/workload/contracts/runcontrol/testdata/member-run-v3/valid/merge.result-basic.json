@@ -1,0 +1,20 @@
+{
+	"contract": "member-run/v3",
+	"description": "The merged version.",
+	"message_type": "merge.result",
+	"direction": "program",
+	"payload": {
+		"type": "merge.result",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"object": "model",
+		"path": "versions/model/12.bin",
+		"metrics": {
+			"mergeSeconds": 4.2
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

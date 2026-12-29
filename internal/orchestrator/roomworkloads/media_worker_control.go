@@ -42,6 +42,7 @@ func (m *Manager) HandleMediaTopologyUpdate(payload json.RawMessage) (err error)
 	if err != nil {
 		return err
 	}
+
 	life, key, entry, latest := nodes.keepTopology(update, topology, payload)
 	if !latest {
 		return nil
@@ -51,6 +52,7 @@ func (m *Manager) HandleMediaTopologyUpdate(payload json.RawMessage) (err error)
 		return err
 	}
 	if err != nil || !delivered {
+
 		nodes.ensureTopologyFlusher(life)
 	}
 	return nil
@@ -96,6 +98,7 @@ func (m *Manager) HandleWorkerMediaControl(workerID, messageType string, payload
 		if event.OccurredAtMS < 0 {
 			return errors.New("invalid media_session_event envelope")
 		}
+
 		if err := mediacontracts.ValidateSessionEvent(event); err != nil {
 			return fmt.Errorf("invalid media_session_event: %w", err)
 		}
@@ -106,6 +109,7 @@ func (m *Manager) HandleWorkerMediaControl(workerID, messageType string, payload
 			Kind string `json:"kind"`
 		}
 		_ = json.Unmarshal(event.Event, &body)
+
 		return m.mediaNodes.upstream.enqueue("event\x00"+event.WorkloadID+"\x00"+event.NodeID, workerID, false,
 			MediaMessage{Type: messageType, Payload: payload, expires: m.now().Add(mediaControlRetryWindow),
 				final:    mediaTerminalEvents[body.Kind],
@@ -127,6 +131,7 @@ func (m *Manager) HandleWorkerMediaControl(workerID, messageType string, payload
 		if err != nil {
 			return err
 		}
+
 		if !signed && report.TopologyEpoch < node.topologyEpoch {
 			return fmt.Errorf("media_usage_report topology epoch %d predates attempt %d of %s", report.TopologyEpoch,
 				node.Attempt, node.NodeID)
@@ -144,6 +149,7 @@ func (m *Manager) HandleWorkerMediaControl(workerID, messageType string, payload
 		if report.PeriodEndMS > 0 {
 			expires = time.UnixMilli(report.PeriodEndMS).Add(MediaUsageReportMaxAge)
 		}
+
 		return m.mediaNodes.upstream.enqueue("usage\x00"+node.attemptKey(), workerID, true,
 			MediaMessage{Type: messageType, Payload: payload, expires: expires, final: node.ended,
 				periodStart: time.UnixMilli(report.PeriodStartMS),
@@ -212,6 +218,7 @@ func verifyUsageReport(message mediacontracts.UsageReportMessage, workerID strin
 		}
 		lastErr = err
 	}
+
 	if unkeyed == nil {
 		return usageReportHead{}, MediaNode{}, false, fmt.Errorf("media_usage_report is not signed by the node key: %w", lastErr)
 	}

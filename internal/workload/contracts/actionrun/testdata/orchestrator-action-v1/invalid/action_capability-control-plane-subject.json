@@ -1,0 +1,105 @@
+{
+	"contract": "action-run/v1",
+	"description": "Action messages never use the control plane subjects.",
+	"message_type": "action_capability",
+	"subject": "beam.orch.control.v2.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability",
+	"payload": {
+		"type": "action_capability",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_cap_7",
+		"sequence": 7,
+		"reported_at": "2026-10-29T12:59:00Z",
+		"runtimes": [
+			"oci",
+			"wasi"
+		],
+		"features": [
+			"action.execute",
+			"action.exchange",
+			"gpu"
+		],
+		"accepted_trust_levels": [
+			"builtin",
+			"verified",
+			"external"
+		],
+		"max_concurrent_actions": 4,
+		"workers": [
+			{
+				"worker_id": "worker-gpu-0",
+				"features": [
+					"action.execute"
+				],
+				"runtimes": [
+					"oci"
+				],
+				"cpu_millis": 32000,
+				"memory_bytes": 274877906944,
+				"scratch_bytes": 2097152000000,
+				"gpu": {
+					"model": "NVIDIA A100 80GB",
+					"count": 2,
+					"vram_bytes": 85899345920,
+					"driver_version": "550.54.15",
+					"cuda_version": "12.4"
+				}
+			},
+			{
+				"worker_id": "worker-gpu-1",
+				"features": [
+					"action.execute"
+				],
+				"runtimes": [
+					"oci"
+				],
+				"cpu_millis": 32000,
+				"memory_bytes": 274877906944,
+				"scratch_bytes": 2097152000000,
+				"gpu": {
+					"model": "NVIDIA A100 80GB",
+					"count": 2,
+					"vram_bytes": 85899345920,
+					"driver_version": "550.54.15",
+					"cuda_version": "12.4"
+				}
+			},
+			{
+				"worker_id": "worker-gpu-2",
+				"features": [
+					"action.execute"
+				],
+				"runtimes": [
+					"oci"
+				],
+				"cpu_millis": 32000,
+				"memory_bytes": 274877906944,
+				"scratch_bytes": 2097152000000,
+				"gpu": {
+					"model": "NVIDIA A100 80GB",
+					"count": 2,
+					"vram_bytes": 85899345920,
+					"driver_version": "550.54.15",
+					"cuda_version": "12.4"
+				}
+			},
+			{
+				"worker_id": "worker-cpu-0",
+				"features": [
+					"action.execute"
+				],
+				"runtimes": [
+					"oci",
+					"wasi"
+				],
+				"cpu_millis": 16000,
+				"memory_bytes": 68719476736,
+				"scratch_bytes": 524288000000
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "bad_subject",
+		"path": ""
+	}
+}

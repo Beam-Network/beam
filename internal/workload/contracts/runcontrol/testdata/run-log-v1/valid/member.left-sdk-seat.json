@@ -1,0 +1,31 @@
+{
+	"contract": "run-log/v1",
+	"description": "Item 164: an SDK process's seat leaves, signed with the key it attached with.",
+	"message_type": "member.left",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_left",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_head",
+			"holder": {
+				"kind": "sdk",
+				"key_prefix": "b1m_pexample01"
+			},
+			"key_id": "sdk-fe812c12f3ab4ce6ac5db69ac352f906"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.left",
+		"payload": {
+			"seat_id": "seat_head",
+			"reason": "drained",
+			"failure": null
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

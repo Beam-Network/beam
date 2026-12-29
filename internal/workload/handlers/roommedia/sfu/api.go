@@ -26,11 +26,13 @@ type Network struct {
 	UDPPortMin uint16
 	UDPPortMax uint16
 	ReceiveMTU uint
-	CPU        func() float64
+
+	CPU func() float64
 }
 
 const (
-	defaultReceiveMTU    = 1500
+	defaultReceiveMTU = 1500
+
 	eventMessageMaxBytes = 262_144
 	nackBufferPackets    = 1024
 	gccInitialBitrate    = 1_000_000
@@ -106,6 +108,7 @@ func (f *APIFactory) settings() (webrtc.SettingEngine, error) {
 	settings.SetReceiveMTU(f.network.ReceiveMTU)
 	settings.SetSCTPMaxMessageSize(eventMessageMaxBytes)
 	if f.network.PublicIP != "" {
+
 		if err := settings.SetICEAddressRewriteRules(webrtc.ICEAddressRewriteRule{External: []string{f.network.PublicIP},
 			AsCandidateType: webrtc.ICECandidateTypeHost}); err != nil {
 			return settings, err
@@ -163,6 +166,7 @@ func mediaEngine(e2ee bool) (*webrtc.MediaEngine, error) {
 			SDPFmtpLine: opusFmtp, RTCPFeedback: audioFeedback}, PayloadType: ptOpus},
 	}
 	if !e2ee {
+
 		audio = append(audio, webrtc.RTPCodecParameters{RTPCodecCapability: webrtc.RTPCodecCapability{MimeType: mimeTypeRED,
 			ClockRate: 48000, Channels: 2, SDPFmtpLine: redFmtp, RTCPFeedback: audioFeedback}, PayloadType: ptRED})
 	}

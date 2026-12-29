@@ -1,0 +1,66 @@
+{
+	"contract": "action-run/v1",
+	"description": "Per-Worker features: an action-only Worker, a seat-only Worker and one hosting both; AR counts each pool from them.",
+	"message_type": "action_capability",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability",
+	"payload": {
+		"type": "action_capability",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_cap_8",
+		"sequence": 8,
+		"reported_at": "2026-10-29T12:59:00Z",
+		"runtimes": [
+			"oci",
+			"wasi"
+		],
+		"features": [
+			"action.execute",
+			"action.exchange",
+			"run.seat"
+		],
+		"accepted_trust_levels": [
+			"builtin",
+			"verified",
+			"external"
+		],
+		"max_concurrent_actions": 4,
+		"workers": [
+			{
+				"worker_id": "worker-cpu-0",
+				"features": [
+					"action.execute"
+				],
+				"runtimes": [
+					"oci",
+					"wasi"
+				],
+				"cpu_millis": 8000,
+				"memory_bytes": 34359738368
+			},
+			{
+				"worker_id": "worker-cpu-1",
+				"features": [
+					"run.seat"
+				],
+				"runtimes": [
+					"oci"
+				],
+				"cpu_millis": 8000,
+				"memory_bytes": 34359738368
+			},
+			{
+				"worker_id": "worker-cpu-2",
+				"features": [
+					"action.execute",
+					"run.seat"
+				],
+				"runtimes": [
+					"wasi"
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

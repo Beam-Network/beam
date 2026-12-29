@@ -13,6 +13,7 @@ import (
 type Store interface {
 	Get(string) (Record, bool)
 	Put(Record) error
+
 	Stage(Record) error
 	List() []Record
 }

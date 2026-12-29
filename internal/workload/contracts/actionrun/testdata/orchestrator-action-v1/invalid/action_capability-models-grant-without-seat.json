@@ -1,0 +1,47 @@
+{
+	"contract": "action-run/v1",
+	"description": "run.models.grant (item 195) comes with run.seat: a run grant is read by a Worker seat.",
+	"message_type": "action_capability",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability",
+	"payload": {
+		"type": "action_capability",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_cap_models_grant",
+		"sequence": 7,
+		"reported_at": "2026-10-29T12:59:00Z",
+		"runtimes": [
+			"oci",
+			"wasi"
+		],
+		"features": [
+			"action.execute",
+			"run.models.grant"
+		],
+		"accepted_trust_levels": [
+			"builtin",
+			"verified",
+			"external"
+		],
+		"max_concurrent_actions": 4,
+		"workers": [
+			{
+				"worker_id": "worker-cpu-0",
+				"features": [
+					"action.execute"
+				],
+				"runtimes": [
+					"oci",
+					"wasi"
+				],
+				"cpu_millis": 16000,
+				"memory_bytes": 68719476736,
+				"scratch_bytes": 524288000000
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "features"
+	}
+}

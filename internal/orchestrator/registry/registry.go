@@ -158,7 +158,6 @@ func (r *Registry) UpdateObservation(observation orchestratordomain.WorkerObserv
 	return nil
 }
 
-// Hotkey is the Orchestrator's Bittensor hotkey association.
 func (r *Registry) Hotkey() string {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
@@ -177,6 +176,12 @@ func (r *Registry) Membership(workerID string) (orchestratordomain.Membership, b
 	defer r.mu.RUnlock()
 	membership, ok := r.memberships[workerID]
 	return membership, ok
+}
+
+func (r *Registry) Reservation(workerID string) string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.memberships[workerID].Reservation
 }
 
 func (r *Registry) Observations() []orchestratordomain.WorkerObservation {
@@ -198,7 +203,7 @@ func (r *Registry) Manifest(now time.Time, ttl time.Duration, gateways []string)
 	manifest := orchestratordomain.Manifest{OrchestratorID: r.orchestrator.OrchestratorID, Version: r.version, Gateways: slices.Clone(gateways), ExpiresAt: now.Add(ttl)}
 	for workerID, observation := range r.observations {
 		membership, ok := r.memberships[workerID]
-		if !ok || membership.Status != "active" || observation.Status != "active" ||
+		if !ok || membership.Status != "active" || observation.Status != "active" || membership.Reservation != "" ||
 			(!membership.ExpiresAt.IsZero() && !now.Before(membership.ExpiresAt)) {
 			continue
 		}

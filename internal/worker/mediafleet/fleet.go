@@ -24,6 +24,7 @@ const outboundQueue = 1024
 const (
 	loadSampleInterval    = 5 * time.Second
 	encoderSampleInterval = 15 * time.Second
+	memorySampleInterval  = 15 * time.Second
 	cacheSampleInterval   = time.Minute
 )
 
@@ -44,21 +45,31 @@ type Fleet struct {
 	probes   probeLimiter
 	certs    *Certificates
 
-	mu           sync.RWMutex
-	gpu          *GPUInfo
-	egressTest   *measurement
-	ingressTest  *measurement
-	encoders     int64
-	cacheUsed    int64
+	mu  sync.RWMutex
+	gpu *GPUInfo
+
+	egressTest  *measurement
+	ingressTest *measurement
+	encoders    int64
+	cacheUsed   int64
+
+	gpuRatio     *float64
+	encoderRatio *float64
+	memoryUsed   *int64
+	memoryLimit  *int64
 	nodeLoads    map[string]mediacontracts.NodeLoad
-	hostOwners   map[string]map[string]bool
-	watchers     map[string]map[uint64]chan TopologyUpdate
-	nextWatcher  uint64
+
+	hostOwners  map[string]map[string]bool
+	watchers    map[string]map[uint64]chan TopologyUpdate
+	nextWatcher uint64
+
 	heldTopology map[string]heldUpdate
-	sources      []UsageSource
+
+	sources []UsageSource
 
 	coreEdgeDomain atomic.Pointer[string]
-	announced      atomic.Pointer[[]string]
+
+	announced atomic.Pointer[[]string]
 }
 
 type UsageSource func() (encoderSessions, cacheUsedBytes int64)
@@ -86,7 +97,9 @@ func New(ctx context.Context, config Config) (*Fleet, error) {
 	if err := config.Validate(); err != nil {
 		return nil, err
 	}
+
 	detected, probed := DetectGPUs(ctx)
+
 	gpu, _, err := resolveGPU(config, detected, probed)
 	if err != nil {
 		return nil, err
@@ -100,7 +113,7 @@ func New(ctx context.Context, config Config) (*Fleet, error) {
 	if config.Has(mediacontracts.RoleTranscode) && fleet.EncoderSessions() == 0 {
 		log.Printf("media.transcode without NVENC: this Worker reports gpu: null and serves source and audio-only ladders only (no GPU encoding)")
 	}
-	certs, err := newCertificates(config.WorkerID, config.StateDir, config.BrowserFacing(), fleet.send)
+	certs, err := newCertificates(config.WorkerID, config.StateDir, fleet.send)
 	if err != nil {
 		return nil, err
 	}
@@ -188,6 +201,7 @@ func (f *Fleet) applyCapacityAck(ack mediacontracts.MediaAck) error {
 		}
 		err = f.certs.Ensure(host)
 	}
+
 	for _, hostname := range ack.CertificatesRequired {
 		if requireErr := f.certs.Require(strings.ToLower(hostname)); requireErr != nil && err == nil {
 			err = requireErr
@@ -242,15 +256,23 @@ func (f *Fleet) Run(ctx context.Context) {
 	f.host.sample(time.Now())
 	loadTicker := time.NewTicker(loadSampleInterval)
 	defer loadTicker.Stop()
-	var lastEncoders, lastCache time.Time
+	var lastEncoders, lastMemory, lastCache time.Time
 	for {
 		now := time.Now()
 		if f.gpu != nil && now.Sub(lastEncoders) >= encoderSampleInterval {
 			inUse := EncoderSessionsInUse(ctx, f.gpu.Devices)
+			gpuRatio, encoderRatio := GPUUtilisation(ctx, f.gpu.Devices)
 			f.mu.Lock()
-			f.encoders = inUse
+			f.encoders, f.gpuRatio, f.encoderRatio = inUse, gpuRatio, encoderRatio
 			f.mu.Unlock()
 			lastEncoders = now
+		}
+		if now.Sub(lastMemory) >= memorySampleInterval {
+			used, limit := planeMemory("/proc", "/sys/fs/cgroup")
+			f.mu.Lock()
+			f.memoryUsed, f.memoryLimit = used, limit
+			f.mu.Unlock()
+			lastMemory = now
 		}
 		if f.config.CacheDir != "" && now.Sub(lastCache) >= cacheSampleInterval {
 			used := cacheUsedBytes(f.config.CacheDir)
@@ -278,6 +300,7 @@ func (f *Fleet) runSelfTests(ctx context.Context) {
 			log.Printf("media bandwidth self test failed: %v", err)
 		} else {
 			log.Printf("media bandwidth self test: egress %d Mbps, ingress %d Mbps", result.EgressMbps, result.IngressMbps)
+
 			f.mu.Lock()
 			if result.EgressMbps > 0 {
 				f.egressTest = &measurement{mbps: result.EgressMbps, at: result.MeasuredAt}
@@ -304,6 +327,7 @@ func (f *Fleet) Capacity() *mediacontracts.WorkerCapacity {
 		return nil
 	}
 	config := f.config
+
 	f.mu.RLock()
 	sources := append([]UsageSource(nil), f.sources...)
 	f.mu.RUnlock()
@@ -333,12 +357,17 @@ func (f *Fleet) Capacity() *mediacontracts.WorkerCapacity {
 	if config.Has(mediacontracts.RoleIngest) {
 		rtmp, rtmps, srt := int64(config.RTMPPort), int64(config.RTMPSPort), int64(config.SRTPort)
 		capacity.Ports.RTMP, capacity.Ports.RTMPS, capacity.Ports.SRT = &rtmp, &rtmps, &srt
+
 		capacity.Features = []string{mediacontracts.WorkerFeatureChannelIngest}
 	}
 	if config.Has(mediacontracts.RoleSFU) || config.Has(mediacontracts.RoleRelay) || config.Has(mediacontracts.RoleTranscode) {
+
 		capacity.Features = append(capacity.Features, mediacontracts.WorkerFeatureMediaBots)
 	}
+
 	capacity.Features = append(capacity.Features, mediacontracts.WorkerFeatureMediaRecord)
+
+	capacity.Features = append(capacity.Features, contracts.MediaWorkerFeatureLoadMetrics)
 	capacity.Features = append(capacity.Features, f.listedFeatures()...)
 	capacity.Egress = mediacontracts.Bandwidth{DeclaredMbps: config.EgressMbps}
 	capacity.Ingress = mediacontracts.Bandwidth{DeclaredMbps: config.IngressMbps}
@@ -361,10 +390,14 @@ func (f *Fleet) Capacity() *mediacontracts.WorkerCapacity {
 		capacity.Cache = &mediacontracts.CacheCapacity{DiskBytes: config.CacheBytes, MemoryBytes: config.CacheMemoryBytes}
 	}
 	capacity.Load = mediacontracts.WorkerLoad{CPURatio: cpu, EgressMbps: egress, IngressMbps: ingress,
-		Sessions: int64(len(f.nodeLoads)), EncoderSessions: f.encoders, CacheUsedBytes: f.cacheUsed}
+		Sessions: int64(len(f.nodeLoads)), EncoderSessions: f.encoders, CacheUsedBytes: f.cacheUsed,
+		MemoryUsedBytes: f.memoryUsed, MemoryLimitBytes: f.memoryLimit}
 	capacity.Load.EncoderSessions = max(capacity.Load.EncoderSessions, sourceEncoders)
 	if capacity.GPU == nil {
+
 		capacity.Load.EncoderSessions = 0
+	} else {
+		capacity.Load.GPURatio, capacity.Load.EncoderRatio = f.gpuRatio, f.encoderRatio
 	}
 	capacity.Load.CacheUsedBytes = max(capacity.Load.CacheUsedBytes, sourceCache)
 	var nodeEgress, nodeIngress int64
@@ -378,6 +411,7 @@ func (f *Fleet) Capacity() *mediacontracts.WorkerCapacity {
 	if host := f.edgeHostnameLocked(); host != "" {
 		capacity.EdgeHostname = &host
 	}
+
 	if f.certs != nil {
 		capacity.Certificates = f.certs.Served()
 	}
@@ -542,6 +576,7 @@ func (f *Fleet) Deliver(message wcp.MediaControl) error {
 			return err
 		}
 		update := TopologyUpdate{Wire: wire, Topology: topology}
+
 		f.mu.Lock()
 		watchers := len(f.watchers[wire.WorkloadID])
 		for _, watcher := range f.watchers[wire.WorkloadID] {
@@ -551,12 +586,14 @@ func (f *Fleet) Deliver(message wcp.MediaControl) error {
 			f.holdTopologyLocked(wire.WorkloadID, update)
 		}
 		f.mu.Unlock()
+
 		if node, ok := contracts.NodeEntry(topology, topology.View.NodeID); ok && node.Hostname != nil &&
 			node.WorkerID != nil && *node.WorkerID == f.config.WorkerID && node.Role != mediacontracts.RoleTranscode {
 			if err := f.EnsureHost(wire.WorkloadID, *node.Hostname); err != nil {
 				log.Printf("media certificate for %s: %v", *node.Hostname, err)
 			}
 		}
+
 		return nil
 	case mediacontracts.CapacityReportAckType:
 		var ack mediacontracts.MediaAck

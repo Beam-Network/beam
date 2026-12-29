@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"maps"
 	"strings"
 	"sync"
@@ -19,10 +20,11 @@ import (
 )
 
 var (
-	ErrWrongWorker               = errors.New("workload is assigned to another worker")
-	ErrInvalidState              = errors.New("invalid workload state")
-	ErrStalePlan                 = errors.New("stale workload plan")
-	ErrCapabilityMissing         = errors.New("required capability is unavailable")
+	ErrWrongWorker       = errors.New("workload is assigned to another worker")
+	ErrInvalidState      = errors.New("invalid workload state")
+	ErrStalePlan         = errors.New("stale workload plan")
+	ErrCapabilityMissing = errors.New("required capability is unavailable")
+
 	ErrLeaseExtensionUnsupported = errors.New("workload handler does not follow lease extensions")
 )
 
@@ -48,6 +50,9 @@ type Engine struct {
 	resultSaved chan struct{}
 	progress    chan domain.Progress
 	checkpoints chan domain.Checkpoint
+
+	resizeRefused map[string]string
+	offers        offerLocks
 }
 
 func NewEngine(workerID string, capabilities []string, registry *Registry, governor *resources.Governor, store Store) (*Engine, error) {
@@ -111,8 +116,6 @@ func (e *Engine) expireOffers(now time.Time) {
 	}
 }
 
-// Recover rebuilds resource reservations and resumes committed work after a
-// process restart. Stale offers and expired leases are transitioned durably.
 func (e *Engine) Recover(parent context.Context) error {
 	now := e.now()
 	for _, record := range e.store.List() {
@@ -127,7 +130,17 @@ func (e *Engine) Recover(parent context.Context) error {
 				continue
 			}
 			if err := e.governor.Reserve(record.Spec.Key(), record.Spec.Resources); err != nil {
-				return fmt.Errorf("recover reservation %s: %w", record.Spec.Key(), err)
+				if !errors.Is(err, resources.ErrInsufficientCapacity) {
+					return fmt.Errorf("recover reservation %s: %w", record.Spec.Key(), err)
+				}
+
+				log.Printf("recover reservation %s: %v; the offer is expired", record.Spec.Key(), err)
+				record.State = domain.StateExpired
+				record.UpdatedAt = now
+				if err := e.store.Save(record); err != nil {
+					return err
+				}
+				continue
 			}
 			if record.State == domain.StateOffered {
 				record.State = domain.StateReserved
@@ -147,7 +160,22 @@ func (e *Engine) Recover(parent context.Context) error {
 				continue
 			}
 			if err := e.governor.Reserve(record.Spec.Key(), record.Spec.Resources); err != nil {
-				return fmt.Errorf("recover committed reservation %s: %w", record.Spec.Key(), err)
+				if !errors.Is(err, resources.ErrInsufficientCapacity) {
+					return fmt.Errorf("recover committed reservation %s: %w", record.Spec.Key(), err)
+				}
+
+				log.Printf("recover committed reservation %s: %v; the assignment fails with capacity_reduced", record.Spec.Key(), err)
+				record.State = domain.StateFailed
+				record.Result = &domain.Result{
+					WorkloadID: record.Spec.WorkloadID, AttemptID: record.Spec.AttemptID, State: domain.StateFailed,
+					ErrorCode: "capacity_reduced", ErrorMessage: "the Worker restarted with less capacity than this assignment holds: " + err.Error(),
+					StartedAt: record.CreatedAt, CompletedAt: now,
+				}
+				record.UpdatedAt = now
+				if err := e.store.Save(record); err != nil {
+					return err
+				}
+				continue
 			}
 			if err := e.governor.Commit(record.Spec.Key()); err != nil {
 				return err
@@ -157,6 +185,7 @@ func (e *Engine) Recover(parent context.Context) error {
 			e.cancels[record.Spec.Key()] = cancel
 			e.leases[record.Spec.Key()] = ctx
 			e.mu.Unlock()
+
 			go e.execute(delivery.WithResumed(ctx), record)
 		}
 	}
@@ -164,6 +193,7 @@ func (e *Engine) Recover(parent context.Context) error {
 }
 
 func (e *Engine) Offer(ctx context.Context, spec domain.Spec) (Decision, error) {
+	defer e.offers.lock(spec.Key())()
 	now := e.now()
 	if err := spec.Validate(now); err != nil {
 		return Decision{WorkloadID: spec.WorkloadID, AttemptID: spec.AttemptID, Reason: err.Error()}, err
@@ -181,14 +211,15 @@ func (e *Engine) Offer(ctx context.Context, spec domain.Spec) (Decision, error) 
 	if err != nil {
 		return Decision{WorkloadID: spec.WorkloadID, AttemptID: spec.AttemptID, Reason: err.Error()}, err
 	}
-	if err := handler.Validate(spec); err != nil {
-		return Decision{WorkloadID: spec.WorkloadID, AttemptID: spec.AttemptID, Reason: err.Error()}, err
-	}
 
 	if existing, getErr := e.store.Get(spec.Key()); getErr == nil {
+
 		if existing.State == domain.StateReserved && !bytes.Equal(existing.Spec.Payload, spec.Payload) {
 			if existing.Spec.Resources != spec.Resources {
 				err := errors.New("a fresh offer of a reserved workload asks for other resources")
+				return Decision{WorkloadID: spec.WorkloadID, AttemptID: spec.AttemptID, Reason: err.Error()}, err
+			}
+			if err := handler.Validate(spec); err != nil {
 				return Decision{WorkloadID: spec.WorkloadID, AttemptID: spec.AttemptID, Reason: err.Error()}, err
 			}
 			existing.Spec = spec
@@ -201,7 +232,9 @@ func (e *Engine) Offer(ctx context.Context, spec domain.Spec) (Decision, error) 
 	} else if !errors.Is(getErr, ErrRecordNotFound) {
 		return Decision{}, getErr
 	}
-
+	if err := handler.Validate(spec); err != nil {
+		return Decision{WorkloadID: spec.WorkloadID, AttemptID: spec.AttemptID, Reason: err.Error()}, err
+	}
 	if err := e.governor.Reserve(spec.Key(), spec.Resources); err != nil {
 		return Decision{WorkloadID: spec.WorkloadID, AttemptID: spec.AttemptID, Reason: err.Error()}, err
 	}
@@ -221,6 +254,7 @@ func (e *Engine) Offer(ctx context.Context, spec domain.Spec) (Decision, error) 
 }
 
 func (e *Engine) Commit(parent context.Context, commit domain.Commit) error {
+	defer e.offers.lock(commit.Key())()
 	now := e.now()
 	if err := commit.Validate(now); err != nil {
 		return err
@@ -254,8 +288,6 @@ func (e *Engine) Commit(parent context.Context, commit domain.Commit) error {
 		return err
 	}
 
-	// The workload outlives the transport request that delivered the commit.
-	// Preserve its values while detaching cancellation from that request.
 	ctx, cancel := newLeaseContext(context.WithoutCancel(parent), commit.AssignmentExpiresAt)
 	e.mu.Lock()
 	e.cancels[commit.Key()] = cancel
@@ -317,6 +349,7 @@ func (e *Engine) Extend(extension domain.Extension) error {
 }
 
 func (e *Engine) Cancel(key string) error {
+	defer e.offers.lock(key)()
 	record, err := e.store.Get(key)
 	if err != nil {
 		return err
@@ -342,16 +375,18 @@ func (e *Engine) Cancel(key string) error {
 
 func (e *Engine) execute(ctx context.Context, record Record) {
 	key := record.Spec.Key()
-	defer func() {
+	cleanup := sync.OnceFunc(func() {
 		e.governor.Release(key)
 		e.mu.Lock()
 		if cancel := e.cancels[key]; cancel != nil {
 			cancel()
 		}
 		delete(e.cancels, key)
+		delete(e.resizeRefused, key)
 		delete(e.leases, key)
 		e.mu.Unlock()
-	}()
+	})
+	defer cleanup()
 
 	started := e.now()
 	record.State = domain.StateRunning
@@ -391,6 +426,7 @@ func (e *Engine) execute(ctx context.Context, record Record) {
 			result.State = domain.StateCancelled
 			result.ErrorCode = "cancelled"
 		} else if errors.Is(ctx.Err(), context.DeadlineExceeded) || (!deadline.IsZero() && !result.CompletedAt.Before(deadline)) {
+
 			result.State = domain.StateExpired
 			result.ErrorCode = "lease_expired"
 		} else {
@@ -405,6 +441,8 @@ func (e *Engine) execute(ctx context.Context, record Record) {
 		current.State, current.Result, current.UpdatedAt = result.State, &result, result.CompletedAt
 		return nil
 	})
+
+	cleanup()
 	select {
 	case e.resultSaved <- struct{}{}:
 	default:
@@ -454,6 +492,10 @@ func (e *Engine) reportProgress(key string, outputs map[string]string) {
 		WorkloadID: record.Spec.WorkloadID, AttemptID: record.Spec.AttemptID,
 		State: record.State, Outputs: maps.Clone(outputs), ObservedAt: e.now(),
 	}
+	if encoded := outputs[domain.ProgressReservation]; encoded != "" {
+		e.resize(key, encoded)
+	}
+
 	select {
 	case e.progress <- progress:
 	default:
@@ -462,6 +504,29 @@ func (e *Engine) reportProgress(key string, outputs map[string]string) {
 		current.Progress, current.UpdatedAt = &progress, progress.ObservedAt
 		return nil
 	})
+}
+
+func (e *Engine) resize(key, encoded string) {
+	var reservation domain.Reservation
+	if err := json.Unmarshal([]byte(encoded), &reservation); err != nil {
+		log.Printf("workload %s: unreadable reservation: %v", key, err)
+		return
+	}
+	err := e.governor.Resize(key, reservation.CPUMillis, reservation.MemoryBytes)
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if err == nil || errors.Is(err, resources.ErrReservationNotFound) {
+		delete(e.resizeRefused, key)
+		return
+	}
+
+	if e.resizeRefused == nil {
+		e.resizeRefused = map[string]string{}
+	}
+	if e.resizeRefused[key] != encoded {
+		e.resizeRefused[key] = encoded
+		log.Printf("workload %s: reservation only partly resized: %v", key, err)
+	}
 }
 
 func decisionFor(record Record) Decision {

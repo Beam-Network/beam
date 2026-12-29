@@ -1,0 +1,31 @@
+{
+	"contract": "run-log/v1",
+	"description": "run.terminal of a run whose Worker seat no orchestrator could hold within 60 s, its role left below its minimum (item 152): failure capacity_insufficient names the role and what one seat asks.",
+	"message_type": "run.terminal",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_run_terminal_capacity",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "run.terminal",
+		"payload": {
+			"status": "failed",
+			"failure": {
+				"code": "capacity_insufficient",
+				"detail": "role stage: no orchestrator could hold a seat (1879048192 bytes of memory, 1073741824 of scratch, 500 CPU millis, oci, run.streams) for 60 s"
+			},
+			"versions": {
+				"model": 7
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

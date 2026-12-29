@@ -11,48 +11,64 @@ import (
 )
 
 type Config struct {
-	WorkerID                string
-	EdgeDomain              string
-	PublicHost              string
-	PublicIP                string
-	RTMPPort                int
-	RTMPSPort               int
-	SRTPort                 int
-	UDPPortMin              uint16
-	UDPPortMax              uint16
-	ICEServers              []string
-	TURNSecret              string
-	TURNCredentialTTL       time.Duration
-	TURNUsernamePrefix      string
+	WorkerID string
+
+	EdgeDomain string
+
+	PublicHost string
+	PublicIP   string
+
+	RTMPPort  int
+	RTMPSPort int
+	SRTPort   int
+
+	UDPPortMin uint16
+	UDPPortMax uint16
+	ICEServers []string
+
+	TURNSecret         string
+	TURNCredentialTTL  time.Duration
+	TURNUsernamePrefix string
+
 	PublisherReconnectGrace time.Duration
 
 	CacheDir         string
 	CacheBytes       int64
 	CacheMemoryBytes int64
 
-	Transcode           TranscodeConfig
-	Bucket              BucketConfig
+	Transcode TranscodeConfig
+
+	Bucket BucketConfig
+
 	RecordingCheckpoint time.Duration
 
 	UpstreamInsecure bool
 }
 
 type TranscodeConfig struct {
-	Runtime          string
-	OCIBinary        string
-	Image            string
-	FFmpeg           string
-	GPU              string
-	CPUMaxHeight     int64
-	EncoderSessions  int
-	MemoryLimit      string
-	CPUs             string
-	FleetGPUs        bool
-	GPUDevices       []GPUDevice
-	GPUAllDevices    bool
+	Runtime   string
+	OCIBinary string
+	Image     string
+	FFmpeg    string
+
+	GPU string
+
+	CPUMaxHeight int64
+
+	EncoderSessions int
+
+	MemoryLimit string
+	CPUs        string
+
+	FleetGPUs     bool
+	GPUDevices    []GPUDevice
+	GPUAllDevices bool
+
 	GPULockDirectory string
-	SeatGPUs         int64
-	WorkerID         string
+
+	SeatGPUs int64
+
+	WorkerID string
 }
 
 type GPUDevice struct {
@@ -129,6 +145,7 @@ func (c *Config) Normalize() error {
 	if c.PublicHost == "" {
 		c.PublicHost = "127.0.0.1"
 	}
+
 	if c.PublisherReconnectGrace <= 0 || c.PublisherReconnectGrace > 30*time.Second {
 		c.PublisherReconnectGrace = 30 * time.Second
 	}

@@ -1,0 +1,20 @@
+{
+	"contract": "action-run/v1",
+	"description": "A snapshot older than the one AR holds is refused.",
+	"message_type": "action_capability_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability_ack",
+	"payload": {
+		"type": "action_capability_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_cap_6",
+		"accepted": false,
+		"error": {
+			"code": "stale_sequence",
+			"detail": "holding 7"
+		},
+		"sequence": 6
+	},
+	"expect": {
+		"valid": true
+	}
+}

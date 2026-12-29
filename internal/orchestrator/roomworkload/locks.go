@@ -2,9 +2,6 @@ package roomworkload
 
 import "sync"
 
-// KeyedLocks lets independent durable workloads advance concurrently while
-// serializing mutations of one workload. Entries are removed after the last
-// holder or waiter leaves, so completed workloads do not retain lock state.
 type KeyedLocks struct {
 	mu      sync.Mutex
 	entries map[string]*keyedLock

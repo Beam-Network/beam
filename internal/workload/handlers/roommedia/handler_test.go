@@ -1,6 +1,7 @@
 package roommedia
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"crypto/tls"
@@ -9,6 +10,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -17,7 +19,374 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/domain"
 	"github.com/Beam-Network/beam/internal/workload/handlers/workertls"
 	workloadprogress "github.com/Beam-Network/beam/internal/workload/progress"
+	"github.com/pion/rtp"
+	"github.com/pion/webrtc/v4"
 )
+
+func TestWorkerSFUForwardsOpaqueRTPPayloadUnchanged(t *testing.T) {
+	media, err := newSFU(Config{MaxViewers: 2}, "opaque-room", time.Now().Add(time.Minute))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer media.Close()
+	server := httptest.NewServer(publisherSession(media.Handler(serverURLPlaceholder)))
+	defer server.Close()
+
+	publisher, err := newTestPeerConnection()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer publisher.Close()
+	track, err := webrtc.NewTrackLocalStaticRTP(webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeVP8,
+		ClockRate: 90_000}, "video-main", "opaque-stream")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := publisher.AddTrack(track); err != nil {
+		t.Fatal(err)
+	}
+	answer := exchangeTestSDP(t, publisher, server.URL+"/v1/rooms/opaque-room/whip")
+	if err := publisher.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeAnswer, SDP: answer}); err != nil {
+		t.Fatal(err)
+	}
+	waitPeerConnected(t, publisher)
+	if err := track.WriteRTP(&rtp.Packet{Header: rtp.Header{Version: 2, PayloadType: 96,
+		SequenceNumber: 1, Timestamp: 1, SSRC: 7}, Payload: []byte("prime-track")}); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		media.mu.RLock()
+		ready := len(media.tracks) == 1
+		media.mu.RUnlock()
+		if ready {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("publisher track did not reach Worker")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	viewer, err := newTestPeerConnection()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer viewer.Close()
+	received := make(chan []byte, 1)
+	viewer.OnTrack(func(remote *webrtc.TrackRemote, _ *webrtc.RTPReceiver) {
+		packet, _, readErr := remote.ReadRTP()
+		if readErr == nil {
+			received <- append([]byte(nil), packet.Payload...)
+		}
+	})
+	if _, err := viewer.AddTransceiverFromKind(webrtc.RTPCodecTypeVideo,
+		webrtc.RTPTransceiverInit{Direction: webrtc.RTPTransceiverDirectionRecvonly}); err != nil {
+		t.Fatal(err)
+	}
+	answer = exchangeTestSDP(t, viewer, server.URL+"/v1/rooms/opaque-room/whep")
+	if err := viewer.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeAnswer, SDP: answer}); err != nil {
+		t.Fatal(err)
+	}
+	waitPeerConnected(t, viewer)
+
+	payload := bytes.Repeat([]byte{0xa7, 0x31, 0x5c, 0xe2}, 256)
+	if err := track.WriteRTP(&rtp.Packet{Header: rtp.Header{Version: 2, PayloadType: 96,
+		SequenceNumber: 2, Timestamp: 3001, SSRC: 7}, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case got := <-received:
+		if !bytes.Equal(got, payload) {
+			t.Fatalf("opaque payload changed: got=%d bytes want=%d", len(got), len(payload))
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("viewer did not receive opaque Worker payload")
+	}
+}
+
+func TestWorkerSFURetainsFlowAndViewerDuringPublisherReconnectGrace(t *testing.T) {
+	media, err := newSFU(Config{MaxViewers: 2, PublisherReconnectGrace: 2 * time.Second},
+		"reconnect-room", time.Now().Add(time.Minute))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer media.Close()
+	server := httptest.NewServer(publisherSession(media.Handler("http://worker.example.test/v1/rooms/reconnect-room")))
+	defer server.Close()
+	baseURL := server.URL + "/v1/rooms/reconnect-room"
+
+	firstPublisher, firstTrack := connectTestPublisherWithTrackID(t, baseURL, "video-main")
+	defer firstPublisher.Close()
+	writeTestPacket(t, firstTrack, 1, []byte("prime-track"))
+	waitWorkerTracks(t, media, 1)
+	media.mu.RLock()
+	stableTrack := media.tracks["video-main"].local
+	media.mu.RUnlock()
+
+	viewer, received := connectTestViewer(t, baseURL)
+	defer viewer.Close()
+	writeTestPacket(t, firstTrack, 2, []byte("before-reconnect"))
+	waitTestPayload(t, received, []byte("before-reconnect"))
+
+	deleteTestParticipant(t, baseURL, "publisher")
+	select {
+	case <-media.publisherClosed:
+		t.Fatal("media flow ended before the publisher reconnect grace elapsed")
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	secondPublisher, secondTrack := connectTestPublisherWithTrackID(t, baseURL, "video-reconnected")
+	defer secondPublisher.Close()
+	writeTestPacket(t, secondTrack, 3, []byte("after-reconnect"))
+	waitTestPayload(t, received, []byte("after-reconnect"))
+
+	media.mu.RLock()
+	gotTrack := media.tracks["video-main"].local
+	activePublisher := media.publisher
+	media.mu.RUnlock()
+	if gotTrack != stableTrack {
+		t.Fatal("publisher reconnect replaced the track already attached to the viewer")
+	}
+	if activePublisher == nil {
+		t.Fatal("replacement publisher is not active")
+	}
+	select {
+	case <-media.publisherClosed:
+		t.Fatal("stale publisher disconnect ended the replacement flow")
+	case <-time.After(100 * time.Millisecond):
+	}
+}
+
+func TestWorkerSFUEndsFlowAfterPublisherReconnectGrace(t *testing.T) {
+	media, err := newSFU(Config{MaxViewers: 2, PublisherReconnectGrace: 50 * time.Millisecond},
+		"expired-room", time.Now().Add(time.Minute))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer media.Close()
+	server := httptest.NewServer(publisherSession(media.Handler("http://worker.example.test/v1/rooms/expired-room")))
+	defer server.Close()
+	baseURL := server.URL + "/v1/rooms/expired-room"
+
+	publisher, _ := connectTestPublisher(t, baseURL)
+	defer publisher.Close()
+	deleteTestParticipant(t, baseURL, "publisher")
+	select {
+	case <-media.publisherClosed:
+	case <-time.After(time.Second):
+		t.Fatal("media flow remained active after the publisher reconnect grace elapsed")
+	}
+}
+
+func TestMediaTrackRebasesRTPAfterPublisherReconnect(t *testing.T) {
+	track := &mediaTrack{kind: webrtc.RTPCodecTypeVideo.String(),
+		codec: webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeVP8, ClockRate: 90_000}}
+	first := &webrtc.PeerConnection{}
+	second := &webrtc.PeerConnection{}
+	track.rebase.activate(first)
+	before := &rtp.Packet{Header: rtp.Header{SequenceNumber: 32_000, Timestamp: 900_000}}
+	if !track.rebasePacket(first, before) {
+		t.Fatal("first publisher packet was rejected")
+	}
+	last := &rtp.Packet{Header: rtp.Header{SequenceNumber: 32_001, Timestamp: 903_000}}
+	if !track.rebasePacket(first, last) {
+		t.Fatal("first publisher continuation was rejected")
+	}
+
+	track.rebase.activate(second)
+	after := &rtp.Packet{Header: rtp.Header{SequenceNumber: 1, Timestamp: 100}}
+	if !track.rebasePacket(second, after) {
+		t.Fatal("replacement publisher packet was rejected")
+	}
+	if after.SequenceNumber != 32_002 || after.Timestamp != 906_000 {
+		t.Fatalf("rebased packet = seq %d timestamp %d", after.SequenceNumber, after.Timestamp)
+	}
+	if track.rebasePacket(first, &rtp.Packet{}) {
+		t.Fatal("stale publisher packet was accepted")
+	}
+}
+
+func connectTestPublisher(t *testing.T, baseURL string) (*webrtc.PeerConnection, *webrtc.TrackLocalStaticRTP) {
+	return connectTestPublisherWithTrackID(t, baseURL, "video-main")
+}
+
+func connectTestPublisherWithTrackID(t *testing.T, baseURL, trackID string) (*webrtc.PeerConnection, *webrtc.TrackLocalStaticRTP) {
+	t.Helper()
+	publisher, err := newTestPeerConnection()
+	if err != nil {
+		t.Fatal(err)
+	}
+	track, err := webrtc.NewTrackLocalStaticRTP(webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeVP8,
+		ClockRate: 90_000}, trackID, "opaque-stream")
+	if err != nil {
+		_ = publisher.Close()
+		t.Fatal(err)
+	}
+	if _, err := publisher.AddTrack(track); err != nil {
+		_ = publisher.Close()
+		t.Fatal(err)
+	}
+	answer := exchangeTestSDP(t, publisher, baseURL+"/whip")
+	if err := publisher.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeAnswer, SDP: answer}); err != nil {
+		_ = publisher.Close()
+		t.Fatal(err)
+	}
+	waitPeerConnected(t, publisher)
+	return publisher, track
+}
+
+func connectTestViewer(t *testing.T, baseURL string) (*webrtc.PeerConnection, <-chan []byte) {
+	t.Helper()
+	viewer, err := newTestPeerConnection()
+	if err != nil {
+		t.Fatal(err)
+	}
+	received := make(chan []byte, 16)
+	viewer.OnTrack(func(remote *webrtc.TrackRemote, _ *webrtc.RTPReceiver) {
+		for {
+			packet, _, readErr := remote.ReadRTP()
+			if readErr != nil {
+				return
+			}
+			received <- append([]byte(nil), packet.Payload...)
+		}
+	})
+	if _, err := viewer.AddTransceiverFromKind(webrtc.RTPCodecTypeVideo,
+		webrtc.RTPTransceiverInit{Direction: webrtc.RTPTransceiverDirectionRecvonly}); err != nil {
+		_ = viewer.Close()
+		t.Fatal(err)
+	}
+	answer := exchangeTestSDP(t, viewer, baseURL+"/whep")
+	if err := viewer.SetRemoteDescription(webrtc.SessionDescription{Type: webrtc.SDPTypeAnswer, SDP: answer}); err != nil {
+		_ = viewer.Close()
+		t.Fatal(err)
+	}
+	waitPeerConnected(t, viewer)
+	return viewer, received
+}
+
+func writeTestPacket(t *testing.T, track *webrtc.TrackLocalStaticRTP, sequence uint16, payload []byte) {
+	t.Helper()
+	if err := track.WriteRTP(&rtp.Packet{Header: rtp.Header{Version: 2, PayloadType: 96,
+		SequenceNumber: sequence, Timestamp: uint32(sequence) * 3_000, SSRC: 7}, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func waitWorkerTracks(t *testing.T, media *sfu, count int) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		media.mu.RLock()
+		actual := len(media.tracks)
+		media.mu.RUnlock()
+		ready := actual == count
+		if ready {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("worker tracks = %d, want %d", actual, count)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func waitTestPayload(t *testing.T, received <-chan []byte, expected []byte) {
+	t.Helper()
+	deadline := time.NewTimer(5 * time.Second)
+	defer deadline.Stop()
+	for {
+		select {
+		case payload := <-received:
+			if bytes.Equal(payload, expected) {
+				return
+			}
+		case <-deadline.C:
+			t.Fatalf("viewer did not receive payload %q", expected)
+		}
+	}
+}
+
+func deleteTestParticipant(t *testing.T, baseURL, participantID string) {
+	t.Helper()
+	request, _ := http.NewRequest(http.MethodDelete, baseURL+"/participants/"+participantID, nil)
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusNoContent {
+		t.Fatalf("delete participant status = %d", response.StatusCode)
+	}
+}
+
+const serverURLPlaceholder = "http://worker.example.test/v1/rooms/opaque-room"
+
+func publisherSession(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		next.ServeHTTP(response, request.WithContext(context.WithValue(request.Context(), publisherAccessKey{}, true)))
+	})
+}
+
+func exchangeTestSDP(t *testing.T, peer *webrtc.PeerConnection, endpoint string) string {
+	t.Helper()
+	offer, err := peer.CreateOffer(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gathered := webrtc.GatheringCompletePromise(peer)
+	if err := peer.SetLocalDescription(offer); err != nil {
+		t.Fatal(err)
+	}
+	<-gathered
+	request, _ := http.NewRequest(http.MethodPost, endpoint, strings.NewReader(peer.LocalDescription().SDP))
+	request.Header.Set("Content-Type", "application/sdp")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer response.Body.Close()
+	payload, err := io.ReadAll(response.Body)
+	if err != nil || response.StatusCode != http.StatusCreated {
+		t.Fatalf("signaling status=%d body=%s err=%v", response.StatusCode, payload, err)
+	}
+	return string(payload)
+}
+
+func waitPeerConnected(t *testing.T, peer *webrtc.PeerConnection) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for peer.ConnectionState() != webrtc.PeerConnectionStateConnected {
+		if time.Now().After(deadline) {
+			t.Fatalf("PeerConnection state = %s", peer.ConnectionState())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func newTestPeerConnection() (*webrtc.PeerConnection, error) {
+	settings := webrtc.SettingEngine{}
+	settings.SetReceiveMTU(mediaReceiveMTU)
+	return webrtc.NewAPI(webrtc.WithSettingEngine(settings)).NewPeerConnection(webrtc.Configuration{})
+}
+
+func TestWorkerMediaBuildsTemporaryTURNCredentials(t *testing.T) {
+	configuration := buildPeerConfiguration(Config{ICEServers: []string{
+		"stun:stun.example.test:3478", "turns:turn.example.test:443?transport=tcp",
+	}, TURNSecret: "shared-secret", TURNCredentialTTL: time.Hour, TURNUsernamePrefix: "beam"},
+		"media-session", time.Now().Add(2*time.Hour))
+	if len(configuration.ICEServers) != 2 {
+		t.Fatalf("ICE servers = %d", len(configuration.ICEServers))
+	}
+	if configuration.ICEServers[0].Username != "" || configuration.ICEServers[0].Credential != nil {
+		t.Fatal("STUN server unexpectedly received TURN credentials")
+	}
+	turn := configuration.ICEServers[1]
+	if turn.Username == "" || turn.Credential == nil || turn.CredentialType.String() != "password" {
+		t.Fatalf("TURN credentials = %#v", turn)
+	}
+}
 
 func TestWorkerMediaRejectsPlaintextDowngrade(t *testing.T) {
 	spec := mediaSpec(t, "work", "session")
@@ -55,7 +424,7 @@ func TestWorkerMediaRequiresPinnedHTTPSAdvertiseURL(t *testing.T) {
 	}
 }
 
-func TestWorkerMediaAdmissionContract(t *testing.T) {
+func TestWorkerMediaAdmissionMatchesTeamRuntime(t *testing.T) {
 	cases := map[string]func(*contracts.RoomWorkerSpec[contracts.MediaUnitDetails]){
 		"lifetime over 23 hours": func(worker *contracts.RoomWorkerSpec[contracts.MediaUnitDetails]) {
 			worker.Identity.ExpiresAt = time.Now().Add(24 * time.Hour).UTC()
@@ -85,7 +454,7 @@ func TestWorkerMediaAdmissionContract(t *testing.T) {
 			mutate(&worker)
 			spec.Payload, _ = json.Marshal(worker)
 			if err := handler.Validate(spec); err == nil {
-				t.Fatal("Worker admitted media outside the admission contract")
+				t.Fatal("Worker admitted media outside the team runtime contract")
 			}
 		})
 	}
@@ -288,8 +657,6 @@ func testMediaConfig() Config {
 	return Config{ListenAddress: "127.0.0.1:0", AdvertiseURL: "https://127.0.0.1:{port}"}
 }
 
-// pinnedMediaClient connects like a room agent: the pin-derived SNI selects
-// the worker certificate and the leaf must match the runtime fingerprint.
 func pinnedMediaClient(t *testing.T, fingerprint string) *http.Client {
 	t.Helper()
 	transport := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS13,

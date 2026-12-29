@@ -13,30 +13,44 @@ import (
 )
 
 type Config struct {
-	WorkerID                     string
-	Roles                        []string
-	Region                       string
-	EgressMbps                   int64
-	IngressMbps                  int64
-	SelfTest                     bool
-	SelfTestURL                  string
-	HTTPSAddr                    string
+	WorkerID string
+
+	Roles []string
+
+	Region string
+
+	EgressMbps  int64
+	IngressMbps int64
+
+	SelfTest    bool
+	SelfTestURL string
+
+	HTTPSAddr string
+
 	RTMPPort, RTMPSPort, SRTPort int
-	CacheDir                     string
-	CacheBytes                   int64
-	CacheMemoryBytes             int64
-	GPUEncoderSessions           int
-	GPUs                         GPUSelection
-	GPUShare                     bool
-	SeatGPUs                     int64
-	GPULockDirectory             string
-	PublicIP                     string
-	UDPPortMin                   uint16
-	UDPPortMax                   uint16
-	EdgeDomain                   string
-	StateDir                     string
-	ProbeTrustedCIDRs            []*net.IPNet
-	RecordingCheckpointS         int
+
+	CacheDir         string
+	CacheBytes       int64
+	CacheMemoryBytes int64
+
+	GPUEncoderSessions int
+
+	GPUs             GPUSelection
+	GPUShare         bool
+	SeatGPUs         int64
+	GPULockDirectory string
+
+	PublicIP   string
+	UDPPortMin uint16
+	UDPPortMax uint16
+
+	EdgeDomain string
+
+	StateDir string
+
+	ProbeTrustedCIDRs []*net.IPNet
+
+	RecordingCheckpointS int
 }
 
 const RecordingCheckpointDefaultS = mediacontracts.RecordingCheckpointDefaultS
@@ -58,6 +72,7 @@ func ParseRoles(value string) ([]string, error) {
 			roles = append(roles, entry)
 		}
 	}
+
 	slices.SortFunc(roles, func(a, b string) int {
 		return slices.Index(contracts.MediaWorkerRoles, a) - slices.Index(contracts.MediaWorkerRoles, b)
 	})
@@ -68,11 +83,6 @@ func (c Config) Enabled() bool { return len(c.Roles) > 0 }
 
 func (c Config) Has(nodeRole string) bool {
 	return slices.Contains(c.Roles, mediacontracts.WorkerRoles[nodeRole])
-}
-
-func (c Config) BrowserFacing() bool {
-	return slices.ContainsFunc([]string{mediacontracts.RoleSFU, mediacontracts.RoleRelay, mediacontracts.RoleIngest,
-		mediacontracts.RolePackage, mediacontracts.RoleShield, mediacontracts.RoleEdge}, c.Has)
 }
 
 func (c Config) Capabilities() []string {

@@ -1,0 +1,20 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Not the live attempt of a serve seat of this orchestrator.",
+	"message_type": "seat_runtime_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_runtime_ack",
+	"payload": {
+		"type": "seat_runtime_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "orch-rt-2",
+		"accepted": false,
+		"error": {
+			"code": "seat_unknown",
+			"detail": "seat_serve_1-a1 is not the live attempt of a serve seat of this orchestrator"
+		},
+		"seat_id": "seat_serve_1"
+	},
+	"expect": {
+		"valid": true
+	}
+}

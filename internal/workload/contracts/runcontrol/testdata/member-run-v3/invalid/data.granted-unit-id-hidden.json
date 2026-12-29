@@ -1,0 +1,25 @@
+{
+	"contract": "member-run/v3",
+	"description": "A unit id starts as a workspace segment does (C3): a hidden '.cache' unit is refused, data/.cache is no workspace path.",
+	"message_type": "data.granted",
+	"direction": "host",
+	"payload": {
+		"type": "data.granted",
+		"clock": 4096,
+		"grants": [
+			{
+				"grant_id": "g_401",
+				"unit_id": ".cache",
+				"path": "data/shard-00017",
+				"sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+				"size_bytes": 1048576,
+				"units": 2
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "grants.0.unit_id"
+	}
+}

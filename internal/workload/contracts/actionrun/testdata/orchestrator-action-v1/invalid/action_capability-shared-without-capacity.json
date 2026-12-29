@@ -1,0 +1,34 @@
+{
+	"contract": "action-run/v1",
+	"description": "W3: run.seat.shared comes with a capacity summary.",
+	"message_type": "action_capability",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability",
+	"payload": {
+		"type": "action_capability",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_cap_summary",
+		"sequence": 12,
+		"reported_at": "2026-11-15T10:00:00Z",
+		"runtimes": [
+			"oci"
+		],
+		"features": [
+			"run.seat",
+			"run.serve",
+			"run.streams",
+			"run.seat.shared"
+		],
+		"accepted_trust_levels": [
+			"builtin",
+			"verified",
+			"external"
+		],
+		"max_concurrent_actions": 8,
+		"workers": []
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "capacity"
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"contract": "run-log/v1",
+	"description": "run.planned of a plan with an auto role (item 152): AR picked 3 shards within stage's shards.auto (1..8) on the capacity orchestrators offered at submit: the smallest count whose largest shard as many Workers hold. Its seats hold one shard each; each seat's range is on its member.placed.",
+	"message_type": "run.planned",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "f3d1c78db06c936e7f38b655cfabf3d4cfb5f88604000fa85eb84ac8dce683d8",
+		"entry_id": "e_run_planned_auto",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 0,
+		"authored_at": "2026-11-13T12:00:00Z",
+		"kind": "run.planned",
+		"payload": {
+			"room_id": "room_run7f3a",
+			"run_room": true,
+			"roles": {
+				"stage": {
+					"backend": "external-workers",
+					"lifetime": "session",
+					"min": 1,
+					"max": 8,
+					"shards": {
+						"count": 3
+					}
+				}
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

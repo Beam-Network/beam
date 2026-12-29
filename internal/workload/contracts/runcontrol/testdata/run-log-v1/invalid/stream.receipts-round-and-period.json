@@ -1,0 +1,68 @@
+{
+	"contract": "run-log/v1",
+	"description": "Receipts cover a round or a period, not both.",
+	"message_type": "stream.receipts",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stream_receipts",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_stage_0",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_gpu_1"
+			},
+			"key_id": "agent_key_1"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-12T12:00:00Z",
+		"kind": "stream.receipts",
+		"payload": {
+			"seat_id": "seat_stage_0",
+			"round": 12,
+			"lanes": [
+				{
+					"seat_id": "seat_stage_0",
+					"lane": "fwd",
+					"peer": "seat_stage_1",
+					"dir": "out",
+					"frames": 256,
+					"bytes": 4294967296,
+					"units": 1024,
+					"lost": 0,
+					"chain_head": "1111111111111111111111111111111111111111111111111111111111111111"
+				},
+				{
+					"seat_id": "seat_stage_0",
+					"lane": "bwd",
+					"peer": "seat_stage_1",
+					"dir": "in",
+					"frames": 256,
+					"bytes": 4294967296,
+					"units": 1024,
+					"lost": 0,
+					"chain_head": "2222222222222222222222222222222222222222222222222222222222222222"
+				}
+			],
+			"batch": {
+				"merkle_root": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+				"artifact": {
+					"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+					"size_bytes": 8192,
+					"media_type": "application/octet-stream"
+				}
+			},
+			"period": {
+				"started_at": "2026-11-12T11:55:00Z",
+				"seconds": 60
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.round"
+	}
+}

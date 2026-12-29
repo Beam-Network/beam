@@ -18,8 +18,6 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/domain"
 )
 
-// DirectMessageHandler serves room.message.direct.v1 sessions on the shared
-// direct room listener.
 type DirectMessageHandler struct {
 	server *DirectServer
 	now    func() time.Time
@@ -128,7 +126,6 @@ func (handler *DirectMessageHandler) Execute(ctx context.Context, spec domain.Sp
 	}
 }
 
-// directSessionID names one attempt on the shared listener.
 func directSessionID(identity contracts.RoomWorkloadIdentity) string {
 	return fmt.Sprintf("%s-%s-%d", identity.WorkloadID, identity.UnitID, identity.Attempt)
 }

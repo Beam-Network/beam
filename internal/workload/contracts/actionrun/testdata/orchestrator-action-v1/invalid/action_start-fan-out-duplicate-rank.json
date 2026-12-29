@@ -1,0 +1,111 @@
+{
+	"contract": "action-run/v1",
+	"description": "A fan_out start lists each rank once.",
+	"message_type": "action_start",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_start",
+	"payload": {
+		"type": "action_start",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_start_f4",
+		"run_id": "run_fan_1",
+		"offer_id": "off_f4",
+		"shared": {
+			"action_package_name": "@beam/synthetic-trainer",
+			"action_version": "1.4.0",
+			"entrypoint": "train",
+			"artifact_sha256": "3b7e5c1d9a2f4e6b8c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
+			"timeout_seconds": 61200,
+			"input": {
+				"rounds": 10,
+				"round_compute_seconds": 30
+			},
+			"config": {
+				"exchange_file_mib": 1024
+			},
+			"registry_artifact": {
+				"url": "https://registry.b1m.ai/v2/artifacts/3b7e5c1d?sig=short-lived",
+				"media_type": "application/vnd.oci.image.layer.v1.tar",
+				"size_bytes": 52428800
+			},
+			"sandbox": {
+				"runtime": "oci",
+				"oci_image": "ghcr.io/example-org/synthetic-trainer@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+				"command": [
+					"python",
+					"/action/train.py"
+				]
+			},
+			"host_rpc_methods": [
+				"logger.info",
+				"progress.report"
+			],
+			"shape": "fan_out",
+			"group_size": 4,
+			"attempt": 2,
+			"placement": "external_workers",
+			"trust_level": "external",
+			"resources": {
+				"cpu_millis": 8000,
+				"memory_bytes": 34359738368,
+				"scratch_bytes": 107374182400,
+				"shm_bytes": 8589934592,
+				"gpu": {
+					"count": 1,
+					"model": "NVIDIA A100 80GB",
+					"vram_bytes": 85899345920
+				}
+			},
+			"inputs": [
+				{
+					"name": "shard",
+					"path": "inputs/shard.jsonl",
+					"distribution": "per_rank"
+				}
+			],
+			"outputs": [
+				{
+					"name": "scores",
+					"path": "outputs/scores.json",
+					"required": true
+				}
+			],
+			"member_loss_policy": "continue",
+			"retry_policy": {
+				"retry": "safe",
+				"resume": "none",
+				"max_attempts": 3
+			}
+		},
+		"executions": [
+			{
+				"rank": 1,
+				"execution_id": "run_fan_1_r1",
+				"task_id": "att_f1_2",
+				"lease_expires_at": "2026-10-29T14:01:10Z",
+				"inputs": [
+					{
+						"name": "shard",
+						"transfer_id": "tr_fan_1"
+					}
+				]
+			},
+			{
+				"rank": 1,
+				"execution_id": "run_fan_1_r1x",
+				"task_id": "att_f1_x",
+				"lease_expires_at": "2026-10-29T14:01:10Z",
+				"inputs": [
+					{
+						"name": "shard",
+						"transfer_id": "tr_fan_1"
+					}
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "executions"
+	}
+}

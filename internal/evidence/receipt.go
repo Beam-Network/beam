@@ -33,9 +33,6 @@ type Commitment struct {
 	Value string `json:"value"`
 }
 
-// Receipt is the signed, portable evidence envelope emitted by a Worker. Maps
-// are deliberately excluded from the signed form: commitments are sorted by
-// name before hashing so the canonical bytes are stable across processes.
 type Receipt struct {
 	FormatVersion   uint32       `json:"format_version"`
 	ReceiptID       string       `json:"receipt_id"`
@@ -95,7 +92,7 @@ func NewWorkloadReceipt(identity domain.Identity, privateKey ed25519.PrivateKey,
 	case domain.KindTunnelHTTP, domain.KindTunnelTCP:
 		receiptType = ReceiptTunnel
 	case domain.KindRoomMedia, domain.KindRoomTransfer, domain.KindRoomDatagram,
-		domain.KindRoomMessage, domain.KindRoomCommand, domain.KindRoomStream:
+		domain.KindRoomMessage, domain.KindRoomCommand, domain.KindRoomStream, domain.KindRoomNet:
 		receiptType = ReceiptRoom
 	}
 	commitments, err := workloadCommitments(spec, result)
@@ -279,7 +276,7 @@ func standardCommitment(kind domain.Kind, name string) bool {
 		return name == "listen_address" || name == "requests" || name == "connections"
 	case domain.KindRoomMedia:
 		return name == "listen_address" || name == "packets" || name == "dropped"
-	case domain.KindRoomDatagram, domain.KindRoomMessage, domain.KindRoomCommand, domain.KindRoomStream:
+	case domain.KindRoomDatagram, domain.KindRoomMessage, domain.KindRoomCommand, domain.KindRoomStream, domain.KindRoomNet:
 		return name == "room_result_details"
 	case domain.KindRoomTransfer:
 		return name == "target_receipts_sha256" || name == "delivered_cells"

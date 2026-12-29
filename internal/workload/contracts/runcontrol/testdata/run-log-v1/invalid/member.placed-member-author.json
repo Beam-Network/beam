@@ -1,0 +1,42 @@
+{
+	"contract": "run-log/v1",
+	"description": "Only the engine places members.",
+	"message_type": "member.placed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_placed",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_server",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_server01",
+				"agent_id": "agent_server01"
+			},
+			"key_id": "agent_key_server01"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.placed",
+		"payload": {
+			"seat_id": "seat_client_1",
+			"role": "client",
+			"lifetime": "task",
+			"holder": {
+				"kind": "orchestrator",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"attempt_id": "att_1"
+			},
+			"key_id": "orch_key_1",
+			"public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+			"replaces": null
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "author_not_permitted",
+		"path": "author.kind"
+	}
+}

@@ -17,8 +17,9 @@ type sourceAudio struct {
 	silent      []byte
 	partSamples int64
 
-	mu       sync.Mutex
-	started  bool
+	mu      sync.Mutex
+	started bool
+
 	source   bool
 	inflight int64
 	progress time.Time

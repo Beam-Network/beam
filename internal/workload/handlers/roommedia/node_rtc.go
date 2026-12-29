@@ -90,6 +90,7 @@ func runRTCNode(ctx context.Context, node *Node) (string, error) {
 			}
 			return "source_closed", nil
 		case <-session.Failed():
+
 			return "worker_failed", session.Failure()
 		case next := <-node.Updates():
 			session.ApplyView(next)
@@ -174,6 +175,7 @@ func (h *Handler) admit(kind string, session *sfuv2.Session) error {
 		subscribers += load.Subscribers
 	}
 	h.rtcMu.Unlock()
+
 	own := session.Load()
 	switch kind {
 	case "whep":

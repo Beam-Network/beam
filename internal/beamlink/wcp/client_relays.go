@@ -6,15 +6,12 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/contracts"
 )
 
-// StorageProbeRelayEmitter sends a Worker's relay messages to its Orchestrator.
 type StorageProbeRelayEmitter interface {
 	Opened(contracts.StorageProbeRelayOpened) error
 	Data(contracts.StorageProbeRelayData) error
 	Close(contracts.StorageProbeRelayClose) error
 }
 
-// StorageProbeRelaySession is the Worker relay service bound to one WCP
-// session. Its methods must not block on network I/O.
 type StorageProbeRelaySession interface {
 	Open(contracts.StorageProbeRelayOpen)
 	Data(contracts.StorageProbeRelayData)
@@ -22,8 +19,6 @@ type StorageProbeRelaySession interface {
 	CloseAll()
 }
 
-// StorageProbeRelayBinder binds the relay service to a new WCP session for the
-// Orchestrator hotkey announced in its welcome.
 type StorageProbeRelayBinder func(orchestratorHotkey string, emitter StorageProbeRelayEmitter) StorageProbeRelaySession
 
 type relayEmitter struct {
@@ -46,8 +41,6 @@ func (e relayEmitter) Close(value contracts.StorageProbeRelayClose) error {
 	return err
 }
 
-// handleStorageProbeRelay dispatches one Orchestrator relay message. Relay
-// problems never end the WCP session.
 func handleStorageProbeRelay(relays StorageProbeRelaySession, emitter StorageProbeRelayEmitter, envelope Envelope) {
 	relayID := func() string {
 		loose, _ := decodePayload[struct {
@@ -76,7 +69,7 @@ func handleStorageProbeRelay(relays StorageProbeRelaySession, emitter StoragePro
 		}
 		frame, err := decodeStrictPayload[contracts.StorageProbeRelayData](envelope)
 		if err != nil {
-			// An undecodable frame is out of sequence for its relay.
+
 			frame = contracts.StorageProbeRelayData{RelayID: relayID(), Seq: -1}
 		}
 		relays.Data(frame)

@@ -1,0 +1,72 @@
+{
+	"contract": "member-host/v1",
+	"description": "The engine sends a session merge its contributions inline.",
+	"message_type": "session_signal",
+	"payload": {
+		"type": "session_signal",
+		"schema_version": "member-host/v1",
+		"message_id": "ss_merge_12",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"epoch": 4,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_holder",
+			"backend": "org-agents"
+		},
+		"frame": {
+			"type": "merge.request",
+			"phase": "round",
+			"round": 12,
+			"step_id": "sync-model",
+			"object": "model",
+			"base_version": 11,
+			"closed_sequence": 418,
+			"version": 12,
+			"contributions": [],
+			"output_path": "outputs/sync-model-12/model",
+			"contributions_file": "inputs/contributions.jsonl"
+		},
+		"artifacts": [],
+		"outputs": [
+			{
+				"port": "model",
+				"deliveries": [
+					{
+						"transport": "room-object",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_evaluator_1",
+								"backend": "org-agents"
+							}
+						]
+					},
+					{
+						"transport": "tr-transfer",
+						"transfer_id": "tr_model_12_orch1",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_learner_1",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							},
+							{
+								"kind": "seat",
+								"seat_id": "seat_learner_7",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "frame.contributions_file"
+	}
+}

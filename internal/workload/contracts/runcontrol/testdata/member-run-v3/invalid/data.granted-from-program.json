@@ -1,0 +1,16 @@
+{
+	"contract": "member-run/v3",
+	"description": "A program never sends grants.",
+	"message_type": "data.granted",
+	"direction": "program",
+	"payload": {
+		"type": "data.granted",
+		"clock": 1,
+		"grants": []
+	},
+	"expect": {
+		"valid": false,
+		"error": "type_mismatch",
+		"path": "type"
+	}
+}

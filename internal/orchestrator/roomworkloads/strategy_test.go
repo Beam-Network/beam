@@ -7,9 +7,98 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Beam-Network/beam/internal/orchestrator/roomworkload"
 	"github.com/Beam-Network/beam/internal/workload/contracts"
 	"github.com/Beam-Network/beam/internal/workload/domain"
 )
+
+func TestStrategiesPreserveExpectedKindsAndClasses(t *testing.T) {
+	cases := []struct {
+		kind  domain.Kind
+		class domain.Class
+	}{
+		{newDatagramStrategy().kind, newDatagramStrategy().class},
+		{newMessageStrategy().kind, newMessageStrategy().class},
+		{newCommandStrategy().kind, newCommandStrategy().class},
+		{newStreamStrategy().kind, newStreamStrategy().class},
+		{newMediaStrategy().kind, newMediaStrategy().class},
+	}
+	want := []struct {
+		kind  domain.Kind
+		class domain.Class
+	}{
+		{domain.KindRoomDatagram, domain.ClassSession}, {domain.KindRoomMessage, domain.ClassJob},
+		{domain.KindRoomCommand, domain.ClassJob}, {domain.KindRoomStream, domain.ClassSession},
+		{domain.KindRoomMedia, domain.ClassService},
+	}
+	for index := range want {
+		if cases[index] != want[index] {
+			t.Fatalf("strategy %d=%+v want %+v", index, cases[index], want[index])
+		}
+	}
+}
+
+func TestCanonicalStreamOfferRequiresZeroValuedFields(t *testing.T) {
+	encoded := []byte(`{"details":{"session_id":"s","protocol":"tcp","backpressure_policy":"block","max_buffer_bytes":1024}}`)
+	if err := requireCanonicalDetails(encoded, "room_workload_offer", domain.KindRoomStream); err == nil {
+		t.Fatal("missing resume_from_sequence and replay must be rejected at the BeamCore border")
+	}
+	fields := `"session_id":"s","resume_from_sequence":0,"replay":false,"protocol":"beam-mls-stream-v1",` +
+		`"backpressure_policy":"block","max_buffer_bytes":131072`
+	if err := requireCanonicalDetails([]byte(`{"details":{`+fields+`}}`), "room_workload_offer", domain.KindRoomStream); err == nil {
+		t.Fatal("a stream offer without heartbeat_timeout_ms must be rejected at the BeamCore border")
+	}
+	complete := []byte(`{"details":{` + fields + `,"heartbeat_timeout_ms":30000}}`)
+	if err := requireCanonicalDetails(complete, "room_workload_offer", domain.KindRoomStream); err != nil {
+		t.Fatalf("complete stream offer rejected: %v", err)
+	}
+}
+
+func TestOfferDefinitionIDScopesIdempotencyToExecutionAttempt(t *testing.T) {
+	identity := contracts.RoomWorkloadIdentity{WorkloadID: "workload-1", UnitID: "unit-1", Epoch: 7, Attempt: 2}
+	got := offerDefinitionID(identity)
+	if got == "" || got != offerDefinitionID(identity) {
+		t.Fatalf("offer definition id is not stable: %q", got)
+	}
+
+	changed := []contracts.RoomWorkloadIdentity{identity, identity, identity, identity}
+	changed[0].WorkloadID = "workload-2"
+	changed[1].UnitID = "unit-2"
+	changed[2].Epoch++
+	changed[3].Attempt++
+	for _, candidate := range changed {
+		if candidateID := offerDefinitionID(candidate); candidateID == got {
+			t.Fatalf("offer identity %+v reused definition id %q", candidate, got)
+		}
+	}
+}
+
+func TestNewestAttemptWinsLogicalWorkloadLookup(t *testing.T) {
+	now := time.Now().UTC()
+	base := record[contracts.MessageUnitDetails, contracts.MessageProgressDetails]{
+		Definition: roomworkload.RoomWorkloadDefinition[contracts.RoomWorkloadDefinition[contracts.MessageUnitDetails]]{
+			Workload: contracts.RoomWorkloadDefinition[contracts.MessageUnitDetails]{
+				Identity: contracts.RoomWorkloadIdentity{Epoch: 4, Attempt: 1},
+			},
+		},
+		UpdatedAt: now,
+	}
+	newerAttempt := base
+	newerAttempt.Definition.Workload.Identity.Attempt = 2
+	if !recordIsNewer(newerAttempt, base) || recordIsNewer(base, newerAttempt) {
+		t.Fatal("higher attempt was not selected as newer")
+	}
+	newerEpoch := base
+	newerEpoch.Definition.Workload.Identity.Epoch = 5
+	if !recordIsNewer(newerEpoch, newerAttempt) {
+		t.Fatal("higher epoch must supersede attempt ordering")
+	}
+	updated := base
+	updated.UpdatedAt = now.Add(time.Second)
+	if !recordIsNewer(updated, base) {
+		t.Fatal("updated record was not selected for an equal attempt")
+	}
+}
 
 func TestMediaRuntimeRequiresCleanHTTPSCertificatePinAndRoleTokens(t *testing.T) {
 	publisherToken := base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{1}, 32))
@@ -113,17 +202,5 @@ func TestMediaStrategyMatchesWorkerAdmission(t *testing.T) {
 	legacy.Workload.Details.Tracks = append(legacy.Workload.Details.Tracks, contracts.MediaTrack{TrackID: "data-main", Kind: "data"})
 	if err := strategy.ValidateDefinition(legacy, now); err != nil {
 		t.Fatalf("legacy media admission changed: %v", err)
-	}
-}
-
-func TestStreamOfferRequiresHeartbeatTimeout(t *testing.T) {
-	fields := `"session_id":"s","resume_from_sequence":0,"replay":false,"protocol":"beam-mls-stream-v1",` +
-		`"backpressure_policy":"block","max_buffer_bytes":131072`
-	if err := requireCanonicalDetails([]byte(`{"details":{`+fields+`}}`), "room_workload_offer", domain.KindRoomStream); err == nil {
-		t.Fatal("a stream offer without heartbeat_timeout_ms must be rejected at the BeamCore border")
-	}
-	complete := []byte(`{"details":{` + fields + `,"heartbeat_timeout_ms":30000}}`)
-	if err := requireCanonicalDetails(complete, "room_workload_offer", domain.KindRoomStream); err != nil {
-		t.Fatalf("complete stream offer rejected: %v", err)
 	}
 }

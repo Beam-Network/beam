@@ -1,0 +1,38 @@
+{
+	"contract": "run-log/v1",
+	"description": "A seat imports the state of another seat, never its own.",
+	"message_type": "clone.imported",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_clone_imported",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_stage_1b",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_acme01"
+			},
+			"key_id": "agentkey_33333333333333333333333333333333"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-13T12:00:00Z",
+		"kind": "clone.imported",
+		"payload": {
+			"seat_id": "seat_stage_1b",
+			"request_id": "cl_4f1d2a",
+			"from_seat": "seat_stage_1b",
+			"artifact": {
+				"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+				"size_bytes": 268435456,
+				"media_type": "application/octet-stream"
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.from_seat"
+	}
+}

@@ -21,8 +21,9 @@ type publisherConn struct {
 	claims      mediacontracts.TokenClaims
 	usage       *usage.Connection
 
-	mu      sync.Mutex
-	remote  string
+	mu     sync.Mutex
+	remote string
+
 	patchMu sync.Mutex
 	tracks  map[string]*Track
 	closed  atomic.Bool
@@ -149,6 +150,7 @@ func (s *Session) serveWHIP(w http.ResponseWriter, r *http.Request) {
 	conn.usage.SetClassify(conn.mediaClass)
 	conn.usage.FollowICE(pc, nil)
 	pc.OnTrack(conn.onTrack)
+
 	s.watchPeer(pc, "whip", func(webrtc.PeerConnectionState) { conn.lost() }, conn.abort)
 	plannedSources := map[string]string{}
 	for _, item := range plan {
@@ -189,6 +191,7 @@ func (s *Session) serveWHIP(w http.ResponseWriter, r *http.Request) {
 				track = s.newLocalTrackLocked(participant, item.section, item.source, codecs[item.section.mid])
 			}
 			if track.attach(conn) {
+
 				s.broadcastLocked(track.stateEvent(), nil)
 			}
 			conn.tracks[item.section.mid] = track
@@ -313,6 +316,7 @@ func (c *publisherConn) onTrack(remote *webrtc.TrackRemote, receiver *webrtc.RTP
 	}()
 	go func() {
 		defer session.guard("whip rtcp", c.abort)
+
 		buffer := make([]byte, 1500)
 		for {
 			var err error
@@ -401,6 +405,7 @@ func (c *publisherConn) lost() {
 	for _, track := range c.tracks {
 		track.detach(c, now)
 	}
+
 	if s.lostWHIPs == nil {
 		s.lostWHIPs = map[string]*publisherConn{}
 	}
@@ -409,6 +414,7 @@ func (c *publisherConn) lost() {
 		participant.graceEnd.Stop()
 	}
 	participant.graceEnd = time.AfterFunc(s.opts.PublisherGrace, func() { s.graceExpired(participant) })
+
 	until := now.Add(s.opts.PublisherGrace).UnixMilli()
 	for _, track := range s.tracks {
 		if track.info.ParticipantID == participant.info.ParticipantID && track.waitsForPublisher() && track.detachedUntil(until) {

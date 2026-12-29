@@ -60,19 +60,24 @@ func OpusFmtpFor(source string) string {
 }
 
 const (
-	ActivityRecording          = "recording"
-	ActivityTranscribing       = "transcribing"
-	ActivityTranslating        = "translating"
-	ActivityAssisting          = "assisting"
-	ParticipantActivitiesMax   = 4
+	ActivityRecording    = "recording"
+	ActivityTranscribing = "transcribing"
+	ActivityTranslating  = "translating"
+	ActivityAssisting    = "assisting"
+
+	ParticipantActivitiesMax = 4
+
 	SetActivitiesMinIntervalMS = 1000
 )
 
 var (
 	ParticipantActivities = []string{ActivityRecording, ActivityTranscribing, ActivityTranslating, ActivityAssisting}
-	BotOnlyActivities     = []string{ActivityRecording, ActivityTranscribing}
-	ErrParticipantKind    = errors.New("mediacontracts: participant kind is human or bot")
-	ErrActivities         = errors.New("mediacontracts: activities are at most 4 unique values of recording, transcribing, translating, assisting")
+
+	BotOnlyActivities = []string{ActivityRecording, ActivityTranscribing}
+
+	ErrParticipantKind = errors.New("mediacontracts: participant kind is human or bot")
+
+	ErrActivities = errors.New("mediacontracts: activities are at most 4 unique values of recording, transcribing, translating, assisting")
 )
 
 func ValidateActivities(activities []string) error {
@@ -116,13 +121,15 @@ type JoinClient struct {
 }
 
 type JoinRequest struct {
-	SchemaVersion  string      `json:"schema_version"`
-	Transport      string      `json:"transport"`
-	RTTHints       []RTTHint   `json:"rtt_hints,omitempty"`
-	ExcludeNodeIDs []string    `json:"exclude_node_ids,omitempty"`
-	ExcludeEpoch   *int64      `json:"exclude_epoch,omitempty"`
-	Client         *JoinClient `json:"client,omitempty"`
-	ReceiptKey     *string     `json:"receipt_key,omitempty"`
+	SchemaVersion  string    `json:"schema_version"`
+	Transport      string    `json:"transport"`
+	RTTHints       []RTTHint `json:"rtt_hints,omitempty"`
+	ExcludeNodeIDs []string  `json:"exclude_node_ids,omitempty"`
+
+	ExcludeEpoch *int64      `json:"exclude_epoch,omitempty"`
+	Client       *JoinClient `json:"client,omitempty"`
+
+	ReceiptKey *string `json:"receipt_key,omitempty"`
 }
 
 type JoinEndpoint struct {
@@ -178,9 +185,12 @@ type JoinResponse struct {
 	RTC             *JoinRTC           `json:"rtc"`
 	HLS             *JoinHLS           `json:"hls"`
 	Beacon          JoinBeacon         `json:"beacon"`
-	Receipts        *JoinReceipts      `json:"receipts,omitempty"`
-	RecordingKey    *JoinRecordingKey  `json:"recording_key,omitempty"`
-	Record          *JoinRecord        `json:"record,omitempty"`
+
+	Receipts *JoinReceipts `json:"receipts,omitempty"`
+
+	RecordingKey *JoinRecordingKey `json:"recording_key,omitempty"`
+
+	Record *JoinRecord `json:"record,omitempty"`
 }
 
 type JoinReceipts struct {
@@ -292,16 +302,17 @@ func RetryAfterSeconds(retryAfterMS int64) int64 {
 }
 
 type NodeRuntime struct {
-	SchemaVersion        string               `json:"schema_version"`
-	Capability           string               `json:"capability"`
-	NodeID               string               `json:"node_id"`
-	WorkerID             string               `json:"worker_id"`
-	NodeKey              string               `json:"node_key"`
-	Endpoints            []TopologyEndpoint   `json:"endpoints"`
-	Hostname             *string              `json:"hostname"`
-	TLSCertificateSHA256 *string              `json:"tls_certificate_sha256"`
-	ExpiresAt            string               `json:"expires_at"`
-	Topology             *NodeTopologyVersion `json:"topology,omitempty"`
+	SchemaVersion        string             `json:"schema_version"`
+	Capability           string             `json:"capability"`
+	NodeID               string             `json:"node_id"`
+	WorkerID             string             `json:"worker_id"`
+	NodeKey              string             `json:"node_key"`
+	Endpoints            []TopologyEndpoint `json:"endpoints"`
+	Hostname             *string            `json:"hostname"`
+	TLSCertificateSHA256 *string            `json:"tls_certificate_sha256"`
+	ExpiresAt            string             `json:"expires_at"`
+
+	Topology *NodeTopologyVersion `json:"topology,omitempty"`
 }
 
 type NodeTopologyVersion struct {
@@ -315,6 +326,13 @@ type NodeLoad struct {
 	IngressBPS  int64   `json:"ingress_bps"`
 	EgressBPS   int64   `json:"egress_bps"`
 	CPURatio    float64 `json:"cpu_ratio"`
+
+	EncoderFPS         *float64 `json:"encoder_fps,omitempty"`
+	EncoderErrors      *int64   `json:"encoder_errors,omitempty"`
+	SegmentPublishMS   *int64   `json:"segment_publish_ms,omitempty"`
+	CacheHits          *int64   `json:"cache_hits,omitempty"`
+	CacheMisses        *int64   `json:"cache_misses,omitempty"`
+	KeyframeIntervalMS *int64   `json:"keyframe_interval_ms,omitempty"`
 }
 
 type TopologyUpdate struct {
@@ -367,24 +385,31 @@ type WorkerLoad struct {
 	Subscribers     int64   `json:"subscribers"`
 	EncoderSessions int64   `json:"encoder_sessions"`
 	CacheUsedBytes  int64   `json:"cache_used_bytes"`
+
+	GPURatio         *float64 `json:"gpu_ratio,omitempty"`
+	EncoderRatio     *float64 `json:"encoder_ratio,omitempty"`
+	MemoryUsedBytes  *int64   `json:"memory_used_bytes,omitempty"`
+	MemoryLimitBytes *int64   `json:"memory_limit_bytes,omitempty"`
 }
 
 type WorkerCapacity struct {
-	WorkerID     string              `json:"worker_id"`
-	Roles        []string            `json:"roles"`
-	RegionClaim  *string             `json:"region_claim"`
-	PublicIPv4   *string             `json:"public_ipv4"`
-	PublicIPv6   *string             `json:"public_ipv6"`
-	UDPPortRange *PortRange          `json:"udp_port_range"`
-	Ports        MediaPorts          `json:"ports"`
-	Egress       Bandwidth           `json:"egress"`
-	Ingress      Bandwidth           `json:"ingress"`
-	GPU          *GPUEncoder         `json:"gpu"`
-	Cache        *CacheCapacity      `json:"cache"`
-	Load         WorkerLoad          `json:"load"`
-	EdgeHostname *string             `json:"edge_hostname"`
+	WorkerID     string         `json:"worker_id"`
+	Roles        []string       `json:"roles"`
+	RegionClaim  *string        `json:"region_claim"`
+	PublicIPv4   *string        `json:"public_ipv4"`
+	PublicIPv6   *string        `json:"public_ipv6"`
+	UDPPortRange *PortRange     `json:"udp_port_range"`
+	Ports        MediaPorts     `json:"ports"`
+	Egress       Bandwidth      `json:"egress"`
+	Ingress      Bandwidth      `json:"ingress"`
+	GPU          *GPUEncoder    `json:"gpu"`
+	Cache        *CacheCapacity `json:"cache"`
+	Load         WorkerLoad     `json:"load"`
+	EdgeHostname *string        `json:"edge_hostname"`
+
 	Certificates []ServedCertificate `json:"certificates,omitempty"`
-	Features     []string            `json:"features,omitempty"`
+
+	Features []string `json:"features,omitempty"`
 }
 
 type ServedCertificate struct {
@@ -408,16 +433,18 @@ var MediaAckRetryableReasons = []string{"retry_later", "media_control_unavailabl
 func MediaAckRetryable(reason string) bool { return contains(MediaAckRetryableReasons, reason) }
 
 type MediaAck struct {
-	Type                 string          `json:"type"`
-	Accepted             bool            `json:"accepted"`
-	Duplicate            *bool           `json:"duplicate,omitempty"`
-	Reason               *string         `json:"reason,omitempty"`
-	Workers              *int64          `json:"workers,omitempty"`
-	EdgeDomain           *string         `json:"edge_domain,omitempty"`
+	Type       string  `json:"type"`
+	Accepted   bool    `json:"accepted"`
+	Duplicate  *bool   `json:"duplicate,omitempty"`
+	Reason     *string `json:"reason,omitempty"`
+	Workers    *int64  `json:"workers,omitempty"`
+	EdgeDomain *string `json:"edge_domain,omitempty"`
+
 	CertificatesRequired []string        `json:"certificates_required,omitempty"`
 	HandledBy            *string         `json:"handled_by,omitempty"`
 	Offer                json.RawMessage `json:"offer,omitempty"`
-	Features             []string        `json:"features,omitempty"`
+
+	Features []string `json:"features,omitempty"`
 }
 
 func ValidateMediaAck(ack MediaAck) error {
@@ -563,10 +590,11 @@ type BucketCredential struct {
 }
 
 type BucketSignRequest struct {
-	Method        string  `json:"method"`
-	Key           string  `json:"key"`
-	ContentType   *string `json:"content_type"`
-	ContentLength *int64  `json:"content_length"`
+	Method      string  `json:"method"`
+	Key         string  `json:"key"`
+	ContentType *string `json:"content_type"`
+
+	ContentLength *int64 `json:"content_length"`
 }
 
 type BucketSignResponse struct {
@@ -672,20 +700,23 @@ type QoEBeacon struct {
 	EdgeSwitches  int64           `json:"edge_switches"`
 	Errors        []QoEErrorCount `json:"errors"`
 	Client        JoinClient      `json:"client"`
-	StartupMS     *int64          `json:"startup_ms,omitempty"`
-	Freezes       *int64          `json:"freezes,omitempty"`
-	FreezeMS      *int64          `json:"freeze_ms,omitempty"`
+
+	StartupMS *int64 `json:"startup_ms,omitempty"`
+	Freezes   *int64 `json:"freezes,omitempty"`
+	FreezeMS  *int64 `json:"freeze_ms,omitempty"`
 }
 
 type Participant struct {
-	ParticipantID string   `json:"participant_id"`
-	Identity      string   `json:"identity"`
-	Name          *string  `json:"name"`
-	Role          string   `json:"role"`
-	Meta          *string  `json:"meta"`
-	JoinedAtMS    int64    `json:"joined_at_ms"`
-	Kind          string   `json:"kind,omitempty"`
-	Activities    []string `json:"activities,omitempty"`
+	ParticipantID string  `json:"participant_id"`
+	Identity      string  `json:"identity"`
+	Name          *string `json:"name"`
+	Role          string  `json:"role"`
+	Meta          *string `json:"meta"`
+	JoinedAtMS    int64   `json:"joined_at_ms"`
+
+	Kind string `json:"kind,omitempty"`
+
+	Activities []string `json:"activities,omitempty"`
 }
 
 func (participant Participant) ParticipantKind() string {
@@ -718,8 +749,9 @@ type Track struct {
 	Codec         string           `json:"codec"`
 	Muted         bool             `json:"muted"`
 	Layers        []SimulcastLayer `json:"layers"`
-	State         string           `json:"state,omitempty"`
-	GraceUntilMS  *int64           `json:"grace_until_ms,omitempty"`
+
+	State        string `json:"state,omitempty"`
+	GraceUntilMS *int64 `json:"grace_until_ms,omitempty"`
 }
 
 const (
@@ -858,7 +890,8 @@ type MigrateEvent struct {
 
 type ConnectionClosedEvent struct {
 	EventHeader
-	Reason       string  `json:"reason"`
+	Reason string `json:"reason"`
+
 	ConnectionID *string `json:"connection_id,omitempty"`
 }
 
@@ -971,14 +1004,15 @@ type SessionEvent struct {
 }
 
 type ParticipantJoinedBody struct {
-	Kind            string  `json:"kind"`
-	ParticipantID   string  `json:"participant_id"`
-	Identity        string  `json:"identity"`
-	Role            string  `json:"role"`
-	TokenNonce      *string `json:"token_nonce"`
-	Name            *string `json:"name"`
-	Meta            *string `json:"meta"`
-	ParticipantKind string  `json:"participant_kind,omitempty"`
+	Kind          string  `json:"kind"`
+	ParticipantID string  `json:"participant_id"`
+	Identity      string  `json:"identity"`
+	Role          string  `json:"role"`
+	TokenNonce    *string `json:"token_nonce"`
+	Name          *string `json:"name"`
+	Meta          *string `json:"meta"`
+
+	ParticipantKind string `json:"participant_kind,omitempty"`
 }
 
 type ParticipantLeftBody struct {
@@ -989,10 +1023,11 @@ type ParticipantLeftBody struct {
 }
 
 type ParticipantUpdatedBody struct {
-	Kind            string   `json:"kind"`
-	ParticipantID   string   `json:"participant_id"`
-	Identity        string   `json:"identity"`
-	Role            string   `json:"role"`
+	Kind          string `json:"kind"`
+	ParticipantID string `json:"participant_id"`
+	Identity      string `json:"identity"`
+	Role          string `json:"role"`
+
 	ParticipantKind string   `json:"participant_kind,omitempty"`
 	Activities      []string `json:"activities,omitempty"`
 }
@@ -1159,7 +1194,8 @@ type ParticipantJoinedData struct {
 	Identity      string `json:"identity"`
 	Role          string `json:"role"`
 	NodeID        string `json:"node_id"`
-	Kind          string `json:"kind,omitempty"`
+
+	Kind string `json:"kind,omitempty"`
 }
 
 type ParticipantUpdatedData struct {
@@ -1450,10 +1486,12 @@ type StreamKey struct {
 }
 
 type Recording struct {
-	ID             string  `json:"id"`
-	SessionID      string  `json:"session_id"`
-	Status         string  `json:"status"`
-	Format         string  `json:"format"`
+	ID        string `json:"id"`
+	SessionID string `json:"session_id"`
+	Status    string `json:"status"`
+
+	Format string `json:"format"`
+
 	PublicKey      *string `json:"public_key,omitempty"`
 	RecordingKeyID *string `json:"recording_key_id,omitempty"`
 	StartedAt      string  `json:"started_at"`
@@ -1461,7 +1499,8 @@ type Recording struct {
 	DurationMS     *int64  `json:"duration_ms"`
 	Bytes          *int64  `json:"bytes"`
 	CreatedAt      string  `json:"created_at"`
-	PurgedAt       *string `json:"purged_at"`
+
+	PurgedAt *string `json:"purged_at"`
 }
 
 type WebhookEndpoint struct {
@@ -1618,9 +1657,10 @@ var MemberClientPattern = regexp.MustCompile(`^[a-z0-9-]{1,32}$`)
 const MemberClientMaxCount = 8
 
 type MemberTokenRequest struct {
-	Role   *string `json:"role,omitempty"`
-	TTLS   *int64  `json:"ttl_s,omitempty"`
-	Name   *string `json:"name,omitempty"`
+	Role *string `json:"role,omitempty"`
+	TTLS *int64  `json:"ttl_s,omitempty"`
+	Name *string `json:"name,omitempty"`
+
 	Client *string `json:"client,omitempty"`
 }
 
@@ -1642,4 +1682,81 @@ type PlaybackTokenResponse struct {
 	RecordingID  string `json:"recording_id"`
 	DirectoryURL string `json:"directory_url"`
 	ExpiresAtMS  int64  `json:"expires_at_ms"`
+}
+
+type AdminWorkerCapacity struct {
+	WorkerID           string     `json:"worker_id"`
+	OrchestratorHotkey string     `json:"orchestrator_hotkey"`
+	Roles              []string   `json:"roles"`
+	RegionClaim        *string    `json:"region_claim"`
+	RegionVerified     *string    `json:"region_verified"`
+	EgressMbpsVerified *int64     `json:"egress_mbps_verified"`
+	Load               WorkerLoad `json:"load"`
+	EdgeHostname       *string    `json:"edge_hostname"`
+
+	Features     []string `json:"features,omitempty"`
+	ReportedAtMS int64    `json:"reported_at_ms"`
+}
+
+type AdminCapacityTotal struct {
+	Role               string `json:"role"`
+	Region             string `json:"region"`
+	Workers            int64  `json:"workers"`
+	EgressMbpsVerified int64  `json:"egress_mbps_verified"`
+	EgressMbpsUsed     int64  `json:"egress_mbps_used"`
+}
+
+type AdminCapacity struct {
+	Workers []AdminWorkerCapacity `json:"workers"`
+	Totals  []AdminCapacityTotal  `json:"totals"`
+}
+
+type AdminSession struct {
+	SessionID       string           `json:"session_id"`
+	ProjectID       *string          `json:"project_id"`
+	Room            *TopologyRoom    `json:"room"`
+	DeliveryProfile string           `json:"delivery_profile"`
+	TopologyEpoch   int64            `json:"topology_epoch"`
+	NodesByRole     map[string]int64 `json:"nodes_by_role"`
+	Participants    int64            `json:"participants"`
+	Viewers         int64            `json:"viewers"`
+	EgressBPS       int64            `json:"egress_bps"`
+	StartedAt       *string          `json:"started_at"`
+}
+
+type AdminSessions struct {
+	Sessions   []AdminSession `json:"sessions"`
+	NextCursor *string        `json:"next_cursor"`
+}
+
+type AdminAudit struct {
+	AuditID   string  `json:"audit_id"`
+	WorkerID  string  `json:"worker_id"`
+	NodeID    *string `json:"node_id"`
+	SessionID *string `json:"session_id"`
+	Role      string  `json:"role"`
+	Check     string  `json:"check"`
+	Result    string  `json:"result"`
+	Detail    *string `json:"detail"`
+	AtMS      int64   `json:"at_ms"`
+}
+
+type AdminAudits struct {
+	Audits     []AdminAudit `json:"audits"`
+	NextCursor *string      `json:"next_cursor"`
+}
+
+type AdminPrismScore struct {
+	WorkerID         string  `json:"worker_id"`
+	Role             string  `json:"role"`
+	DeliveredMinutes float64 `json:"delivered_minutes"`
+	DeliveredBytes   int64   `json:"delivered_bytes"`
+	QoS              float64 `json:"qos"`
+	Penalties        float64 `json:"penalties"`
+	Score            float64 `json:"score"`
+}
+
+type AdminPrism struct {
+	WindowS int64             `json:"window_s"`
+	Scores  []AdminPrismScore `json:"scores"`
 }

@@ -1,0 +1,13 @@
+{
+	"contract": "member-run/v3",
+	"description": "The program announces member-run/v3.",
+	"message_type": "ready",
+	"direction": "program",
+	"payload": {
+		"type": "ready",
+		"protocol": "member-run/v3"
+	},
+	"expect": {
+		"valid": true
+	}
+}

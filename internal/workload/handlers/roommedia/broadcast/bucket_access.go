@@ -120,6 +120,7 @@ func (b *signedBucket) sign(ctx context.Context, method, key, contentType string
 	if method == http.MethodPut {
 		request.ContentLength = &length
 	}
+
 	if !mc.ValidBucketSignRequest(request, b.access) {
 		return signed, fmt.Errorf("bucket signer: %s %s is outside the grant", method, key)
 	}
@@ -170,6 +171,7 @@ func (b *signedBucket) do(ctx context.Context, method, key, contentType string, 
 		request.Header.Set(name, value)
 	}
 	if method == http.MethodPut {
+
 		request.ContentLength = int64(len(body))
 		if contentType != "" && request.Header.Get("Content-Type") == "" {
 			request.Header.Set("Content-Type", contentType)

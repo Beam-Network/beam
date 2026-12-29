@@ -20,7 +20,8 @@ const (
 	blockingTTL     = 6 * time.Second
 	upstreamTimeout = 40 * time.Second
 	maxObjectBytes  = 64 << 20
-	upstreamMargin  = 10 * time.Second
+
+	upstreamMargin = 10 * time.Second
 )
 
 type Role struct {
@@ -30,8 +31,12 @@ type Role struct {
 	viewers broadcast.Viewers
 	players *broadcast.Players
 	holds   broadcast.HoldLimiter
+
 	records broadcast.RecordAuth
+
+	lookups cacheLookups
 	maxPart int64
+
 	timeout time.Duration
 	ctx     context.Context
 
@@ -63,16 +68,17 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		env.Announce([]mc.TopologyEndpoint{{Kind: "hls", URL: env.URL("/v1/hls/" + role.node.SessionID)}})
 	}
 	announce()
-	env.Players = role.viewers.Players
+	env.Players, env.Metrics = role.viewers.Players, role.lookups.fill
 	go env.RunLoad(ctx, 2*time.Second, announce)
 	for {
+		changed := role.node.Changed()
+		if _, present := role.node.Self(); !present {
+			return nil
+		}
 		select {
 		case <-ctx.Done():
 			return nil
-		case <-role.node.Changed():
-			if _, present := role.node.Self(); !present {
-				return nil
-			}
+		case <-changed:
 		}
 	}
 }
@@ -146,6 +152,7 @@ func (r *Role) serve(response http.ResponseWriter, request *http.Request) {
 		access = r.childAccess(request, now)
 		answer = r.players.Object(request, access, renditionOf(rest), false, arrived)
 	case mc.InitURIPattern.MatchString(rest[strings.LastIndexByte(rest, '/')+1:]) || strings.HasSuffix(rest, ".m4s"):
+
 		access = r.childAccess(request, now)
 		answer = r.players.Object(request, access, renditionOf(rest), strings.HasSuffix(rest, ".m4s"), arrived)
 	default:
@@ -229,7 +236,9 @@ func partIndex(rest string) int64 {
 
 func (r *Role) fetchHeld(response http.ResponseWriter, request *http.Request, access broadcast.HLSAccess, kind, key, rest, query string,
 	ttl time.Duration, now time.Time) (int, []byte, error) {
-	if body, ok := r.cache.Get(key); ok {
+	body, hit := r.cache.Get(key)
+	r.lookups.lookup(hit)
+	if hit {
 		return http.StatusOK, body, nil
 	}
 	release, ok := r.holds.Acquire(broadcast.HolderOf(request, access))

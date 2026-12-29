@@ -13,6 +13,7 @@ const (
 	stateHold
 )
 
+//nolint:cyclop
 func (s state) transition(use usage) state {
 	switch s {
 	case stateHold:

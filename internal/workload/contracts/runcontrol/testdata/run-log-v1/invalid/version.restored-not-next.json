@@ -1,0 +1,35 @@
+{
+	"contract": "run-log/v1",
+	"description": "The restored version is the one after the lost version.",
+	"message_type": "version.restored",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_version_restored",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 2,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "version.restored",
+		"payload": {
+			"object": "model",
+			"version": 8,
+			"from_checkpoint": 4,
+			"artifact": {
+				"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+				"size_bytes": 497758208,
+				"media_type": "application/octet-stream"
+			},
+			"cause": "holder_lost",
+			"lost": 6
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.version"
+	}
+}

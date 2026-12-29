@@ -1,0 +1,17 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Ack of a provisioning.",
+	"message_type": "seat_provisioned_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_provisioned_ack",
+	"payload": {
+		"type": "seat_provisioned_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "om_1",
+		"accepted": true,
+		"error": null,
+		"offer_id": "off_1"
+	},
+	"expect": {
+		"valid": true
+	}
+}

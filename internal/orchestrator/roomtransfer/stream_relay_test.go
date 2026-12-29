@@ -41,11 +41,13 @@ func TestStorageSourceLanesReserveTheNextChunkReadAhead(t *testing.T) {
 	if memory := service.resourcesFor(batch, contracts.RoomSourceLane{TargetMemberIDs: []string{"agent"}}).MemoryBytes; memory != 2*chunk+(32<<20) {
 		t.Fatalf("storage-source lane reserved %d bytes", memory)
 	}
-	if memory := service.resourcesFor(batch, contracts.RoomSourceLane{TargetMemberIDs: []string{"bucket"}}).MemoryBytes; memory != 96<<20 {
+
+	window := contracts.RoomSourceWindowChunks*chunk + (32 << 20)
+	if memory := service.resourcesFor(batch, contracts.RoomSourceLane{TargetMemberIDs: []string{"bucket"}}).MemoryBytes; memory != window {
 		t.Fatalf("storage-target lane reserved %d bytes", memory)
 	}
 	batch.SchemaVersion = contracts.RoomTransferSchemaVersion
-	if memory := service.resourcesFor(batch, contracts.RoomSourceLane{TargetMemberIDs: []string{"agent"}}).MemoryBytes; memory != 96<<20 {
+	if memory := service.resourcesFor(batch, contracts.RoomSourceLane{TargetMemberIDs: []string{"agent"}}).MemoryBytes; memory != window {
 		t.Fatalf("agent lane reserved %d bytes", memory)
 	}
 }

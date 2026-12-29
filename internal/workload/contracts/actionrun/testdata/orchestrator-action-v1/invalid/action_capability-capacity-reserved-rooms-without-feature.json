@@ -1,0 +1,236 @@
+{
+	"contract": "action-run/v1",
+	"description": "a protocol change: reserved rooms come with run.seat.reserved.",
+	"message_type": "action_capability",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability",
+	"payload": {
+		"type": "action_capability",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_cap_capacity_reserved_rooms_without_feature",
+		"sequence": 12,
+		"reported_at": "2026-11-15T10:00:00Z",
+		"runtimes": [
+			"oci"
+		],
+		"features": [
+			"gpu",
+			"run.seat",
+			"run.serve",
+			"run.streams",
+			"run.seat.shared"
+		],
+		"accepted_trust_levels": [
+			"builtin",
+			"verified",
+			"external"
+		],
+		"max_concurrent_actions": 8,
+		"workers": [],
+		"capacity": {
+			"workers": {
+				"available": 2,
+				"idle": 1
+			},
+			"features": [
+				"run.seat",
+				"run.serve",
+				"run.streams"
+			],
+			"runtimes": [
+				"oci"
+			],
+			"ceiling": {
+				"memory": 0.8,
+				"vram": 0.8,
+				"scratch": 0.9,
+				"cpu": 0.8
+			},
+			"totals": {
+				"cpu_millis": {
+					"declared": 16000,
+					"budget": 12800,
+					"free": 11800
+				},
+				"memory_bytes": {
+					"declared": 32212254720,
+					"budget": 25769803776,
+					"free": 23622320128
+				},
+				"scratch_bytes": {
+					"declared": 200000000000,
+					"budget": 180000000000,
+					"free": 175000000000
+				},
+				"vram_bytes": {
+					"declared": 0,
+					"budget": 0,
+					"free": 0
+				},
+				"gpus": {
+					"declared": 0,
+					"budget": 0,
+					"free": 0
+				}
+			},
+			"histogram": {
+				"memory_bytes": [
+					2,
+					2,
+					2,
+					2,
+					2,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				],
+				"vram_bytes": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				],
+				"cpu_millis": [
+					2,
+					2,
+					2,
+					0,
+					0,
+					0,
+					0,
+					0
+				],
+				"memory_bytes_idle": [
+					1,
+					1,
+					1,
+					1,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				],
+				"vram_bytes_idle": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				],
+				"cpu_millis_idle": [
+					1,
+					1,
+					1,
+					0,
+					0,
+					0,
+					0,
+					0
+				],
+				"gpus": []
+			},
+			"rooms": [
+				{
+					"worker_id": "worker-b",
+					"features": [
+						"run.seat",
+						"run.serve",
+						"run.streams"
+					],
+					"runtimes": [
+						"oci"
+					],
+					"cpu_millis": 6400,
+					"memory_bytes": 12884901888,
+					"scratch_bytes": 90000000000,
+					"idle": true,
+					"site": "lab-1"
+				},
+				{
+					"worker_id": "worker-a",
+					"features": [
+						"run.seat",
+						"run.serve",
+						"run.streams"
+					],
+					"runtimes": [
+						"oci"
+					],
+					"cpu_millis": 5400,
+					"memory_bytes": 10737418240,
+					"scratch_bytes": 85000000000,
+					"site": "lab-1"
+				}
+			],
+			"health": {
+				"min": 1,
+				"mean": 1
+			},
+			"reserved_rooms": [
+				{
+					"worker_id": "gpu-r1",
+					"features": [
+						"run.seat",
+						"run.serve"
+					],
+					"runtimes": [
+						"oci"
+					],
+					"cpu_millis": 8000,
+					"memory_bytes": 30064771072,
+					"scratch_bytes": 100000000000,
+					"gpu": {
+						"model": "NVIDIA L4",
+						"count": 1,
+						"vram_bytes": 25769803776
+					},
+					"idle": true,
+					"reservation": "beamify"
+				},
+				{
+					"worker_id": "gpu-r2",
+					"features": [
+						"run.seat",
+						"run.serve"
+					],
+					"runtimes": [
+						"oci"
+					],
+					"cpu_millis": 8000,
+					"memory_bytes": 30064771072,
+					"scratch_bytes": 100000000000,
+					"gpu": {
+						"model": "NVIDIA L4",
+						"count": 1,
+						"vram_bytes": 25769803776
+					},
+					"idle": true,
+					"reservation": "beamify"
+				}
+			]
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "capacity.reserved_rooms"
+	}
+}

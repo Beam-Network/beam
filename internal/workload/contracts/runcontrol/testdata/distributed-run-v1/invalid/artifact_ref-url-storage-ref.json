@@ -1,0 +1,19 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "A storage reference is never a URL.",
+	"message_type": "artifact_ref",
+	"payload": {
+		"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"size_bytes": 1048576,
+		"media_type": "application/octet-stream",
+		"location": {
+			"kind": "storage",
+			"storage_ref": "https://bucket/x"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "location.storage_ref"
+	}
+}

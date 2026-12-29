@@ -7,18 +7,13 @@ import (
 	"strings"
 )
 
-// SourceDigestAlgorithms are the digests every source digest computes, in one pass.
 var SourceDigestAlgorithms = []string{"sha1", "sha256"}
 
-// SourceDigest is a transfer.source_digest workload: one GET of the whole source
-// object, hashed while it streams. Size is the object length the read must match.
 type SourceDigest struct {
 	Source HTTPEndpoint `json:"source"`
 	Size   int64        `json:"size"`
 }
 
-// Validate requires an HTTPS source (plain HTTP only on loopback), no Range
-// header, since the whole object is read, and a positive size.
 func (digest SourceDigest) Validate() error {
 	parsed, err := url.Parse(digest.Source.URL)
 	if err != nil || parsed.Host == "" || parsed.User != nil || parsed.Fragment != "" {

@@ -9,10 +9,13 @@ import (
 )
 
 const (
-	clockWindowS   = 5
-	clockJumpMS    = 2000
+	clockWindowS = 5
+
+	clockJumpMS = 2000
+
 	playoutDelayMS = 200
-	audioBufferMS  = 2000
+
+	audioBufferMS = 2000
 )
 
 var opusSilence = []byte{0xf8, 0xff, 0xfe}
