@@ -20,13 +20,8 @@ type TaskOfferBatch struct {
 	Offers              []TaskOffer `json:"offers"`
 }
 
-// OfferKindSourceDigest marks an offer that hashes a whole source object. An offer
-// without a kind is a transfer offer.
 const OfferKindSourceDigest = "source_digest"
 
-// TaskOffer is one BeamCore task offer; offer_id is its only identity. A transfer
-// offer delivers one source range to every listed destination. A source_digest
-// offer hashes the whole source object and has no destinations.
 type TaskOffer struct {
 	OfferID      string             `json:"offer_id"`
 	Kind         string             `json:"kind,omitempty"`
@@ -35,8 +30,6 @@ type TaskOffer struct {
 	Digest       *OfferDigest       `json:"digest,omitempty"`
 }
 
-// OfferSource is a transfer offer's source range (ChunkSize) or a source_digest
-// offer's whole object (Size).
 type OfferSource struct {
 	URL       string            `json:"url"`
 	Headers   map[string]string `json:"headers,omitempty"`
@@ -45,13 +38,10 @@ type OfferSource struct {
 	Region    *string           `json:"region,omitempty"`
 }
 
-// OfferDigest names the digests a source_digest offer requests.
 type OfferDigest struct {
 	Algorithms []string `json:"algorithms"`
 }
 
-// OfferDestination is one TaskOfferDestination. Protocol defaults to presigned_put;
-// the authenticated protocols declare their method, digest, receipt and attempt budget.
 type OfferDestination struct {
 	URL          string                   `json:"url"`
 	Headers      map[string]string        `json:"headers,omitempty"`
@@ -70,26 +60,20 @@ func MultipartTransferResources() domain.Resources {
 	return domain.Resources{MemoryBytes: 4 << 20, BandwidthMbps: 1, Connections: 2, Streams: 2}
 }
 
-// BufferedTransferResources reserves one buffered range plus transport overhead.
 func BufferedTransferResources(chunkSize int64) domain.Resources {
 	resources := MultipartTransferResources()
 	resources.MemoryBytes = chunkSize + contracts.TransferBufferOverheadBytes
 	return resources
 }
 
-// AuthenticatedEvidence names the outputs an authenticated destination commits to.
 var AuthenticatedEvidence = []string{"sha1", "request_count", "provider_part_id"}
 
-// SourceDigestResources reserves one streaming source connection and its transport
-// overhead; the object itself is never buffered.
 func SourceDigestResources() domain.Resources {
 	return domain.Resources{MemoryBytes: contracts.TransferBufferOverheadBytes, BandwidthMbps: 1, Connections: 1, Streams: 1}
 }
 
-// SourceDigestEvidence names the outputs a source digest commits to.
 var SourceDigestEvidence = []string{"sha1", "sha256", "bytes"}
 
-// ToWorkload maps one offer to one worker workload by its kind.
 func ToWorkload(offer TaskOffer, assignmentTimeout time.Duration, receivedAt time.Time) (domain.Spec, error) {
 	if offer.OfferID == "" {
 		return domain.Spec{}, errors.New("BeamCore offer_id is required")
@@ -106,8 +90,6 @@ func ToWorkload(offer TaskOffer, assignmentTimeout time.Duration, receivedAt tim
 	return domain.Spec{}, fmt.Errorf("unsupported BeamCore offer kind %q", offer.Kind)
 }
 
-// transferWorkload maps a transfer offer. Several destinations become a fan-out
-// workload that reads the range once and uploads it to each destination.
 func transferWorkload(offer TaskOffer, assignmentTimeout time.Duration, receivedAt time.Time) (domain.Spec, error) {
 	if offer.Source.URL == "" || offer.Source.ChunkSize <= 0 || len(offer.Destinations) == 0 {
 		return domain.Spec{}, errors.New("BeamCore offer requires a source range and at least one destination")
@@ -159,7 +141,7 @@ func transferWorkload(offer TaskOffer, assignmentTimeout time.Duration, received
 		Payload:              payload,
 	}
 	if fanout || authenticated {
-		// The range is buffered once so every destination and retry reuses the same bytes.
+
 		spec.Resources = BufferedTransferResources(offer.Source.ChunkSize)
 	}
 	if fanout {
@@ -173,8 +155,6 @@ func transferWorkload(offer TaskOffer, assignmentTimeout time.Duration, received
 	return spec, nil
 }
 
-// sourceDigestWorkload maps a source_digest offer to one streaming whole-object read.
-// It carries no destination, so the worker never receives a destination credential.
 func sourceDigestWorkload(offer TaskOffer, assignmentTimeout time.Duration, receivedAt time.Time) (domain.Spec, error) {
 	if len(offer.Destinations) != 0 {
 		return domain.Spec{}, errors.New("BeamCore source_digest offer must not carry destinations")
@@ -203,8 +183,6 @@ func sourceDigestWorkload(offer TaskOffer, assignmentTimeout time.Duration, rece
 	}, nil
 }
 
-// requestsSourceDigestAlgorithms reports whether a digest requests exactly the
-// algorithms every source digest computes, in any order.
 func requestsSourceDigestAlgorithms(digest *OfferDigest) bool {
 	if digest == nil || len(digest.Algorithms) != len(contracts.SourceDigestAlgorithms) {
 		return false

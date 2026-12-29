@@ -1,0 +1,22 @@
+{
+	"contract": "member-host/v1",
+	"description": "The host refused the seat: trust_level_refused.",
+	"message_type": "seat_ack",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_ack",
+	"payload": {
+		"type": "seat_ack",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_h2",
+		"acked_message_id": "msg_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_client_1",
+		"accepted": false,
+		"error": {
+			"code": "trust_level_refused",
+			"detail": null
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -27,11 +27,13 @@ type audioEncoder struct {
 	input     tscodecs.Codec
 	audio     *sourceAudio
 	node      string
+	failed    func()
 
 	queue   chan audioChunk
 	dropped atomic.Int64
-	fed     atomic.Int64
-	done    chan struct{}
+
+	fed  atomic.Int64
+	done chan struct{}
 }
 
 type audioChunk struct {
@@ -44,7 +46,7 @@ const audioQueueChunks = 256
 var errEncoderStopped = errors.New("encoder stopped")
 
 func newAudioEncoder(ctx context.Context, config broadcast.TranscodeConfig, rendition mc.AudioRendition, source *mpegts.Track,
-	audio *sourceAudio, node string) *audioEncoder {
+	audio *sourceAudio, node string, failed func()) *audioEncoder {
 	var input tscodecs.Codec
 	switch codec := source.Codec.(type) {
 	case *tscodecs.MPEG4Audio:
@@ -58,7 +60,7 @@ func newAudioEncoder(ctx context.Context, config broadcast.TranscodeConfig, rend
 	default:
 		input = &tscodecs.MPEG1Audio{}
 	}
-	encoder := &audioEncoder{config: config, rendition: rendition, input: input, audio: audio, node: node,
+	encoder := &audioEncoder{config: config, rendition: rendition, input: input, audio: audio, node: node, failed: failed,
 		queue: make(chan audioChunk, audioQueueChunks), done: make(chan struct{})}
 	go encoder.run(ctx)
 	return encoder
@@ -87,6 +89,9 @@ func (e *audioEncoder) run(ctx context.Context) {
 		e.audio.setSource(false)
 		if errors.Is(err, errEncoderStopped) || ctx.Err() != nil {
 			return
+		}
+		if e.failed != nil {
+			e.failed()
 		}
 		if time.Since(started) > time.Minute {
 			backoff = time.Second
@@ -132,6 +137,7 @@ func (e *audioEncoder) session(ctx context.Context) error {
 	track := &mpegts.Track{PID: 0x100, Codec: e.input}
 	writer := &mpegts.Writer{W: process.stdin, Tracks: []*mpegts.Track{track}}
 	readDone := make(chan error, 1)
+
 	fail := func(err error) error {
 		if stopErr := process.stop(); stopErr != nil {
 			return fmt.Errorf("%w (%s)", err, lastLines(stopErr.Error(), 20))

@@ -21,6 +21,78 @@ func singleDestinationOffer() TaskOffer {
 	}
 }
 
+func TestToWorkloadMapsSingleDestinationOffer(t *testing.T) {
+	now := time.Now()
+	spec, err := ToWorkload(singleDestinationOffer(), 20*time.Second, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if spec.WorkloadID != "offer-1" || spec.AttemptID != "offer-1" || spec.Source.Reference != "offer-1" {
+		t.Fatalf("offer identity was not preserved: %+v", spec)
+	}
+	var payload contracts.MultipartTransfer
+	if err := json.Unmarshal(spec.Payload, &payload); err != nil {
+		t.Fatal(err)
+	}
+	part := payload.Parts[0]
+	if payload.Fanout || len(payload.Parts) != 1 || part.SourceRange || part.Length != 8 || part.Destination.Method != "PUT" ||
+		part.Source.Headers["Range"] != "bytes=8-15" || part.Destination.Headers["x-dest"] != "two" || !part.ETagRequired {
+		t.Fatalf("unexpected single-destination part: %+v", payload)
+	}
+	if !spec.Lease.OfferExpiresAt.Equal(now.Add(20*time.Second)) || !spec.Lease.AssignmentExpiresAt.Equal(now.Add(20*time.Second)) ||
+		len(spec.Evidence.Commitments) != 2 {
+		t.Fatalf("unexpected lease/evidence: %+v %+v", spec.Lease, spec.Evidence)
+	}
+	if len(spec.RequiredCapabilities) != 1 || spec.RequiredCapabilities[0] != contracts.TransferMultipartCapability {
+		t.Fatalf("single destination must not require fan-out: %+v", spec.RequiredCapabilities)
+	}
+	for _, removed := range []string{"transfer_id", "task_id", "source_group", "offer_id"} {
+		if strings.Contains(string(spec.Payload), removed) {
+			t.Fatalf("worker payload must not carry %s: %s", removed, spec.Payload)
+		}
+	}
+}
+
+func TestToWorkloadMapsSeveralDestinationsToOneFanoutWorkload(t *testing.T) {
+	offer := singleDestinationOffer()
+	offer.Destinations = append(offer.Destinations, OfferDestination{URL: "https://bucket.test/second?X-Amz-Signature=sig"})
+	spec, err := ToWorkload(offer, time.Minute, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload contracts.MultipartTransfer
+	if err := json.Unmarshal(spec.Payload, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if !payload.Fanout || len(payload.Parts) != 2 || payload.Parts[1].Index != 1 || payload.Parts[1].ETagRequired ||
+		payload.Parts[1].Source.Headers["Range"] != "bytes=8-15" {
+		t.Fatalf("destinations did not become ordered fan-out parts: %+v", payload)
+	}
+	if len(spec.RequiredCapabilities) != 2 || spec.RequiredCapabilities[1] != contracts.TransferMultipartFanoutCapability ||
+		spec.Resources.MemoryBytes != 8+(4<<20) || spec.Resources.Connections != 3 {
+		t.Fatalf("fan-out workload has unexpected requirements: %+v %+v", spec.RequiredCapabilities, spec.Resources)
+	}
+}
+
+func TestToWorkloadRejectsIncompleteOffers(t *testing.T) {
+	for name, mutate := range map[string]func(*TaskOffer){
+		"offer id":        func(offer *TaskOffer) { offer.OfferID = "" },
+		"source url":      func(offer *TaskOffer) { offer.Source.URL = "" },
+		"chunk size":      func(offer *TaskOffer) { offer.Source.ChunkSize = 0 },
+		"destinations":    func(offer *TaskOffer) { offer.Destinations = nil },
+		"destination url": func(offer *TaskOffer) { offer.Destinations[0].URL = "" },
+	} {
+		offer := singleDestinationOffer()
+		mutate(&offer)
+		if _, err := ToWorkload(offer, time.Minute, time.Now()); err == nil {
+			t.Fatalf("offer without %s was accepted", name)
+		}
+	}
+	if _, err := ToWorkload(singleDestinationOffer(), 0, time.Now()); err == nil {
+		t.Fatal("offer batch without assignment timeout was accepted")
+	}
+}
+
 func boxPartOffer() TaskOffer {
 	return TaskOffer{
 		OfferID: "offer-box",
@@ -38,13 +110,9 @@ func boxPartOffer() TaskOffer {
 }
 
 func TestToWorkloadMapsAuthenticatedBoxPart(t *testing.T) {
-	now := time.Now()
-	spec, err := ToWorkload(boxPartOffer(), time.Minute, now)
+	spec, err := ToWorkload(boxPartOffer(), time.Minute, time.Now())
 	if err != nil {
 		t.Fatal(err)
-	}
-	if !spec.Lease.OfferExpiresAt.Equal(now.Add(time.Minute)) || !spec.Lease.AssignmentExpiresAt.Equal(now.Add(time.Minute)) {
-		t.Fatalf("lease does not end at the Core deadline: %+v", spec.Lease)
 	}
 	var payload contracts.MultipartTransfer
 	if err := json.Unmarshal(spec.Payload, &payload); err != nil {
@@ -95,6 +163,7 @@ func TestToWorkloadKeepsPresignedMethodsAndRejectsUnknownProtocols(t *testing.T)
 	offer := singleDestinationOffer()
 	offer.Destinations[0].URL = "https://upload.example/part"
 	offer.Destinations[0].Protocol = contracts.UploadProtocolPresignedPut
+
 	offer.Destinations[0].Method = http.MethodPost
 	spec, err := ToWorkload(offer, time.Minute, time.Now())
 	if err != nil {
@@ -161,7 +230,7 @@ func TestToWorkloadMapsSourceDigestOffer(t *testing.T) {
 	if len(spec.RequiredCapabilities) != 1 || spec.RequiredCapabilities[0] != contracts.TransferSourceDigestCapability {
 		t.Fatalf("digest workload must require only its own capability: %+v", spec.RequiredCapabilities)
 	}
-	// A streaming digest reserves the same small footprint whatever the object size.
+
 	if spec.Resources != SourceDigestResources() || spec.Resources.MemoryBytes != contracts.TransferBufferOverheadBytes {
 		t.Fatalf("digest workload must not reserve the object: %+v", spec.Resources)
 	}
@@ -212,5 +281,21 @@ func TestToWorkloadRejectsInvalidSourceDigestOffers(t *testing.T) {
 	offer.Kind = "source_hash"
 	if _, err := ToWorkload(offer, time.Minute, time.Now()); err == nil || !strings.Contains(err.Error(), `unsupported BeamCore offer kind "source_hash"`) {
 		t.Fatalf("unknown offer kind was not rejected clearly: %v", err)
+	}
+}
+
+func TestTaskOfferDecodesStorageRegions(t *testing.T) {
+	var offer TaskOffer
+	encoded := `{"offer_id":"offer-1","source":{"url":"https://source.test/chunk","chunk_size":8,"region":"weur"},` +
+		`"destinations":[{"url":"https://bucket.test/a","region":"enam"},{"url":"https://bucket.test/b","region":null}]}`
+	if err := json.Unmarshal([]byte(encoded), &offer); err != nil {
+		t.Fatal(err)
+	}
+	if offer.Source.Region == nil || *offer.Source.Region != "weur" || offer.Destinations[0].Region == nil ||
+		*offer.Destinations[0].Region != "enam" || offer.Destinations[1].Region != nil {
+		t.Fatalf("offer regions were not decoded: %+v", offer)
+	}
+	if _, err := ToWorkload(offer, 20*time.Second, time.Now()); err != nil {
+		t.Fatalf("an offer with regions must map to a workload: %v", err)
 	}
 }

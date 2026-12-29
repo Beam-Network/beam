@@ -1,0 +1,34 @@
+{
+	"contract": "run-log/v1",
+	"description": "An agent seat kept none of the drawn frames (past the lane's retention): no export.",
+	"message_type": "stream.exported",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stream_exported_none",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_head",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_audit01"
+			},
+			"key_id": "agent_key_audit"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-13T12:00:10Z",
+		"kind": "stream.exported",
+		"payload": {
+			"seat_id": "seat_head",
+			"lane": "feed",
+			"to": "seat_stage_0",
+			"receipts": 413,
+			"frames": [],
+			"artifact": null
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -1,0 +1,125 @@
+{
+	"contract": "member-host/v1",
+	"description": "A room-member task seat of a member-provided interface whose default implementation is an OCI sandbox (item 106, E7): the member's agent runs its own bound program, or the default in beam-sandbox/v1; the validator is an OCI action too.",
+	"message_type": "seat_start",
+	"payload": {
+		"type": "seat_start",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_5",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_trainer_1",
+		"role": "trainer",
+		"lifetime": "task",
+		"backend": "room-members",
+		"holder": {
+			"kind": "room-member",
+			"member_id": "btr_member_miner01",
+			"agent_id": "agent_miner01"
+		},
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"epoch": 0,
+		"key_id": "agentkey_33333333333333333333333333333333",
+		"engine_key_id": "enginekey_1",
+		"object_channel_id": "btr_channel_run7f3a",
+		"permissions": [],
+		"slots": [
+			{
+				"slot": "train-candidate",
+				"package": "@beam/train-candidate",
+				"version": "1.0.0",
+				"artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"descriptor": {
+					"sandbox": {
+						"runtime": "member-provided",
+						"protocol": "member-impl/v1",
+						"interface_id": "beam.train-candidate/v1",
+						"default": {
+							"runtime": "oci",
+							"oci_image": "ghcr.io/beam/py-synthetic-train@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+							"command": [
+								"python3",
+								"/action/main.py"
+							]
+						},
+						"allow_default": true,
+						"validator": {
+							"package": "@beam/train-candidate-validator",
+							"version": "1.0.0",
+							"artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"inputs": [
+								"candidate"
+							],
+							"descriptor": {
+								"sandbox": {
+									"runtime": "wasi",
+									"fuel": 100000000
+								},
+								"timeout_seconds": 60,
+								"registry_artifact": {
+									"url": "https://registry.beam.example/v1/artifacts/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"media_type": "application/gzip",
+									"size_bytes": 2048
+								},
+								"manifest_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+							}
+						}
+					},
+					"timeout_seconds": 3600,
+					"registry_artifact": {
+						"url": "https://registry.beam.example/v1/artifacts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"media_type": "application/gzip",
+						"size_bytes": 4096
+					},
+					"manifest_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+				},
+				"consumes": [
+					{
+						"port": "repos",
+						"cardinality": "one",
+						"action_port": "repo",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "baseModel",
+						"cardinality": "one",
+						"action_port": "baseModel",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "standings",
+						"cardinality": "optional",
+						"action_port": "standings",
+						"kind": "artifact",
+						"format": "application/json"
+					}
+				],
+				"produces": [
+					{
+						"port": "candidate",
+						"optional": false,
+						"action_port": "candidate",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"config": {
+					"epochs": 1
+				}
+			}
+		],
+		"resources": {
+			"cpu_millis": 4000,
+			"memory_bytes": 8589934592,
+			"scratch_bytes": 21474836480
+		},
+		"session": null,
+		"install": [],
+		"log_after": 0,
+		"lease_expires_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

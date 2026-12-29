@@ -1,0 +1,65 @@
+{
+	"contract": "member-host/v1",
+	"description": "Item 162: agent_lab01 holds shards 0 and 1, agent_lab02 shard 2; their relay is on the log, so the fwd pair 1→2 (relay: allowed) is granted relay at the epoch, sent again with the relay's endpoint and agent_lab01's relay ticket.",
+	"message_type": "seat_streams",
+	"payload": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_relay_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1",
+		"epoch": 1,
+		"directory": {
+			"sha256": "31d5b5ccd00fe626a16711d86d3370b4914631edc7863c4c9b12e0b8c17c098a",
+			"size_bytes": 426,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/31d5b5ccd00fe626a16711d86d3370b4914631edc7863c4c9b12e0b8c17c098a?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": [
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "fwd",
+				"from_seat": "seat_stage_0",
+				"to_seat": "seat_stage_1",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "uQFnrvc+oRVE66lrrhRt1KMhaPFVd5ywe2DEX58E+Ic0MKUWZudxyvRdP8otBwdXgit6fyVibQ48otpBbtdnAQ=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "fwd",
+				"from_seat": "seat_stage_1",
+				"to_seat": "seat_stage_2",
+				"carrier": "relay",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "M5yRP5ytN1hWwGIK0ASwBaM7/Pmow4M8Mbmq8ip4I95ja4HvjbWlsQi+Z9xxJHWqQ5FK63S34KeWq8msJ/OxBw=="
+			}
+		],
+		"relays": [
+			{
+				"relay_id": "rl_2be0574ec30aae89b39b8267af865766",
+				"agent_id": "agent_lab02",
+				"runtime": {
+					"protocol": "run-relays/v1",
+					"base_url": "https://172.18.0.21:7443",
+					"tls_certificate_sha256": "d9ecdebe637f9cca45f0fd691ecb268d5933ec9feecb2ca89b423c0927f164f3",
+					"expires_at": "2026-11-15T12:00:00Z"
+				},
+				"ticket": {
+					"ticket_id": "rt-d88dad4d9d3bfb1fc1999e2069c5ab24",
+					"token": "I5HoZ0dy3NJ3tzriEGglgAnNVx5_Wy13LuPs2rDSYIY",
+					"expires_at": "2026-11-15T12:00:00Z"
+				}
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

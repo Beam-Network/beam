@@ -1,0 +1,21 @@
+{
+	"contract": "run-orch/v1",
+	"description": "The Beam Hub refused the run grant (item 195): grant_refused with its reason, no grant.",
+	"message_type": "models_grant_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.models_grant_ack",
+	"payload": {
+		"type": "models_grant_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "om_grant_1",
+		"accepted": false,
+		"error": {
+			"code": "grant_refused",
+			"detail": "access_revoked"
+		},
+		"seat_id": "seat_train_1",
+		"grant": null
+	},
+	"expect": {
+		"valid": true
+	}
+}

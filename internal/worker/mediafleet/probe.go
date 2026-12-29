@@ -182,6 +182,7 @@ func (l *probeLimiter) admit(source net.IP, size int64, now time.Time) (func(int
 			return nil, ProbeTrustedInterval - now.Sub(last)
 		}
 		if !seen && len(l.trustedLast) >= probeMaxGroups {
+
 			l.evictOldestTrusted()
 		}
 		l.trustedLast[key] = now

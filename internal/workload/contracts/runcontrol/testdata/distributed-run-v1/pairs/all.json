@@ -1,0 +1,112 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "all: every receiver, never the sender itself; a role to another and a role to itself.",
+	"directory": {
+		"seats": [
+			{
+				"seat_id": "a/0",
+				"role": "a",
+				"shard": null,
+				"groups": {}
+			},
+			{
+				"seat_id": "a/1",
+				"role": "a",
+				"shard": null,
+				"groups": {}
+			},
+			{
+				"seat_id": "a/2",
+				"role": "a",
+				"shard": null,
+				"groups": {}
+			},
+			{
+				"seat_id": "b/0",
+				"role": "b",
+				"shard": null,
+				"groups": {}
+			},
+			{
+				"seat_id": "b/1",
+				"role": "b",
+				"shard": null,
+				"groups": {}
+			}
+		],
+		"shards": {}
+	},
+	"streams": {
+		"ab": {
+			"from": "a",
+			"to": "b",
+			"pair": {
+				"all": true
+			}
+		},
+		"aa": {
+			"from": "a",
+			"to": "a",
+			"pair": {
+				"all": true
+			}
+		}
+	},
+	"expect": {
+		"pairs": {
+			"ab": [
+				[
+					"a/0",
+					"b/0"
+				],
+				[
+					"a/0",
+					"b/1"
+				],
+				[
+					"a/1",
+					"b/0"
+				],
+				[
+					"a/1",
+					"b/1"
+				],
+				[
+					"a/2",
+					"b/0"
+				],
+				[
+					"a/2",
+					"b/1"
+				]
+			],
+			"aa": [
+				[
+					"a/0",
+					"a/1"
+				],
+				[
+					"a/0",
+					"a/2"
+				],
+				[
+					"a/1",
+					"a/0"
+				],
+				[
+					"a/1",
+					"a/2"
+				],
+				[
+					"a/2",
+					"a/0"
+				],
+				[
+					"a/2",
+					"a/1"
+				]
+			]
+		},
+		"max_degree": 4
+	}
+}

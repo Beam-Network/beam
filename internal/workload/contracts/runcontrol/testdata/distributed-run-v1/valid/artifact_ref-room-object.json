@@ -1,0 +1,18 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "A room object publication.",
+	"message_type": "artifact_ref",
+	"payload": {
+		"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"size_bytes": 1048576,
+		"media_type": "application/octet-stream",
+		"location": {
+			"kind": "room-object",
+			"publication_id": "btr_pub_9",
+			"channel_id": "btr_channel_run01"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

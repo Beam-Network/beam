@@ -43,6 +43,7 @@ func GPUAvailable(config broadcast.TranscodeConfig) bool {
 		}
 		count := strings.Count(string(output), "GPU ")
 		gpuProbe.available = count > 0
+
 		gpuProbe.sessions = 8 * count
 	})
 	return gpuProbe.available

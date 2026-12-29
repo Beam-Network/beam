@@ -1,0 +1,261 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "shard next within whole-chain cohorts (2 chains each) and its reverse: the reverse swaps every pair and keeps directory order.",
+	"directory": {
+		"seats": [
+			{
+				"seat_id": "s/0",
+				"role": "s",
+				"shard": 0,
+				"groups": {
+					"cohort": "0"
+				}
+			},
+			{
+				"seat_id": "s/1",
+				"role": "s",
+				"shard": 1,
+				"groups": {
+					"cohort": "0"
+				}
+			},
+			{
+				"seat_id": "s/2",
+				"role": "s",
+				"shard": 2,
+				"groups": {
+					"cohort": "0"
+				}
+			},
+			{
+				"seat_id": "s/3",
+				"role": "s",
+				"shard": 0,
+				"groups": {
+					"cohort": "0"
+				}
+			},
+			{
+				"seat_id": "s/4",
+				"role": "s",
+				"shard": 1,
+				"groups": {
+					"cohort": "0"
+				}
+			},
+			{
+				"seat_id": "s/5",
+				"role": "s",
+				"shard": 2,
+				"groups": {
+					"cohort": "0"
+				}
+			},
+			{
+				"seat_id": "s/6",
+				"role": "s",
+				"shard": 0,
+				"groups": {
+					"cohort": "1"
+				}
+			},
+			{
+				"seat_id": "s/7",
+				"role": "s",
+				"shard": 1,
+				"groups": {
+					"cohort": "1"
+				}
+			},
+			{
+				"seat_id": "s/8",
+				"role": "s",
+				"shard": 2,
+				"groups": {
+					"cohort": "1"
+				}
+			},
+			{
+				"seat_id": "s/9",
+				"role": "s",
+				"shard": 0,
+				"groups": {
+					"cohort": "1"
+				}
+			},
+			{
+				"seat_id": "s/10",
+				"role": "s",
+				"shard": 1,
+				"groups": {
+					"cohort": "1"
+				}
+			},
+			{
+				"seat_id": "s/11",
+				"role": "s",
+				"shard": 2,
+				"groups": {
+					"cohort": "1"
+				}
+			}
+		],
+		"shards": {
+			"s": 3
+		}
+	},
+	"streams": {
+		"fwd": {
+			"from": "s",
+			"to": "s",
+			"pair": {
+				"shard": "next",
+				"within": "cohort"
+			}
+		},
+		"bwd": {
+			"from": "s",
+			"to": "s",
+			"pair": {
+				"reverse": "fwd"
+			}
+		}
+	},
+	"expect": {
+		"pairs": {
+			"fwd": [
+				[
+					"s/0",
+					"s/1"
+				],
+				[
+					"s/0",
+					"s/4"
+				],
+				[
+					"s/1",
+					"s/2"
+				],
+				[
+					"s/1",
+					"s/5"
+				],
+				[
+					"s/3",
+					"s/1"
+				],
+				[
+					"s/3",
+					"s/4"
+				],
+				[
+					"s/4",
+					"s/2"
+				],
+				[
+					"s/4",
+					"s/5"
+				],
+				[
+					"s/6",
+					"s/7"
+				],
+				[
+					"s/6",
+					"s/10"
+				],
+				[
+					"s/7",
+					"s/8"
+				],
+				[
+					"s/7",
+					"s/11"
+				],
+				[
+					"s/9",
+					"s/7"
+				],
+				[
+					"s/9",
+					"s/10"
+				],
+				[
+					"s/10",
+					"s/8"
+				],
+				[
+					"s/10",
+					"s/11"
+				]
+			],
+			"bwd": [
+				[
+					"s/1",
+					"s/0"
+				],
+				[
+					"s/1",
+					"s/3"
+				],
+				[
+					"s/2",
+					"s/1"
+				],
+				[
+					"s/2",
+					"s/4"
+				],
+				[
+					"s/4",
+					"s/0"
+				],
+				[
+					"s/4",
+					"s/3"
+				],
+				[
+					"s/5",
+					"s/1"
+				],
+				[
+					"s/5",
+					"s/4"
+				],
+				[
+					"s/7",
+					"s/6"
+				],
+				[
+					"s/7",
+					"s/9"
+				],
+				[
+					"s/8",
+					"s/7"
+				],
+				[
+					"s/8",
+					"s/10"
+				],
+				[
+					"s/10",
+					"s/6"
+				],
+				[
+					"s/10",
+					"s/9"
+				],
+				[
+					"s/11",
+					"s/7"
+				],
+				[
+					"s/11",
+					"s/10"
+				]
+			]
+		},
+		"max_degree": 4
+	}
+}

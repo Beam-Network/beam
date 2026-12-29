@@ -1,0 +1,33 @@
+{
+	"contract": "action-run/v1",
+	"description": "Two executions dispatched over WCP; one Worker went away.",
+	"message_type": "action_start_ack",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_start_ack",
+	"payload": {
+		"type": "action_start_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_start_1",
+		"accepted": true,
+		"error": null,
+		"run_id": "run_01HZY8K3QW",
+		"attempts": [
+			{
+				"attempt_id": "att_r0_1",
+				"dispatched": true
+			},
+			{
+				"attempt_id": "att_r1_1",
+				"dispatched": true
+			},
+			{
+				"attempt_id": "att_r2_1",
+				"dispatched": false,
+				"reason": "worker_unavailable",
+				"detail": "WCP session closed"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -1,0 +1,37 @@
+{
+	"contract": "action-run/v1",
+	"description": "A single CPU execution.",
+	"message_type": "action_offer",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_offer",
+	"payload": {
+		"type": "action_offer",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_off_2",
+		"run_id": "run_single_1",
+		"offer_id": "off_2",
+		"shape": "single",
+		"group_size": 1,
+		"placement": "external_workers",
+		"runtime": "wasi",
+		"trust_level": "verified",
+		"action_package_name": "@beam/synthetic-trainer",
+		"action_version": "1.4.0",
+		"artifact_sha256": "3b7e5c1d9a2f4e6b8c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
+		"resources": {
+			"memory_bytes": 1073741824,
+			"scratch_bytes": 2147483648
+		},
+		"offer_expires_at": "2026-10-29T13:00:15Z",
+		"executions": [
+			{
+				"rank": 0,
+				"execution_id": "run_single_1_r0",
+				"attempt_id": "att_s_2",
+				"attempt": 2
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -32,7 +32,8 @@ const (
 	RolePackage   = "package"
 	RoleShield    = "shield"
 	RoleEdge      = "edge"
-	RoleRecord    = "record"
+
+	RoleRecord = "record"
 )
 
 const (
@@ -105,11 +106,13 @@ type Topology struct {
 	Packaging       *TopologyPackaging `json:"packaging"`
 	Ingest          *TopologyIngest    `json:"ingest"`
 	View            *TopologyView      `json:"view"`
-	Usage           *UsageSettings     `json:"usage,omitempty"`
+
+	Usage *UsageSettings `json:"usage,omitempty"`
 }
 
 type UsageSettings struct {
-	SealKeys  []UsageSealKey    `json:"seal_keys"`
+	SealKeys []UsageSealKey `json:"seal_keys"`
+
 	GrantKeys []ReceiptGrantKey `json:"grant_keys"`
 	Receipts  UsageReceipts     `json:"receipts"`
 }
@@ -194,7 +197,8 @@ type VideoRendition struct {
 	Height      int64  `json:"height"`
 	FPSMax      int64  `json:"fps_max"`
 	BitrateBPS  int64  `json:"bitrate_bps"`
-	Passthrough bool   `json:"passthrough,omitempty"`
+
+	Passthrough bool `json:"passthrough,omitempty"`
 }
 
 type AudioRendition struct {
@@ -219,15 +223,17 @@ type TopologyPackaging struct {
 }
 
 type TopologyStreamKey struct {
-	KeyID   string `json:"key_id"`
-	SHA256  string `json:"sha256"`
-	Channel bool   `json:"channel,omitempty"`
+	KeyID  string `json:"key_id"`
+	SHA256 string `json:"sha256"`
+
+	Channel bool `json:"channel,omitempty"`
 }
 
 type TopologyIngest struct {
 	Protocols  []string            `json:"protocols"`
 	StreamKeys []TopologyStreamKey `json:"stream_keys"`
-	ChannelID  *string             `json:"channel_id,omitempty"`
+
+	ChannelID *string `json:"channel_id,omitempty"`
 }
 
 type TopologyIssue struct {
@@ -561,6 +567,7 @@ func (v *tv) validateTopology(value any) bool {
 	if counts[RolePackage] > 1 {
 		return v.fail("nodes", "at most one package node")
 	}
+
 	sframeVOD := delivery == DeliveryVOD && protection == "e2ee"
 	if sframeVOD && (ladder != nil || packaging != nil) {
 		return v.fail("ladder", "an SFrame recording has no ladder or packaging")
@@ -1173,7 +1180,8 @@ func integerize(value any) any {
 }
 
 const (
-	SourceRenditionID   = "source"
+	SourceRenditionID = "source"
+
 	SourceLadderKeyword = "source"
 )
 

@@ -1,0 +1,25 @@
+{
+	"contract": "action-run/v1",
+	"description": "One re-placed fan_out shard provisioned alone.",
+	"message_type": "action_provisioned",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_provisioned",
+	"payload": {
+		"type": "action_provisioned",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_prov_f2",
+		"run_id": "run_fan_1",
+		"offer_id": "off_f2",
+		"provisioned_at": "2026-10-29T13:00:05Z",
+		"members": [
+			{
+				"rank": 2,
+				"execution_id": "run_fan_1_r2",
+				"attempt_id": "att_f2_2",
+				"worker_id": "worker-cpu-0"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

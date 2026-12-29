@@ -33,7 +33,8 @@ type whipServer struct {
 
 	mu        sync.Mutex
 	resources map[string]*whipResource
-	limits    broadcast.RequestLimiter
+
+	limits broadcast.RequestLimiter
 }
 
 type whipResource struct {
@@ -106,9 +107,11 @@ func (s *whipServer) credential(request *http.Request, offer *sdp.SessionDescrip
 		}
 		entry, listed := s.role.findKey(digest)
 		if !listed {
+
 			return "", "", nil, nil, http.StatusUnauthorized, mc.ErrTokenRevoked
 		}
 		if entry.Channel {
+
 			return "", "", nil, nil, http.StatusUnauthorized, mc.ErrGrantRequired
 		}
 		return entry.KeyID, digest, nil, nil, 0, ""
@@ -122,6 +125,7 @@ func (s *whipServer) credential(request *http.Request, offer *sdp.SessionDescrip
 		return "", "", nil, nil, http.StatusUnauthorized, code
 	}
 	if len(offer.MediaDescriptions) == 0 {
+
 		if err := mc.AuthorizeToken(claims, mc.RolePublish, ""); err != nil {
 			return "", "", nil, nil, http.StatusForbidden, mc.TokenErrorCode(err)
 		}
@@ -146,6 +150,7 @@ func (s *whipServer) ice(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 	now := time.Now()
+
 	if !s.limits.Allow("ip:"+ratelimit.ClientIP(request), now) {
 		broadcast.WriteRateLimited(response)
 		return
@@ -219,6 +224,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 	}
 	var grantKey mc.TopologyStreamKey
 	if granted {
+
 		key, status, code := s.spendGrant(grant)
 		if status != 0 {
 			if status == http.StatusTooManyRequests {
@@ -248,6 +254,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 	var nonce, identity *string
 	verifiedMS := s.role.env.Usage.Reporter().NowMS()
 	if granted {
+
 		keyID, keySHA = grantKey.KeyID, grantKey.SHA256
 	} else {
 		var status int
@@ -265,6 +272,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 		return
 	}
 	resource := &whipResource{id: "w_" + randomResourceID(), pc: pc}
+
 	attached := make(chan *Publisher, 1)
 	var ssrcMu sync.Mutex
 	var videoSSRC webrtc.SSRC
@@ -340,6 +348,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 		broadcast.WriteError(response, http.StatusBadRequest, "invalid_request", "")
 		return
 	}
+
 	var tracks []TrackInfo
 	var accepted sdp.SessionDescription
 	if err := accepted.UnmarshalString(pc.LocalDescription().SDP); err == nil {
@@ -367,6 +376,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 	ladder := s.role.node.Topology().Ladder
 	source := mc.IsSourceLadder(ladder)
 	if source {
+
 		if refusal := whipSourceRefusal(&parsed, &accepted); refusal != "" {
 			end(nil)
 			broadcast.WriteError(response, http.StatusUnsupportedMediaType, "codec_not_allowed", "source ladder: "+refusal)
@@ -385,6 +395,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 	publisher.meter.FollowICE(pc, nil)
 	attached <- publisher
 	if !attachedNow {
+
 		end(nil)
 		broadcast.WriteError(response, http.StatusUnauthorized, mc.ErrTokenRevoked, "")
 		return
@@ -393,6 +404,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 	s.resources[resource.id] = resource
 	s.mu.Unlock()
 	if source {
+
 		go func() {
 			ticker := time.NewTicker(time.Duration(ladder.GOPMS) * time.Millisecond)
 			defer ticker.Stop()
@@ -413,6 +425,7 @@ func (s *whipServer) create(response http.ResponseWriter, request *http.Request)
 			}
 		}()
 	}
+
 	go func() {
 		time.Sleep(30 * time.Second)
 		if pc.ConnectionState() != webrtc.PeerConnectionStateConnected {
@@ -475,6 +488,7 @@ func (s *whipServer) spendGrant(grant string) (mc.TopologyStreamKey, int, string
 	case mc.ErrTokenRoleForbidden, mc.ErrTokenTrackForbidden:
 		return mc.TopologyStreamKey{}, http.StatusForbidden, code
 	case "":
+
 		return mc.TopologyStreamKey{}, http.StatusUnauthorized, mc.ErrGrantInvalid
 	default:
 		return mc.TopologyStreamKey{}, http.StatusUnauthorized, code

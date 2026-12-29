@@ -1,0 +1,93 @@
+{
+	"contract": "member-host/v1",
+	"description": "A member-provided slot without a default implementation: no code, no download; only members with a local binding run it.",
+	"message_type": "seat_start",
+	"payload": {
+		"type": "seat_start",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_5",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_trainer_1",
+		"role": "trainer",
+		"lifetime": "task",
+		"backend": "room-members",
+		"holder": {
+			"kind": "room-member",
+			"member_id": "btr_member_miner01",
+			"agent_id": "agent_miner01"
+		},
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"epoch": 0,
+		"key_id": "agentkey_33333333333333333333333333333333",
+		"engine_key_id": "enginekey_1",
+		"object_channel_id": "btr_channel_run7f3a",
+		"permissions": [],
+		"slots": [
+			{
+				"slot": "train-candidate",
+				"package": "@beam/train-candidate",
+				"version": "1.0.0",
+				"artifact_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+				"descriptor": {
+					"sandbox": {
+						"runtime": "member-provided",
+						"protocol": "member-impl/v1",
+						"interface_id": "beam.train-candidate/v1",
+						"default": null,
+						"allow_default": false,
+						"validator": null
+					},
+					"timeout_seconds": 3600,
+					"manifest_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+				},
+				"consumes": [
+					{
+						"port": "repos",
+						"cardinality": "one",
+						"action_port": "repo",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "baseModel",
+						"cardinality": "one",
+						"action_port": "baseModel",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "standings",
+						"cardinality": "optional",
+						"action_port": "standings",
+						"kind": "artifact",
+						"format": "application/json"
+					}
+				],
+				"produces": [
+					{
+						"port": "candidate",
+						"optional": false,
+						"action_port": "candidate",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"config": {
+					"epochs": 1
+				}
+			}
+		],
+		"resources": {
+			"cpu_millis": 4000,
+			"memory_bytes": 8589934592,
+			"scratch_bytes": 21474836480
+		},
+		"session": null,
+		"install": [],
+		"log_after": 0,
+		"lease_expires_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

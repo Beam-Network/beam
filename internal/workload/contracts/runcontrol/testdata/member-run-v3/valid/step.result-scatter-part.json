@@ -1,0 +1,30 @@
+{
+	"contract": "member-run/v3",
+	"description": "The result of scatter part 2 of 4 of an occurrence (C3): it echoes the part of the step.open it answers, so a seat running several parts of one occurrence reports each apart.",
+	"message_type": "step.result",
+	"direction": "program",
+	"payload": {
+		"type": "step.result",
+		"phase": "round",
+		"round": 3,
+		"step_id": "score-shards",
+		"outputs": [
+			{
+				"port": "scores",
+				"path": "out/scores-3-2.json"
+			}
+		],
+		"metrics": {
+			"accuracy": 0.91
+		},
+		"units": 0,
+		"base_version": 2,
+		"part": {
+			"index": 2,
+			"count": 4
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

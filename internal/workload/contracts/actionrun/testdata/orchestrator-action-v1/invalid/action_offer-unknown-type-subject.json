@@ -1,0 +1,61 @@
+{
+	"contract": "action-run/v1",
+	"description": "Unknown message types are not action-run/v1 subjects.",
+	"message_type": "action_offer",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_offer_v2",
+	"payload": {
+		"type": "action_offer",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_off_1",
+		"run_id": "run_01HZY8K3QW",
+		"offer_id": "off_1",
+		"shape": "group",
+		"group_size": 3,
+		"placement": "external_workers",
+		"runtime": "oci",
+		"trust_level": "external",
+		"action_package_name": "@beam/synthetic-trainer",
+		"action_version": "1.4.0",
+		"artifact_sha256": "3b7e5c1d9a2f4e6b8c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
+		"resources": {
+			"cpu_millis": 8000,
+			"memory_bytes": 34359738368,
+			"scratch_bytes": 107374182400,
+			"shm_bytes": 8589934592,
+			"gpu": {
+				"count": 1,
+				"models": [
+					"NVIDIA A100 80GB",
+					"NVIDIA H100 80GB"
+				],
+				"min_vram_bytes": 85899345920
+			}
+		},
+		"offer_expires_at": "2026-10-29T13:00:15Z",
+		"executions": [
+			{
+				"rank": 0,
+				"execution_id": "run_01HZY8K3QW_r0",
+				"attempt_id": "att_r0_1",
+				"attempt": 1
+			},
+			{
+				"rank": 1,
+				"execution_id": "run_01HZY8K3QW_r1",
+				"attempt_id": "att_r1_1",
+				"attempt": 1
+			},
+			{
+				"rank": 2,
+				"execution_id": "run_01HZY8K3QW_r2",
+				"attempt_id": "att_r2_1",
+				"attempt": 1
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "bad_subject",
+		"path": ""
+	}
+}

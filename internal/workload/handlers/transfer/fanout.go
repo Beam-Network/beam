@@ -51,8 +51,6 @@ func validateFanout(transfer contracts.MultipartTransfer, spec domain.Spec) erro
 	return nil
 }
 
-// The buffer belongs to a logical range, never to a destination. A slow or
-// retrying destination holds this one buffer while other bounded slots advance.
 func (h *Handler) executeFanout(ctx context.Context, transfer contracts.MultipartTransfer) (domain.Result, error) {
 	var resumed contracts.FanoutCheckpoint
 	if _, ok, err := workloadcheckpoint.Current(ctx, contracts.FanoutCheckpointSchema, &resumed); err != nil {
@@ -61,8 +59,7 @@ func (h *Handler) executeFanout(ctx context.Context, transfer contracts.Multipar
 		result := domain.Result{BytesProcessed: resumed.Bytes, Outputs: resumed.Outputs}
 		for _, part := range transfer.Parts {
 			if resumed.Outputs[fmt.Sprintf("part.%d.state", part.Index)] != "completed" {
-				// The old buffer is gone. Return proven deliveries and let Runtime
-				// assign only missing cells under a new fenced attempt.
+
 				return result, errors.New("fanout_worker_restarted")
 			}
 		}

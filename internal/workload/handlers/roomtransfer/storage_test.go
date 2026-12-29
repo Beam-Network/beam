@@ -198,14 +198,14 @@ func TestPendingAgentsDoNotBlockStorageAndCoalescedReceiptsComplete(t *testing.T
 	checkpoints := newLaneCheckpoints(ctx, transfer.SchemaVersion, resume)
 	defer checkpoints.close()
 	go func() {
-		done <- handler.deliverChunk(ctx, "worker", active, current, 0, &resume, checkpoints)
+		done <- handler.deliverChunk(ctx, "worker", active, current, 0, &resume, routeWait{}, checkpoints)
 	}()
 	select {
 	case <-stored:
 	case <-ctx.Done():
 		t.Fatal("pending agents blocked the storage upload")
 	}
-	// All nine acknowledgements use one coalesced notification, as a burst does.
+
 	active.mu.Lock()
 	for _, target := range transfer.Targets[:9] {
 		current.targets[target.MemberID] = contracts.TargetRangeReceipt{TargetMemberID: target.MemberID}

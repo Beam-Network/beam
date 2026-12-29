@@ -1,0 +1,41 @@
+{
+	"contract": "action-run/v1",
+	"description": "Unknown fields are rejected.",
+	"message_type": "action_heartbeat",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_heartbeat",
+	"payload": {
+		"type": "action_heartbeat",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_hb_40",
+		"sent_at": "2026-10-29T14:00:00Z",
+		"attempts": [
+			{
+				"run_id": "run_01HZY8K3QW",
+				"attempt_id": "att_r0_1",
+				"worker_id": "worker-gpu-0",
+				"status": "running",
+				"worker_seen_at": "2026-10-29T13:59:58Z"
+			},
+			{
+				"run_id": "run_01HZY8K3QW",
+				"attempt_id": "att_r1_1",
+				"worker_id": "worker-gpu-1",
+				"status": "running",
+				"worker_seen_at": "2026-10-29T13:59:58Z"
+			},
+			{
+				"run_id": "run_01HZY8K3QW",
+				"attempt_id": "att_r2_1",
+				"worker_id": "worker-gpu-2",
+				"status": "running",
+				"worker_seen_at": "2026-10-29T13:59:58Z"
+			}
+		],
+		"lease_seconds": 120
+	},
+	"expect": {
+		"valid": false,
+		"error": "unknown_field",
+		"path": "lease_seconds"
+	}
+}

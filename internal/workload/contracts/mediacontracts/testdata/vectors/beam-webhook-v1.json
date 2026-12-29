@@ -1,0 +1,135 @@
+{
+  "description": "Media API webhook signatures (Standard Webhooks, symmetric v1). Valid: SignWebhook(secret, id, timestamp, body) = signature, and verifying signature_header at now succeeds; the body is a webhook body of section 9.6 whose id is the message id and whose data matches its type (webhookBodySchema, Go WebhookEvent + ValidateWebhookData, the Python verify_media_webhook), including the S63/S65 deliveries participant.joined with kind bot and participant.updated (kind always written, activities the whole set, [] once cleared). Invalid: verification fails with expect (signature, timestamp, secret).",
+  "invalid": [
+    {
+      "name": "body-changed",
+      "description": "One byte of the body changed.",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-43\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature_header": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761600,
+      "expect": "signature"
+    },
+    {
+      "name": "id-changed",
+      "description": "Another message id.",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2xx",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature_header": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761600,
+      "expect": "signature"
+    },
+    {
+      "name": "old-secret-only",
+      "description": "Only the rotated-out secret signed.",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature_header": "v1,qbo9IYl3+bAXpsKlQKq0FZTuBeKs6Sif/FE8yEiU8+w=",
+      "now": 1798761600,
+      "expect": "signature"
+    },
+    {
+      "name": "too-old",
+      "description": "301 s after the timestamp.",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature_header": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761901,
+      "expect": "timestamp"
+    },
+    {
+      "name": "future",
+      "description": "301 s before the timestamp.",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature_header": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761299,
+      "expect": "timestamp"
+    },
+    {
+      "name": "timestamp-not-integer",
+      "description": "Timestamp with a leading zero.",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "01798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature_header": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761600,
+      "expect": "timestamp"
+    },
+    {
+      "name": "secret-prefix",
+      "description": "Secret without whsec_.",
+      "secret": "mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature_header": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761600,
+      "expect": "secret"
+    }
+  ],
+  "schema": "standard-webhooks/v1",
+  "valid": [
+    {
+      "name": "single-secret",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "signature_header": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761600
+    },
+    {
+      "name": "rotation-two-signatures",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2x",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2x\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"node_id\":\"sfu-1\"}}",
+      "signature": "v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "signature_header": "v1,qbo9IYl3+bAXpsKlQKq0FZTuBeKs6Sif/FE8yEiU8+w= v1,Zs5Wz7GEpXQGlex0uYejMw6s3ChkpaXVmAyvltgxKdM=",
+      "now": 1798761900
+    },
+    {
+      "name": "participant-joined-bot",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2y",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2y\",\"type\":\"participant.joined\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_8\",\"identity\":\"bot-notes\",\"role\":\"subscribe\",\"node_id\":\"sfu-1\",\"kind\":\"bot\"}}",
+      "signature": "v1,PIyNSM8g3GuGhQwCIWHI3ON0lM7SB1lVKHMN48T+ggk=",
+      "signature_header": "v1,PIyNSM8g3GuGhQwCIWHI3ON0lM7SB1lVKHMN48T+ggk=",
+      "now": 1798761600
+    },
+    {
+      "name": "participant-updated-bot",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w2z",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w2z\",\"type\":\"participant.updated\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_8\",\"identity\":\"bot-notes\",\"role\":\"subscribe\",\"kind\":\"bot\",\"activities\":[\"recording\",\"transcribing\"]}}",
+      "signature": "v1,Pj2O6nYEckjmIAcF9A0Qd2ddtfePlN7sSyHsirNdBCw=",
+      "signature_header": "v1,Pj2O6nYEckjmIAcF9A0Qd2ddtfePlN7sSyHsirNdBCw=",
+      "now": 1798761600
+    },
+    {
+      "name": "participant-updated-human-cleared",
+      "secret": "whsec_mGwJ96AVFwQHM8xyYs4SE79k6NYKyesqfiCOT7XkmmM=",
+      "id": "evt_01hz8k3m4n5p6q7r8s9t0v1w30",
+      "timestamp": "1798761600",
+      "body": "{\"id\":\"evt_01hz8k3m4n5p6q7r8s9t0v1w30\",\"type\":\"participant.updated\",\"created_at\":\"2027-01-01T00:00:00Z\",\"project_id\":\"mprj_test0000000000000000000000\",\"data\":{\"session_id\":\"msn_test0000000000000000000000\",\"participant_id\":\"p_7\",\"identity\":\"user-42\",\"role\":\"publish\",\"kind\":\"human\",\"activities\":[]}}",
+      "signature": "v1,f3rDfhJus/TR+d7s4yYOrhNYWH1F9EK05RgJcY5lrls=",
+      "signature_header": "v1,f3rDfhJus/TR+d7s4yYOrhNYWH1F9EK05RgJcY5lrls=",
+      "now": 1798761600
+    }
+  ]
+}

@@ -47,6 +47,7 @@ func insertInitMaps(body []byte, marks []initMark) []byte {
 		if len(trimmed) == 0 || trimmed[0] == '#' {
 			continue
 		}
+
 		next := segment + 1
 		segment++
 		if next < len(marks) {

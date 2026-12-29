@@ -1,0 +1,14 @@
+{
+	"contract": "member-run/v3",
+	"description": "A version installed.",
+	"message_type": "version.installed",
+	"direction": "program",
+	"payload": {
+		"type": "version.installed",
+		"object": "model",
+		"version": 12
+	},
+	"expect": {
+		"valid": true
+	}
+}

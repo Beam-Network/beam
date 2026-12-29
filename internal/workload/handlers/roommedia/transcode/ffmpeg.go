@@ -17,10 +17,12 @@ import (
 )
 
 type inputPlan struct {
-	format      string
-	hasVideo    bool
+	format   string
+	hasVideo bool
+
 	audioInputs int
-	compose     *composePlan
+
+	compose *composePlan
 }
 
 type encoderPlan struct {
@@ -52,6 +54,7 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 	args := []string{"-hide_banner", "-nostats", "-loglevel", "error",
 		"-fflags", "+genpts+discardcorrupt", "-analyzeduration", "3000000", "-probesize", "5000000"}
 	if input.compose != nil {
+
 		args = append(args, "-reinit_filter", "0")
 	}
 	args = append(args, "-f", input.format, "-i", "pipe:0")
@@ -61,6 +64,7 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 	for _, rendition := range ladder.Video {
 		maxWidth, maxHeight = max(maxWidth, rendition.Width), max(maxHeight, rendition.Height)
 	}
+
 	if !input.hasVideo && len(ladder.Video) > 0 {
 		args = append(args, "-re", "-f", "lavfi", "-i", fmt.Sprintf("color=c=black:s=%dx%d:r=30", maxWidth, maxHeight))
 		videoSource = fmt.Sprintf("[%d:v:0]", nextInput)
@@ -84,6 +88,7 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 		}
 		graph = append(graph, fmt.Sprintf("%ssplit=%d%s", videoSource, len(labels), strings.Join(labels, "")))
 		for i, rendition := range ladder.Video {
+
 			constantRate := ""
 			if kvazaar(rendition, plan.gpu[i]) {
 				constantRate = fmt.Sprintf("fps=%d,", rendition.FPSMax)
@@ -93,6 +98,7 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 				i, constantRate, rendition.Width, rendition.Height, rendition.Width, rendition.Height, i))
 		}
 	}
+
 	var audioLabels []string
 	for i := range ladder.Audio {
 		audioLabels = append(audioLabels, fmt.Sprintf("[a%d]", i))
@@ -166,6 +172,7 @@ func ffmpegArgs(ladder *mc.TranscodeLadder, input inputPlan, plan encoderPlan) [
 const composeFPS = 30
 
 func composeGraph(compose composePlan) ([]string, string) {
+
 	still := func(input, crop, output string) string {
 		return fmt.Sprintf("%s%sloop=loop=-1:size=1:start=0,setpts=N/(%d*TB),setsar=1,format=yuv420p%s", input, crop, composeFPS, output)
 	}
@@ -211,10 +218,11 @@ func composeGraph(compose composePlan) ([]string, string) {
 }
 
 type process struct {
-	cmd       *exec.Cmd
-	stdin     io.WriteCloser
-	stdout    io.ReadCloser
-	stderr    *tailBuffer
+	cmd    *exec.Cmd
+	stdin  io.WriteCloser
+	stdout io.ReadCloser
+	stderr *tailBuffer
+
 	remove    func() error
 	removeErr error
 }

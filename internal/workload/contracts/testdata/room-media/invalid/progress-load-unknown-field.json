@@ -1,0 +1,56 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_progress",
+  "description": "A node load with an unknown field.",
+  "payload": {
+    "type": "room_workload_progress",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_sfu-1",
+    "unit_id": "mwl_sfu-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "worker_id": "worker-sfu-1",
+    "progress_id": "progress-1",
+    "reported_at": "2027-01-01T00:00:10Z",
+    "details": {
+      "sequence": 1,
+      "packets": 1200,
+      "bytes": 960000,
+      "dropped": 0,
+      "tracks": [],
+      "runtime": {
+        "schema_version": "media-node-runtime/v1",
+        "capability": "room.media.sfu.v2",
+        "node_id": "sfu-1",
+        "worker_id": "worker-sfu-1",
+        "node_key": "okFyznCxHJl5oLRpPCLuqoohRr6hO__P75nfKN32fNE",
+        "endpoints": [
+          {
+            "kind": "whip",
+            "url": "https://worker-sfu-1.edge.example.net/v1/rtc/msn_test0000000000000000000000/whip"
+          },
+          {
+            "kind": "whep",
+            "url": "https://worker-sfu-1.edge.example.net/v1/rtc/msn_test0000000000000000000000/whep"
+          }
+        ],
+        "hostname": "worker-sfu-1.edge.example.net",
+        "tls_certificate_sha256": null,
+        "expires_at": "2027-01-01T01:00:00Z"
+      },
+      "load": {
+        "publishers": 3,
+        "subscribers": 9,
+        "ingress_bps": 7500000,
+        "egress_bps": 21000000,
+        "cpu_ratio": 0.18,
+        "gpu_ratio": 0.5
+      }
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "details.load"
+  }
+}

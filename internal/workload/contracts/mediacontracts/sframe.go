@@ -12,19 +12,22 @@ import (
 )
 
 const (
-	SFrameScheme           = "beam-sframe-v1"
-	SFrameCipherSuite      = 0x0004
-	SFrameKeyBytes         = 16
-	SFrameNonceBytes       = 12
-	SFrameTagBytes         = 16
-	SFrameHashBytes        = 32
-	SFrameEpochBits        = 8
-	SFrameSenderIndexBits  = 16
-	SFrameInstanceBits     = 24
-	SFrameSenderSlotBits   = 16
-	SFrameReplayWindow     = 1024
+	SFrameScheme          = "beam-sframe-v1"
+	SFrameCipherSuite     = 0x0004
+	SFrameKeyBytes        = 16
+	SFrameNonceBytes      = 12
+	SFrameTagBytes        = 16
+	SFrameHashBytes       = 32
+	SFrameEpochBits       = 8
+	SFrameSenderIndexBits = 16
+	SFrameInstanceBits    = 24
+	SFrameSenderSlotBits  = 16
+
+	SFrameReplayWindow = 1024
+
 	SFrameMLSExporterLabel = "SFrame 1.0 Base Key"
-	SFrameCustomerKeySalt  = "beam-sframe-v1 customer key"
+
+	SFrameCustomerKeySalt = "beam-sframe-v1 customer key"
 )
 
 var (
@@ -364,9 +367,10 @@ func (sender *SFrameSender) Protect(epoch uint64, baseKey, frame []byte) ([]byte
 }
 
 type replayWindow struct {
-	highest  uint64
-	seen     map[uint64]bool
-	started  bool
+	highest uint64
+	seen    map[uint64]bool
+	started bool
+
 	floor    uint64
 	hasFloor bool
 }
@@ -547,6 +551,7 @@ func (receiver *SFrameReceiver) Unprotect(protected []byte) ([]byte, uint64, uin
 	if state != nil && hmac.Equal(state.baseKey, epoch.baseKey) {
 		aead, salt = state.aead, state.salt
 	} else {
+
 		key, derivedSalt := DeriveSFrameKeySalt(kid, epoch.baseKey)
 		if aead, err = sframeAEAD(key); err != nil {
 			return nil, kid, ctr, err

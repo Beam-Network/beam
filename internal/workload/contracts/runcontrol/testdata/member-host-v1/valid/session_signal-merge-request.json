@@ -1,0 +1,118 @@
+{
+	"contract": "member-host/v1",
+	"description": "A session merge on an org agent: the admitted contributions staged from their Workers, the version delivered to an evaluator through the room and to the learners by a TR transfer.",
+	"message_type": "session_signal",
+	"payload": {
+		"type": "session_signal",
+		"schema_version": "member-host/v1",
+		"message_id": "ss_merge_12",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"epoch": 4,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_holder",
+			"backend": "org-agents"
+		},
+		"frame": {
+			"type": "merge.request",
+			"phase": "round",
+			"round": 12,
+			"step_id": "sync-model",
+			"object": "model",
+			"base_version": 11,
+			"closed_sequence": 418,
+			"version": 12,
+			"contributions": [
+				{
+					"contribution_sequence": 401,
+					"seat_id": "seat_learner_1",
+					"path": "inputs/5555555555555555555555555555555555555555555555555555555555555555",
+					"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+					"base_version": 11,
+					"units": 8,
+					"weight": 1.0
+				},
+				{
+					"contribution_sequence": 405,
+					"item": 2,
+					"seat_id": "seat_learner_7",
+					"path": "inputs/6666666666666666666666666666666666666666666666666666666666666666",
+					"sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+					"base_version": 10,
+					"units": 8,
+					"weight": 0.5
+				}
+			],
+			"output_path": "outputs/sync-model-12/model"
+		},
+		"artifacts": [
+			{
+				"path": "inputs/5555555555555555555555555555555555555555555555555555555555555555",
+				"artifact": {
+					"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+					"size_bytes": 1048576,
+					"media_type": "application/octet-stream",
+					"location": {
+						"kind": "seat-workspace",
+						"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+						"attempt_id": "att_1",
+						"path": "artifacts/5555555555555555555555555555555555555555555555555555555555555555"
+					}
+				}
+			},
+			{
+				"path": "inputs/6666666666666666666666666666666666666666666666666666666666666666",
+				"artifact": {
+					"sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+					"size_bytes": 1048576,
+					"media_type": "application/octet-stream",
+					"location": {
+						"kind": "seat-workspace",
+						"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+						"attempt_id": "att_7",
+						"path": "artifacts/6666666666666666666666666666666666666666666666666666666666666666"
+					}
+				}
+			}
+		],
+		"outputs": [
+			{
+				"port": "model",
+				"deliveries": [
+					{
+						"transport": "room-object",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_evaluator_1",
+								"backend": "org-agents"
+							}
+						]
+					},
+					{
+						"transport": "tr-transfer",
+						"transfer_id": "tr_model_12_orch1",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_learner_1",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							},
+							{
+								"kind": "seat",
+								"seat_id": "seat_learner_7",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

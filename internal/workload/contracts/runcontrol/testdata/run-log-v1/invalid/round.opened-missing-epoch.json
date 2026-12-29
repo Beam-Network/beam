@@ -1,0 +1,27 @@
+{
+	"contract": "run-log/v1",
+	"description": "The envelope's epoch is required.",
+	"message_type": "round.opened",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_round_opened",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "round.opened",
+		"payload": {
+			"round": 3,
+			"config_version": 0,
+			"clock": 0
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "missing_field",
+		"path": "epoch"
+	}
+}

@@ -17,9 +17,10 @@ import (
 var ErrRecordingStateLost = errors.New("recording_state_lost: the restarted recording writer lost its local recording index")
 
 type RecordingIndex struct {
-	mu      sync.Mutex
-	file    *os.File
-	lines   [][]byte
+	mu    sync.Mutex
+	file  *os.File
+	lines [][]byte
+
 	resumed bool
 }
 
@@ -47,6 +48,7 @@ func OpenRecordingIndex(stateDir string, generation int64, mustExist bool) (*Rec
 		if err != nil {
 			return nil, fmt.Errorf("recording index: %w", err)
 		}
+
 		if len(data) > 0 && data[len(data)-1] != '\n' {
 			if _, err := file.Write([]byte{'\n'}); err != nil {
 				_ = file.Close()

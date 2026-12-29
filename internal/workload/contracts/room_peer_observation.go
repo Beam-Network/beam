@@ -12,7 +12,8 @@ import (
 
 const (
 	MaxRoomPeerObservationsPerTarget = 4
-	MaxRoomPeerObservations          = 64
+
+	MaxRoomPeerObservations = 64
 
 	maxRoomPeerConnectMicros   = 60_000_000
 	maxRoomPeerObservationText = 64
@@ -27,6 +28,7 @@ type RoomPeerObservation struct {
 	PeerAddress    string `json:"peer_address"`
 	TCPConnectUS   int64  `json:"tcp_connect_us"`
 	FirstChunk     int64  `json:"first_chunk"`
+
 	ObservedAt     string `json:"observed_at"`
 	AgentPublicKey string `json:"agent_public_key"`
 	AgentSignature string `json:"agent_signature"`

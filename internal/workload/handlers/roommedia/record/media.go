@@ -24,6 +24,7 @@ func (u *upstream) onTrack(remote *webrtc.TrackRemote, receiver *webrtc.RTPRecei
 	}
 	rid := remote.RID()
 	go func() {
+
 		buffer := make([]byte, 1500)
 		for {
 			var err error
@@ -56,6 +57,7 @@ func (u *upstream) onTrack(remote *webrtc.TrackRemote, receiver *webrtc.RTPRecei
 			return
 		}
 		if u.meter.Received(&stream, packet, attributes) {
+
 			continue
 		}
 		u.env.IngressB.Add(int64(packet.MarshalSize()))
@@ -113,6 +115,7 @@ func (u *upstream) onFrame(value *binding, data []byte, timestamp uint32, at tim
 	if selector == nil {
 		return
 	}
+
 	decision := selector.frame(value, data[0]&0x01 == 0, dropped, at)
 	if decision.ask != nil {
 		u.askKeyFrame(decision.ask)

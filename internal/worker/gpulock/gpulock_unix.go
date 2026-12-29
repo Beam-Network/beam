@@ -20,6 +20,7 @@ func Prepare(directory string) error {
 	}
 	switch err := os.Mkdir(directory, 0o755); {
 	case err == nil:
+
 		return os.Chmod(directory, 0o777|os.ModeSticky)
 	case !errors.Is(err, fs.ErrExist):
 		return err
@@ -98,6 +99,7 @@ func openLock(path string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	_ = lock.Chmod(0o644)
 	return lock, nil
 }

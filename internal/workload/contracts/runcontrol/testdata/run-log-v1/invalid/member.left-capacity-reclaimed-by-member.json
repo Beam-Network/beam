@@ -1,0 +1,33 @@
+{
+	"contract": "run-log/v1",
+	"description": "W3: only an orchestrator reclaims capacity; a member seat never leaves capacity_reclaimed.",
+	"message_type": "member.left",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_reclaimed",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_client_1",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agt_dc24284a3d6442cf442ecd5ec8fead63"
+			},
+			"key_id": "seat_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.left",
+		"payload": {
+			"seat_id": "seat_client_1",
+			"reason": "capacity_reclaimed",
+			"failure": null
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.reason"
+	}
+}

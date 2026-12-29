@@ -1,0 +1,45 @@
+{
+	"contract": "member-run/v3",
+	"description": "Parts in ascending shard order, each range after the previous one (item 157).",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 3,
+		"step_id": "sparseloco",
+		"slot": null,
+		"duty": "contribute",
+		"inputs": [],
+		"deadline_at": null,
+		"config_version": 0,
+		"shards": [
+			{
+				"shard": 1,
+				"range": [
+					4,
+					8
+				]
+			},
+			{
+				"shard": 0,
+				"range": [
+					0,
+					4
+				]
+			},
+			{
+				"shard": 2,
+				"range": [
+					8,
+					12
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "shards.1"
+	}
+}

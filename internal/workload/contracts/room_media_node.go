@@ -16,9 +16,12 @@ import (
 )
 
 const (
-	RoomMediaNodePathProtocol          = "beam.media.node/1"
-	RoomMediaLegacyPathProtocol        = "webrtc"
-	RoomMediaNodeRuntimeSchema         = mediacontracts.NodeRuntimeSchema
+	RoomMediaNodePathProtocol = "beam.media.node/1"
+
+	RoomMediaLegacyPathProtocol = "webrtc"
+
+	RoomMediaNodeRuntimeSchema = mediacontracts.NodeRuntimeSchema
+
 	RoomMediaNodeMaxHeartbeatTimeoutMS = 300_000
 )
 
@@ -59,16 +62,19 @@ func RoomMediaNodeCapabilities() []string {
 type MediaNodeRecording = mediacontracts.NodeRecording
 
 type MediaNodeFields struct {
-	NodeID             string                      `json:"node_id,omitempty"`
-	Role               string                      `json:"role,omitempty"`
-	Topology           json.RawMessage             `json:"topology,omitempty"`
-	ServiceToken       *string                     `json:"service_token,omitempty"`
-	ContentKeys        []mediacontracts.ContentKey `json:"content_keys,omitempty"`
-	PlaybackSecret     *string                     `json:"playback_secret,omitempty"`
-	Recording          *MediaNodeRecording         `json:"recording,omitempty"`
-	BucketAccess       json.RawMessage             `json:"bucket_access,omitempty"`
-	MediaSequenceFloor *int64                      `json:"media_sequence_floor,omitempty"`
-	ExcludedWorkers    []string                    `json:"excluded_workers,omitempty"`
+	NodeID         string                      `json:"node_id,omitempty"`
+	Role           string                      `json:"role,omitempty"`
+	Topology       json.RawMessage             `json:"topology,omitempty"`
+	ServiceToken   *string                     `json:"service_token,omitempty"`
+	ContentKeys    []mediacontracts.ContentKey `json:"content_keys,omitempty"`
+	PlaybackSecret *string                     `json:"playback_secret,omitempty"`
+	Recording      *MediaNodeRecording         `json:"recording,omitempty"`
+
+	BucketAccess json.RawMessage `json:"bucket_access,omitempty"`
+
+	MediaSequenceFloor *int64 `json:"media_sequence_floor,omitempty"`
+
+	ExcludedWorkers []string `json:"excluded_workers,omitempty"`
 }
 
 func (f MediaNodeFields) IsNode() bool { return f.NodeID != "" }
@@ -110,8 +116,9 @@ var (
 	mediaHex32Pattern        = regexp.MustCompile(`^[0-9a-f]{32}$`)
 	mediaRecordingIDPattern  = regexp.MustCompile(`^mrec_[0-9a-z]{26}$`)
 	mediaBucketPrefixPattern = regexp.MustCompile(`^media/[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_-]{1,64}/mrec_[0-9a-z]{26}/$`)
-	mediaEndpointURLPattern  = regexp.MustCompile(`^(https|rtmps?|srt)://(\[[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}\]|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*)(:([1-9][0-9]{0,4}))?(/[A-Za-z0-9._~%/-]*)?$`)
-	mediaEndpointSchemes     = map[string]string{"whip": "https", "whep": "https", "hls": "https", "pull": "https", "rtmp": "rtmp", "rtmps": "rtmps", "srt": "srt"}
+
+	mediaEndpointURLPattern = regexp.MustCompile(`^(https|rtmps?|srt)://(\[[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}\]|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*)(:([1-9][0-9]{0,4}))?(/[A-Za-z0-9._~%/-]*)?$`)
+	mediaEndpointSchemes    = map[string]string{"whip": "https", "whep": "https", "hls": "https", "pull": "https", "rtmp": "rtmp", "rtmps": "rtmps", "srt": "srt"}
 )
 
 var (
@@ -274,6 +281,7 @@ func ValidateMediaNodeDetailsJSON(raw json.RawMessage, offer bool) (*mediacontra
 		return nil, nodeIssue("details.content_keys", "only a protected package node carries content keys")
 	}
 	vodPackage := role == mediacontracts.RolePackage && topology.DeliveryProfile == mediacontracts.DeliveryVOD
+
 	recordingWriter := role == mediacontracts.RolePackage && topology.Packaging != nil && topology.Packaging.Recording && !vodPackage ||
 		role == mediacontracts.RoleRecord
 	if (recordingWriter || vodPackage) != (recording != nil) {
@@ -431,11 +439,36 @@ func MediaNodeRuntimeMismatch(details MediaUnitDetails, runtime *mediacontracts.
 }
 
 func ValidateMediaNodeLoad(load mediacontracts.NodeLoad) error {
-	if load.Publishers < 0 || load.Subscribers < 0 || load.IngressBPS < 0 || load.EgressBPS < 0 ||
-		load.CPURatio < 0 || load.CPURatio > 1 {
-		return errors.New("invalid room.media node load")
+	negative := func(value *int64) bool { return value != nil && *value < 0 }
+	for _, check := range []struct {
+		field   string
+		refused bool
+	}{
+		{"publishers", load.Publishers < 0},
+		{"subscribers", load.Subscribers < 0},
+		{"ingress_bps", load.IngressBPS < 0},
+		{"egress_bps", load.EgressBPS < 0},
+		{"cpu_ratio", load.CPURatio < 0 || load.CPURatio > 1},
+		{"encoder_fps", load.EncoderFPS != nil && *load.EncoderFPS < 0},
+		{"encoder_errors", negative(load.EncoderErrors)},
+		{"segment_publish_ms", negative(load.SegmentPublishMS)},
+		{"cache_hits", negative(load.CacheHits)},
+		{"cache_misses", negative(load.CacheMisses)},
+		{"keyframe_interval_ms", negative(load.KeyframeIntervalMS)},
+	} {
+		if check.refused {
+			return nodeIssue("details.load."+check.field, "out of range")
+		}
 	}
 	return nil
+}
+
+func WithoutMediaNodeMetrics(load mediacontracts.NodeLoad) (stripped mediacontracts.NodeLoad, had bool) {
+	had = load.EncoderFPS != nil || load.EncoderErrors != nil || load.SegmentPublishMS != nil || load.CacheHits != nil ||
+		load.CacheMisses != nil || load.KeyframeIntervalMS != nil
+	load.EncoderFPS, load.EncoderErrors, load.SegmentPublishMS = nil, nil, nil
+	load.CacheHits, load.CacheMisses, load.KeyframeIntervalMS = nil, nil, nil
+	return load, had
 }
 
 func validMediaEndpointURL(kind, value string) bool {
@@ -795,7 +828,7 @@ func ValidateRoomMediaMessage(messageType string, encoded []byte, now time.Time)
 		}
 		if details.Load != nil {
 			if err := ValidateMediaNodeLoad(*details.Load); err != nil {
-				return nodeIssue("details.load", err.Error())
+				return err
 			}
 		}
 		if details.NodeRuntime != nil && details.NodeRuntime.WorkerID != value.WorkerID {
@@ -914,6 +947,7 @@ func validateMediaNodeOfferAck(encoded []byte, now time.Time) error {
 	if err := ValidateRoomMediaMessage(RoomWorkloadOffer, ack.Offer, now); err != nil {
 		var issue *MediaNodeIssue
 		if errors.As(err, &issue) {
+
 			path := issue.Path
 			if strings.HasPrefix(path, "details.") {
 				path = "details"

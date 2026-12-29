@@ -11,6 +11,7 @@ type selector struct {
 	mu      sync.Mutex
 	layers  map[uint8]*layerState
 	current int
+
 	restart bool
 	gap     bool
 }
@@ -65,7 +66,8 @@ type decision struct {
 	write   bool
 	flags   uint8
 	restart bool
-	ask     *binding
+
+	ask *binding
 }
 
 func (s *selector) frame(value *binding, key, dropped bool, now time.Time) decision {

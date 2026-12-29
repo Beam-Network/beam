@@ -1,0 +1,45 @@
+{
+	"contract": "member-run/v3",
+	"description": "Only a contribute duty answers one part per shard (item 157): a compute step names no shards.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 3,
+		"step_id": "sparseloco",
+		"slot": "train",
+		"duty": "compute",
+		"inputs": [],
+		"deadline_at": null,
+		"config_version": 0,
+		"shards": [
+			{
+				"shard": 0,
+				"range": [
+					0,
+					4
+				]
+			},
+			{
+				"shard": 1,
+				"range": [
+					4,
+					8
+				]
+			},
+			{
+				"shard": 2,
+				"range": [
+					8,
+					12
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "shards"
+	}
+}

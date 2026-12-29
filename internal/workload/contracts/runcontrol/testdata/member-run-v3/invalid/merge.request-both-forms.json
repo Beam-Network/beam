@@ -1,0 +1,34 @@
+{
+	"contract": "member-run/v3",
+	"description": "Contributions are inline or in a file, not both.",
+	"message_type": "merge.request",
+	"direction": "host",
+	"payload": {
+		"type": "merge.request",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"object": "model",
+		"base_version": 11,
+		"closed_sequence": 418,
+		"version": 12,
+		"contributions": [
+			{
+				"contribution_sequence": 501,
+				"seat_id": "seat_learner_1",
+				"path": "c/501.bin",
+				"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"base_version": 11,
+				"units": 2,
+				"weight": 1
+			}
+		],
+		"contributions_file": "c/admitted.jsonl",
+		"output_path": "v/12.bin"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "contributions_file"
+	}
+}

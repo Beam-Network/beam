@@ -1,0 +1,33 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision data.granted.",
+	"message_type": "data.granted",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_data_granted",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "data.granted",
+		"payload": {
+			"clock": 4096,
+			"grants": [
+				{
+					"grant_id": "g_401",
+					"unit_id": "shard-00017",
+					"seat_id": "seat_learner_1",
+					"units": 2,
+					"lease_expires_at": "2026-10-31T12:01:00Z"
+				}
+			]
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

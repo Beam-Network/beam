@@ -1,0 +1,317 @@
+{
+	"contract": "run-log/v1",
+	"description": "The coordinator's time changed after the record was hashed.",
+	"run_id": "drun_7f3a9c",
+	"organization_id": "org_acme",
+	"plan": {
+		"schema_version": "distributed-run/v1",
+		"name": "fedavg mnist",
+		"source": {
+			"topology_id": "fedavg",
+			"topology_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+			"compiler": "studio/training-topology@1.0.0"
+		},
+		"room_id": "room_7f3a",
+		"membership": "static",
+		"roles": {
+			"server": {
+				"count": {
+					"min": 1,
+					"max": 1
+				},
+				"lifetime": "task",
+				"placement": {
+					"backend": "room-members",
+					"members": [
+						"btr_member_server01"
+					]
+				},
+				"resources": {
+					"cpu_millis": 4000,
+					"memory_bytes": 8589934592,
+					"scratch_bytes": 21474836480
+				},
+				"permissions": [
+					"state.write:model"
+				],
+				"member_loss": "fail"
+			},
+			"client": {
+				"count": {
+					"min": 2,
+					"max": 8
+				},
+				"lifetime": "task",
+				"placement": {
+					"backend": "external-workers",
+					"allow_authority": false,
+					"minimum_trust_level": "external"
+				},
+				"resources": {
+					"cpu_millis": 4000,
+					"memory_bytes": 8589934592,
+					"scratch_bytes": 21474836480
+				},
+				"permissions": [],
+				"member_loss": "continue"
+			}
+		},
+		"slots": {
+			"train": {
+				"consumes": [
+					{
+						"port": "model",
+						"cardinality": "one",
+						"action_port": "model",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"produces": [
+					{
+						"port": "update",
+						"optional": false,
+						"action_port": "update",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "report",
+						"optional": false,
+						"action_port": "report",
+						"kind": "json",
+						"format": "application/json"
+					}
+				],
+				"stateful": false,
+				"binding": {
+					"package": "@acme/fedavg-train",
+					"version": "1.2.0",
+					"artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"lifetimes": [
+						"task"
+					],
+					"config": {
+						"epochs": 1,
+						"batchSize": 64
+					}
+				}
+			},
+			"merge": {
+				"consumes": [
+					{
+						"port": "update",
+						"cardinality": "many",
+						"action_port": "update",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"produces": [
+					{
+						"port": "model",
+						"optional": false,
+						"action_port": "model",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"stateful": false,
+				"binding": {
+					"package": "@acme/fedavg-merge",
+					"version": "1.2.0",
+					"artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"lifetimes": [
+						"task",
+						"session"
+					],
+					"config": {}
+				}
+			}
+		},
+		"state": {
+			"model": {
+				"holder": "server",
+				"scope": "shared",
+				"private": false,
+				"initial": {
+					"kind": "input",
+					"input": "baseModel"
+				},
+				"keep_versions": 2,
+				"checkpoint": {
+					"destination": "launcher:checkpoints/fedavg",
+					"every_rounds": 10,
+					"keep_last": 3
+				}
+			}
+		},
+		"inputs": {
+			"baseModel": {
+				"kind": "model",
+				"artifact": {
+					"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+					"size_bytes": 1048576,
+					"media_type": "application/octet-stream",
+					"location": {
+						"kind": "storage",
+						"storage_ref": "launcher:inputs/base-model"
+					}
+				}
+			}
+		},
+		"outputs": {
+			"final-model": {
+				"from": {
+					"kind": "state",
+					"object": "model"
+				},
+				"destination": {
+					"kind": "storage",
+					"storage_ref": "launcher:outputs/fedavg"
+				},
+				"required": true
+			}
+		},
+		"before": [],
+		"round": [
+			{
+				"id": "send-model",
+				"kind": "broadcast",
+				"object": "model",
+				"from": "server",
+				"to": [
+					"client"
+				]
+			},
+			{
+				"id": "train",
+				"kind": "local",
+				"role": "client",
+				"slot": "train"
+			},
+			{
+				"id": "aggregate",
+				"kind": "gather",
+				"object": "update",
+				"from": [
+					"client"
+				],
+				"to": "server",
+				"slot": "merge",
+				"aggregate": true,
+				"weight": "units",
+				"grants": false,
+				"sync": {
+					"mode": "barrier",
+					"deadline_seconds": 600,
+					"max_staleness": 0,
+					"on_below": "merge"
+				}
+			}
+		],
+		"after": [],
+		"stop": {
+			"rounds": 50,
+			"metric": {
+				"slot": "train",
+				"metric": "report.loss",
+				"below": 0.05,
+				"mode": "all"
+			}
+		},
+		"telemetry": {
+			"metrics": {
+				"client": [
+					"loss"
+				],
+				"server": [
+					"mergeSeconds"
+				]
+			},
+			"max_hz": 0.5
+		},
+		"controls": {
+			"allowed": [
+				"pause",
+				"resume",
+				"drain",
+				"evict",
+				"stop",
+				"cancel"
+			]
+		},
+		"limits": {
+			"max_wall_seconds": 86400,
+			"max_attempts_per_seat": 3
+		}
+	},
+	"plan_sha256": "7acaf5963fbaa8e0f7785febbdd33565f3bdd55d52538d743216f89b612b93ee",
+	"plan_hash": "94aaa49f7fba9230eb5cbe0f351301ef927b6b2cc0763f1c5ab4ee39f5442e0c",
+	"keys": {
+		"ar_key_1": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w=",
+		"agent_key_server01": "gTl3Dqh9F19Wo1Rmw0x+zMuNipG07jeiXfYPW4/Js5Q=",
+		"orch_key_1": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E="
+	},
+	"records": [
+		{
+			"sequence": 1,
+			"previous_hash": "94aaa49f7fba9230eb5cbe0f351301ef927b6b2cc0763f1c5ab4ee39f5442e0c",
+			"recorded_at": "2026-10-31T12:00:00.000000001Z",
+			"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfMSIsImF1dGhvciI6eyJraW5kIjoiZW5naW5lIiwia2V5X2lkIjoiYXJfa2V5XzEifSwiZXBvY2giOjAsImF1dGhvcmVkX2F0IjoiMjAyNi0xMC0zMVQxMjowMDowMFoiLCJraW5kIjoicnVuLnBsYW5uZWQiLCJwYXlsb2FkIjp7InJvb21faWQiOiJyb29tXzdmM2EiLCJydW5fcm9vbSI6ZmFsc2UsInJvbGVzIjp7InNlcnZlciI6eyJiYWNrZW5kIjoicm9vbS1tZW1iZXJzIiwibGlmZXRpbWUiOiJ0YXNrIiwibWluIjoxLCJtYXgiOjF9LCJjbGllbnQiOnsiYmFja2VuZCI6ImV4dGVybmFsLXdvcmtlcnMiLCJsaWZldGltZSI6InRhc2siLCJtaW4iOjIsIm1heCI6OH19fX0=",
+			"body_hash": "49a84a34bcc64c37e26abf54e155d7573f5d1b0e90ab13914884cc1f192fba9f",
+			"signature": "YZD3/WyOlahcq5V/eqiPOhC5Cur2V0jEJ5JpuB8EeZyPdFuEeDwts0qL6sgBVvIWgQu1L8LC4O+isnbXKa+SBA==",
+			"record_hash": "e593c490e561f3e3f236c3867d06c82bc0650be2a1a19365b5a68f199fb91c14"
+		},
+		{
+			"sequence": 2,
+			"previous_hash": "e593c490e561f3e3f236c3867d06c82bc0650be2a1a19365b5a68f199fb91c14",
+			"recorded_at": "2026-10-31T13:00:00Z",
+			"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfMiIsImF1dGhvciI6eyJraW5kIjoiZW5naW5lIiwia2V5X2lkIjoiYXJfa2V5XzEifSwiZXBvY2giOjAsImF1dGhvcmVkX2F0IjoiMjAyNi0xMC0zMVQxMjowMDowMFoiLCJraW5kIjoibWVtYmVyLnBsYWNlZCIsInBheWxvYWQiOnsic2VhdF9pZCI6InNlYXRfY2xpZW50XzEiLCJyb2xlIjoiY2xpZW50IiwibGlmZXRpbWUiOiJ0YXNrIiwiaG9sZGVyIjp7ImtpbmQiOiJvcmNoZXN0cmF0b3IiLCJob3RrZXkiOiI1ZmhuZXc0NnhneGdzNW11aXZldTRzYnR5Z2J6bXN0dXNwemM5MnVoamptNjk0dHkiLCJhdHRlbXB0X2lkIjoiYXR0XzEifSwia2V5X2lkIjoib3JjaF9rZXlfMSIsInB1YmxpY19rZXkiOiI3VWtveGlqUndzYnE2UU00a0ZtVllTbFpKenBjWS9rMk5zRkdGS3lITjlFPSIsInJlcGxhY2VzIjpudWxsfX0=",
+			"body_hash": "db803cce91bf04d107480e3ecca1a96eb146c1fe5c589e134269d6abbb4885e8",
+			"signature": "L1Vvfv0A3HLc9iImedk+PIlP/2EJ0kKmXOGW3fL4Q6We+l4OjfpXsrU1lfl4ddVxOSnjd0ZZ3dpZhHPKrGdrBQ==",
+			"record_hash": "511684796433e3e0935ebec055990a981d1a5cb8acd68d3bbcdeca863c89f1bc"
+		},
+		{
+			"sequence": 3,
+			"previous_hash": "511684796433e3e0935ebec055990a981d1a5cb8acd68d3bbcdeca863c89f1bc",
+			"recorded_at": "2026-10-31T12:00:02.000000001Z",
+			"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfMyIsImF1dGhvciI6eyJraW5kIjoiZW5naW5lIiwia2V5X2lkIjoiYXJfa2V5XzEifSwiZXBvY2giOjAsImF1dGhvcmVkX2F0IjoiMjAyNi0xMC0zMVQxMjowMDowMFoiLCJraW5kIjoibWVtYmVyLnBsYWNlZCIsInBheWxvYWQiOnsic2VhdF9pZCI6InNlYXRfc2VydmVyIiwicm9sZSI6InNlcnZlciIsImxpZmV0aW1lIjoidGFzayIsImhvbGRlciI6eyJraW5kIjoicm9vbS1tZW1iZXIiLCJtZW1iZXJfaWQiOiJidHJfbWVtYmVyX3NlcnZlcjAxIiwiYWdlbnRfaWQiOiJhZ2VudF9zZXJ2ZXIwMSJ9LCJrZXlfaWQiOiJhZ2VudF9rZXlfc2VydmVyMDEiLCJwdWJsaWNfa2V5IjoiZ1RsM0RxaDlGMTlXbzFSbXcweCt6TXVOaXBHMDdqZWlYZllQVzQvSnM1UT0iLCJyZXBsYWNlcyI6bnVsbH19",
+			"body_hash": "1b0cc43a574c3aef80d87c2e51da451d96f9b5460dd7360076815ddb96f8dfcb",
+			"signature": "NakSAKiVq/RxwOsgfmU2hhILjwfSOKXbjT7H5SMuG0pcarrSzn4r1dCY98BKFQtYQs/iqr+6lYXGpy3s6fdYAw==",
+			"record_hash": "8724c4f516c7e82be8f1e015572bc422c0beddb42edaea78bd85f0c2190fef26"
+		},
+		{
+			"sequence": 4,
+			"previous_hash": "8724c4f516c7e82be8f1e015572bc422c0beddb42edaea78bd85f0c2190fef26",
+			"recorded_at": "2026-10-31T12:00:03.000000001Z",
+			"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfNCIsImF1dGhvciI6eyJraW5kIjoiZW5naW5lIiwia2V5X2lkIjoiYXJfa2V5XzEifSwiZXBvY2giOjAsImF1dGhvcmVkX2F0IjoiMjAyNi0xMC0zMVQxMjowMDowMFoiLCJraW5kIjoicnVuLnN0YXJ0ZWQiLCJwYXlsb2FkIjp7ImVwb2NoIjoxLCJzZWF0cyI6Mn19",
+			"body_hash": "3498a5c954cb3464b424665785c9e9360f2e07f5cd174da3646cec190cf8f038",
+			"signature": "CoAKBoh/KnSx5aWyeYvZPLascEXwNV5RDV3+9hcjO+1L4o86jX48I9MOJELHmnS2QkM9/lJPKWRglkWaITQ5Ag==",
+			"record_hash": "821ae29564d57cef66613e87ca353d08bbc93f2b217c709e6c0a3659fb4ff5b2"
+		},
+		{
+			"sequence": 5,
+			"previous_hash": "821ae29564d57cef66613e87ca353d08bbc93f2b217c709e6c0a3659fb4ff5b2",
+			"recorded_at": "2026-10-31T12:00:04.000000001Z",
+			"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfNSIsImF1dGhvciI6eyJraW5kIjoib3JjaGVzdHJhdG9yIiwic2VhdF9pZCI6InNlYXRfY2xpZW50XzEiLCJob3RrZXkiOiI1ZmhuZXc0NnhneGdzNW11aXZldTRzYnR5Z2J6bXN0dXNwemM5MnVoamptNjk0dHkiLCJrZXlfaWQiOiJvcmNoX2tleV8xIn0sImVwb2NoIjoxLCJhdXRob3JlZF9hdCI6IjIwMjYtMTAtMzFUMTI6MDA6MDBaIiwia2luZCI6InRhc2suY29tcGxldGVkIiwicGF5bG9hZCI6eyJwaGFzZSI6InJvdW5kIiwicm91bmQiOjMsInN0ZXBfaWQiOiJ0cmFpbiIsImludm9jYXRpb25faWQiOiJpbnZfMSIsInNlYXRfaWQiOiJzZWF0X2NsaWVudF8xIiwib3V0cHV0cyI6W3sicG9ydCI6InVwZGF0ZSIsImFydGlmYWN0Ijp7InNoYTI1NiI6Ijk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTkiLCJzaXplX2J5dGVzIjoxMDQ4NTc2LCJtZWRpYV90eXBlIjoiYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtIn19LHsicG9ydCI6InJlcG9ydCIsImFydGlmYWN0Ijp7InNoYTI1NiI6ImFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEiLCJzaXplX2J5dGVzIjoxMDQ4NTc2LCJtZWRpYV90eXBlIjoiYXBwbGljYXRpb24vanNvbiJ9fV0sIm1ldHJpY3MiOnsicmVwb3J0Lmxvc3MiOjAuNDIsImxvc3MiOjAuNDJ9LCJ1bml0cyI6MjA0OCwid2FsbF9zZWNvbmRzIjozOC41fX0=",
+			"body_hash": "1e9ef8fdcec6aa5a806fc8914c4c9cf35d4bac64b4b7d0d9320814141e974d62",
+			"signature": "Y+Vcdfr1UVySXBZET2XadKQkCuTY/p+c18t2rIWLRteP2AWQlusgIsR1xheLOeW/D569+rMQyMjzTgt8sU37Cw==",
+			"record_hash": "9466bcd2a3e703b79e2043db9757737f8b05e4b63961dc1facc9bd342953ff51"
+		},
+		{
+			"sequence": 6,
+			"previous_hash": "9466bcd2a3e703b79e2043db9757737f8b05e4b63961dc1facc9bd342953ff51",
+			"recorded_at": "2026-10-31T12:00:05.000000001Z",
+			"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfNiIsImF1dGhvciI6eyJraW5kIjoibWVtYmVyIiwic2VhdF9pZCI6InNlYXRfc2VydmVyIiwiaG9sZGVyIjp7ImtpbmQiOiJyb29tLW1lbWJlciIsIm1lbWJlcl9pZCI6ImJ0cl9tZW1iZXJfc2VydmVyMDEiLCJhZ2VudF9pZCI6ImFnZW50X3NlcnZlcjAxIn0sImtleV9pZCI6ImFnZW50X2tleV9zZXJ2ZXIwMSJ9LCJlcG9jaCI6MSwiYXV0aG9yZWRfYXQiOiIyMDI2LTEwLTMxVDEyOjAwOjAwWiIsImtpbmQiOiJ2ZXJzaW9uLnB1Ymxpc2hlZCIsInBheWxvYWQiOnsicGhhc2UiOiJyb3VuZCIsInJvdW5kIjozLCJzdGVwX2lkIjoiYWdncmVnYXRlIiwic2VhdF9pZCI6InNlYXRfc2VydmVyIiwib2JqZWN0IjoibW9kZWwiLCJ2ZXJzaW9uIjozLCJhcnRpZmFjdCI6eyJzaGEyNTYiOiJjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjIiwic2l6ZV9ieXRlcyI6MTA0ODU3NiwibWVkaWFfdHlwZSI6ImFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbSJ9LCJjbG9zZWRfc2VxdWVuY2UiOjV9fQ==",
+			"body_hash": "8b70cf16a21bf5a8b5dcaebd227a16cca2aee9eda18e3c5eb6d371b2aab118c7",
+			"signature": "4SBt1a2M5QuUQSzTcSIETdbaC6gTyPwV/0/LKHrc3w38ao/bf+DR5ChE8fyYbNwHE5sWnZHC5TSU2XccFO3RAA==",
+			"record_hash": "dedd9df8003ab12e90cb0c8269c3c6e3f29f8d41819a160afae4d5b48d17027b"
+		}
+	],
+	"expect": {
+		"valid": false,
+		"error": "record_hash_mismatch",
+		"index": 1
+	}
+}

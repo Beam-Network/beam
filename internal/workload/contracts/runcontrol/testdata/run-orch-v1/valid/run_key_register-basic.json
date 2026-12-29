@@ -1,0 +1,17 @@
+{
+	"contract": "run-orch/v1",
+	"description": "The orchestrator's run-log key.",
+	"message_type": "run_key_register",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.run_key_register",
+	"payload": {
+		"type": "run_key_register",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_1",
+		"key_id": "orch_key_1",
+		"public_key": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E=",
+		"not_after": "2027-10-31T00:00:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

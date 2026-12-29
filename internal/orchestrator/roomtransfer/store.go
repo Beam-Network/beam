@@ -24,6 +24,7 @@ const (
 )
 
 type LaneRecord struct {
+	Checkpoint              *CheckpointDelivery                  `json:"checkpoint,omitempty"`
 	SourceReads             []contracts.SourceReadEvidence       `json:"source_reads,omitempty"`
 	StorageResults          []contracts.StorageRangeResult       `json:"storage_results,omitempty"`
 	LaneID                  string                               `json:"lane_id"`
@@ -42,6 +43,15 @@ type LaneRecord struct {
 	Runtime                 *contracts.DirectRoomTransferRuntime `json:"runtime,omitempty"`
 	ReportedResultIDs       map[string]bool                      `json:"reported_result_ids,omitempty"`
 	Error                   string                               `json:"error,omitempty"`
+
+	WorkerFailed bool `json:"worker_failed,omitempty"`
+}
+
+type CheckpointDelivery struct {
+	Sequence uint64                   `json:"sequence"`
+	Result   contracts.RoomTaskResult `json:"result"`
+	Pending  bool                     `json:"pending"`
+	Error    string                   `json:"error,omitempty"`
 }
 
 type Record struct {
@@ -113,7 +123,7 @@ func OpenFileStore(path string) (*FileStore, error) {
 		return nil, errors.New("unsupported room transfer state version")
 	}
 	if state.Records != nil {
-		store.records = state.Records
+		store.records = compactSettledRecords(state.Records, time.Now())
 	}
 	return store, nil
 }
@@ -132,10 +142,6 @@ func (s *FileStore) Put(value Record) error {
 	defer s.mu.Unlock()
 	previous, existed := s.records[value.Batch.BatchID]
 	s.records[value.Batch.BatchID] = clone(value)
-	finished := finishedBatches(s.records, time.Now())
-	for _, batchID := range finished {
-		delete(s.records, batchID)
-	}
 	if err := s.persist(); err != nil {
 		if existed {
 			s.records[value.Batch.BatchID] = previous
@@ -147,33 +153,6 @@ func (s *FileStore) Put(value Record) error {
 	return nil
 }
 
-const finishedBatchRetention = 10 * time.Minute
-
-func finishedBatches(records map[string]Record, now time.Time) []string {
-	var finished []string
-	for batchID, record := range records {
-		ends := record.Batch.OfferExpiresAt
-		done := len(record.Lanes) > 0
-		for _, lane := range record.Lanes {
-			if lane.State != LaneCompleted && lane.State != LaneFailed && lane.State != LaneCancelled {
-				done = false
-				break
-			}
-			if lane.SourceLease != nil && lane.SourceLease.ExpiresAt.After(ends) {
-				ends = lane.SourceLease.ExpiresAt
-			}
-			for _, lease := range lane.TargetLeases {
-				if lease.ExpiresAt.After(ends) {
-					ends = lease.ExpiresAt
-				}
-			}
-		}
-		if done && now.Sub(ends) > finishedBatchRetention {
-			finished = append(finished, batchID)
-		}
-	}
-	return finished
-}
 func (s *FileStore) persist() error {
 	directory := filepath.Dir(s.path)
 	if err := os.MkdirAll(directory, 0o700); err != nil {
@@ -189,7 +168,8 @@ func (s *FileStore) persist() error {
 		file.Close()
 		return err
 	}
-	if err := json.NewEncoder(file).Encode(snapshot{Version: 1, Records: s.records}); err != nil {
+	compacted := compactSettledRecords(s.records, time.Now())
+	if err := json.NewEncoder(file).Encode(snapshot{Version: 1, Records: compacted}); err != nil {
 		file.Close()
 		return err
 	}
@@ -203,6 +183,7 @@ func (s *FileStore) persist() error {
 	if err := os.Rename(temporary, s.path); err != nil {
 		return err
 	}
+	s.records = compacted
 	handle, err := os.Open(directory)
 	if err != nil {
 		return err
@@ -210,6 +191,45 @@ func (s *FileStore) persist() error {
 	defer handle.Close()
 	return handle.Sync()
 }
+
+const expiredRecordRetention = time.Hour
+
+func settledRecord(record Record, now time.Time) bool {
+	ends := record.Batch.OfferExpiresAt
+	if ends.IsZero() {
+		return false
+	}
+	finished := true
+	for _, lane := range record.Lanes {
+		if (lane.State != LaneCompleted && lane.State != LaneFailed && lane.State != LaneCancelled) ||
+			(lane.Checkpoint != nil && lane.Checkpoint.Pending) {
+			finished = false
+		}
+		if lane.SourceLease != nil && lane.SourceLease.ExpiresAt.After(ends) {
+			ends = lane.SourceLease.ExpiresAt
+		}
+		for _, lease := range lane.TargetLeases {
+			if lease.ExpiresAt.After(ends) {
+				ends = lease.ExpiresAt
+			}
+		}
+	}
+	if !now.After(ends) {
+		return false
+	}
+	return finished || now.Sub(ends) > expiredRecordRetention
+}
+
+func compactSettledRecords(records map[string]Record, now time.Time) map[string]Record {
+	compacted := make(map[string]Record, len(records))
+	for key, record := range records {
+		if !settledRecord(record, now) {
+			compacted[key] = record
+		}
+	}
+	return compacted
+}
+
 func clone(value Record) Record {
 	encoded, _ := json.Marshal(value)
 	var result Record

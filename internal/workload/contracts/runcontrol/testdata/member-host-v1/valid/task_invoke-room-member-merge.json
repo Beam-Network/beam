@@ -1,0 +1,84 @@
+{
+	"contract": "member-host/v1",
+	"description": "A merge invocation on a room member reading Worker outputs.",
+	"message_type": "task_invoke",
+	"payload": {
+		"type": "task_invoke",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_4",
+		"run_id": "drun_7f3a9c",
+		"phase": "round",
+		"round": 3,
+		"step_id": "aggregate",
+		"seat_id": "seat_server",
+		"epoch": 3,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_server",
+			"backend": "room-members"
+		},
+		"invocation_id": "inv_9",
+		"attempt": 1,
+		"slot": "merge",
+		"invoked_sequence": 312,
+		"inputs": [
+			{
+				"port": "update",
+				"artifacts": [
+					{
+						"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream",
+						"location": {
+							"kind": "seat-workspace",
+							"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+							"attempt_id": "att_1",
+							"path": "outputs/update.bin"
+						}
+					},
+					{
+						"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream",
+						"location": {
+							"kind": "seat-workspace",
+							"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+							"attempt_id": "att_2",
+							"path": "outputs/update.bin"
+						}
+					}
+				]
+			}
+		],
+		"outputs": [
+			{
+				"port": "model",
+				"deliveries": [
+					{
+						"transport": "tr-transfer",
+						"transfer_id": "tr_model_0",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_client_1",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							}
+						]
+					}
+				]
+			}
+		],
+		"config": {},
+		"context": {
+			"member_index": 0,
+			"cohort_size": 1,
+			"config_version": 0
+		},
+		"deadline_at": "2026-10-31T12:01:00Z",
+		"lease_expires_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

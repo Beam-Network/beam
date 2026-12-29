@@ -25,6 +25,10 @@ type CommandStrategy struct {
 type StreamStrategy struct {
 	strategyBase[contracts.StreamUnitDetails, contracts.StreamResultDetails]
 }
+type NetStrategy struct {
+	strategyBase[contracts.NetUnitDetails, contracts.NetResultDetails]
+	selector netWorkerSelector
+}
 type MediaStrategy struct {
 	strategyBase[contracts.MediaUnitDetails, contracts.MediaResultDetails]
 	media *mediaNodes
@@ -107,9 +111,6 @@ func newStreamStrategy() StreamStrategy {
 	}}
 }
 
-// streamResources reserves the replay window, eight pipelined frames and
-// 1 MiB of overhead, one connection per target plus nine for the source
-// pipeline, and one stream per participant.
 func streamResources(unit contracts.RoomWorkloadDefinition[contracts.StreamUnitDetails]) domain.Resources {
 	const pipelineBytes, overheadBytes = 8 * contracts.RoomStreamMaxFrameBytes, 1 << 20
 	resources := unit.Resources
@@ -120,8 +121,6 @@ func streamResources(unit contracts.RoomWorkloadDefinition[contracts.StreamUnitD
 	return resources
 }
 
-// ValidateDefinition requires one room.stream.direct.v1 capacity unit and at
-// most 64 targets per lease.
 func (s StreamStrategy) ValidateDefinition(value genericDefinition[contracts.StreamUnitDetails], now time.Time) error {
 	if err := s.strategyBase.ValidateDefinition(value, now); err != nil {
 		return err
@@ -136,8 +135,6 @@ func (s StreamStrategy) ValidateDefinition(value genericDefinition[contracts.Str
 	return nil
 }
 
-// ValidateProgress checks a reported Worker runtime against the attempt
-// identity and its destinations before it is announced.
 func (s StreamStrategy) ValidateProgress(def genericDefinition[contracts.StreamUnitDetails],
 	attempt genericAttempt[contracts.StreamUnitDetails, contracts.StreamResultDetails], value domain.Progress) (progress, error) {
 	validated, err := s.strategyBase.ValidateProgress(def, attempt, value)
@@ -159,6 +156,94 @@ func (s StreamStrategy) ValidateProgress(def genericDefinition[contracts.StreamU
 		return progress{}, err
 	}
 	return validated, nil
+}
+
+type netWorkerSelector interface {
+	SelectWorkerNear(required []string, resources domain.Resources, excluded, regions []string) (scheduling.Placement, error)
+}
+
+func newNetStrategy(selector netWorkerSelector) NetStrategy {
+	return NetStrategy{selector: selector, strategyBase: strategyBase[contracts.NetUnitDetails, contracts.NetResultDetails]{
+		kind: domain.KindRoomNet, class: domain.ClassSession, dispatchSource: dispatch.SourceRoomNet,
+		validateDetails: contracts.NetUnitDetails.Validate,
+		progressDetails: decodeProgress[contracts.NetProgressDetails], resultDetails: decodeResult[contracts.NetResultDetails],
+		payload:           workerPayload[contracts.NetUnitDetails, contracts.NetResultDetails],
+		extraCapabilities: []string{contracts.RoomNetDirectCapability},
+		resources:         netResources,
+	}}
+}
+
+func netResources(unit contracts.RoomWorkloadDefinition[contracts.NetUnitDetails]) domain.Resources {
+	resources := unit.Resources
+	resources.MemoryBytes = max(resources.MemoryBytes, 4<<20)
+	resources.Connections = max(resources.Connections, 2)
+	resources.Streams = max(resources.Streams, 2)
+	return resources
+}
+
+func (s NetStrategy) ValidateDefinition(value genericDefinition[contracts.NetUnitDetails], now time.Time) error {
+	if err := s.strategyBase.ValidateDefinition(value, now); err != nil {
+		return err
+	}
+	definition := value.Workload
+	pair := netPair(definition)
+	return contracts.ValidateRoomNetDefinition(pair[0], pair[1:], definition.RequiredCapacity, definition.Details,
+		definition.Identity.ExpiresAt, now)
+}
+
+func (s NetStrategy) ValidateProgress(def genericDefinition[contracts.NetUnitDetails],
+	attempt genericAttempt[contracts.NetUnitDetails, contracts.NetResultDetails], value domain.Progress) (progress, error) {
+	validated, err := s.strategyBase.ValidateProgress(def, attempt, value)
+	if err != nil {
+		return progress{}, err
+	}
+	var details contracts.NetProgressDetails
+	if err := json.Unmarshal(validated.Details, &details); err != nil {
+		return progress{}, err
+	}
+	pair := netPair(def.Workload)
+	if details.Runtime != nil {
+		if err := details.Runtime.Validate(validated.Identity, pair[1:], time.Now().UTC()); err != nil {
+			return progress{}, err
+		}
+		return validated, nil
+	}
+	if err := contracts.ValidateRoomNetProgress(details, netTarget(pair)); err != nil {
+		return progress{}, err
+	}
+	return validated, nil
+}
+
+func (s NetStrategy) ValidateResult(def genericDefinition[contracts.NetUnitDetails],
+	attempt genericAttempt[contracts.NetUnitDetails, contracts.NetResultDetails], value domain.Result) (contracts.NetResultDetails, error) {
+	details, err := s.strategyBase.ValidateResult(def, attempt, value)
+	if err != nil {
+		return details, err
+	}
+	return details, contracts.ValidateRoomNetResult(details, netTarget(netPair(def.Workload)))
+}
+
+func netPair(definition contracts.RoomWorkloadDefinition[contracts.NetUnitDetails]) []string {
+	pair := []string{definition.Identity.SourceMemberID}
+	for _, target := range definition.Targets {
+		pair = append(pair, target.MemberID)
+	}
+	return pair
+}
+
+func netTarget(pair []string) string {
+	if len(pair) < 2 {
+		return ""
+	}
+	return pair[1]
+}
+
+func (s NetStrategy) Place(def genericDefinition[contracts.NetUnitDetails], _ genericUnit[contracts.NetUnitDetails],
+	required []string, resources domain.Resources, excluded []string) (scheduling.Placement, error) {
+	if s.selector == nil {
+		return scheduling.Placement{}, errors.New("room.net placement is not configured")
+	}
+	return s.selector.SelectWorkerNear(required, resources, excluded, def.Workload.Details.MemberRegions)
 }
 
 func newMediaStrategy() MediaStrategy { return newMediaStrategyWith(nil) }
@@ -198,7 +283,8 @@ func newMediaStrategyWith(media *mediaNodes) MediaStrategy {
 		progressDetails: mediaProgress, resultDetails: mediaResult,
 		payload: func(definition contracts.RoomWorkloadDefinition[contracts.MediaUnitDetails],
 			attempt genericAttempt[contracts.MediaUnitDetails, contracts.MediaResultDetails]) (json.RawMessage, error) {
-			return mediaPayload(media.withLatestView(definition), attempt)
+
+			return mediaPayload(media.withLatestView(definition), attempt, media.loadMetrics(attempt.WorkerID))
 		},
 		allowNoTargets: func(value contracts.MediaUnitDetails) bool { return lateJoinMedia(value.Profile) },
 		resources:      mediaResources,
@@ -295,6 +381,12 @@ func (s MediaStrategy) ValidateProgress(def genericDefinition[contracts.MediaUni
 		}
 		if err := contracts.ValidateMediaNodeLoad(*details.Load); err != nil {
 			return progress{}, err
+		}
+		if load, had := contracts.WithoutMediaNodeMetrics(*details.Load); had && !s.media.coreReadsLoadMetrics() {
+			details.Load = &load
+			if validated.Details, err = json.Marshal(details); err != nil {
+				return progress{}, err
+			}
 		}
 	}
 	return validated, nil

@@ -6,14 +6,22 @@ import (
 
 type presence interface {
 	total(at int64) int64
+
 	cut(at int64) []mediacontracts.UsageInterval
+
 	end(at int64)
+
 	hole(from, to int64)
+
 	deduct(ms, last, at int64)
 	short() int64
+
 	rebase(last, at, floor int64)
+
 	setFloor(at int64)
+
 	more() bool
+
 	started() (int64, bool)
 }
 
@@ -24,8 +32,9 @@ type intervals struct {
 	past   int64
 	first  int64
 	begun  bool
-	floor  int64
-	taken  int64
+
+	floor int64
+	taken int64
 }
 
 func (i *intervals) short() int64 {
@@ -129,6 +138,7 @@ func (t *transport) connect(at int64) {
 		t.open = at
 	case t.lost != none && at-t.lost < mediacontracts.UsageOutageMinMS:
 		if t.open == none {
+
 			t.open = max(t.floor, t.lost)
 		}
 	case t.lost != none:
@@ -253,7 +263,8 @@ type requests struct {
 	reached  int64
 	inflight int
 	over     bool
-	skipped  int64
+
+	skipped int64
 }
 
 func newRequests(targetMS int64) *requests { return &requests{target: targetMS, open: none} }
@@ -296,6 +307,7 @@ func (r *requests) hole(from, to int64) {
 		return
 	}
 	if known := r.known(from); known < from {
+
 		r.add(r.open, known)
 		r.open = none
 	} else {
@@ -361,6 +373,7 @@ func (r *requests) cut(at int64) []mediacontracts.UsageInterval {
 			r.past += end - r.open
 		}
 		if end < at {
+
 			r.open = none
 		} else {
 			r.open = at

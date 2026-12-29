@@ -22,9 +22,6 @@ type certificate struct {
 	expiresAt   time.Time
 }
 
-// Certificates owns short-lived, in-memory worker certificates. A runtime
-// assignment carries the fingerprint; clients pin that fingerprint instead of
-// relying on public DNS certificate issuance for transient worker listeners.
 type Certificates struct {
 	mu       sync.Mutex
 	now      func() time.Time
@@ -42,12 +39,19 @@ func WrapListenerWithFallback(listener net.Listener, now func() time.Time,
 }
 
 type ListenerOptions struct {
-	Fallback   func(*tls.ClientHelloInfo) (*tls.Certificate, error)
+	Fallback func(*tls.ClientHelloInfo) (*tls.Certificate, error)
+
 	MinVersion uint16
+
 	NextProtos []string
 }
 
 func WrapListenerWithOptions(listener net.Listener, now func() time.Time, options ListenerOptions) (net.Listener, *Certificates) {
+	config, store := NewStore(now, options)
+	return tls.NewListener(listener, config), store
+}
+
+func NewStore(now func() time.Time, options ListenerOptions) (*tls.Config, *Certificates) {
 	store := &Certificates{now: now, byServer: make(map[string]*certificate)}
 	minimum := options.MinVersion
 	if minimum == 0 {
@@ -70,7 +74,7 @@ func WrapListenerWithOptions(listener net.Listener, now func() time.Time, option
 			}
 			return nil, errors.New("worker certificate is not assigned")
 		}}
-	return tls.NewListener(listener, config), store
+	return config, store
 }
 
 func (store *Certificates) ForLease(expiresAt time.Time) (string, error) {

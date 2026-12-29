@@ -65,8 +65,10 @@ func (s MediaStrategy) Refresh(ctx context.Context, definition genericDefinition
 			identity.WorkloadID, identity.Attempt, refusal.Reason)
 		return none, &roomworkload.RefreshRefused{Reason: refusal.Reason, KeepRunning: refusal.Reason == "workload_retired"}
 	case err != nil:
+
 		return none, fmt.Errorf("%w: %v", roomworkload.ErrRefreshLater, err)
 	}
+
 	var ack mediacontracts.MediaAck
 	if err := json.Unmarshal(encoded, &ack); err != nil {
 		return none, fmt.Errorf("%w: invalid media_node_offer_request_ack: %v", roomworkload.ErrRefreshLater, err)
@@ -78,6 +80,7 @@ func (s MediaStrategy) Refresh(ctx context.Context, definition genericDefinition
 	if err != nil {
 		return none, fmt.Errorf("fresh offer of %s attempt %d: %w", identity.WorkloadID, identity.Attempt, err)
 	}
+
 	s.media.forgetShape(definition.ID)
 	return fresh, nil
 }
@@ -111,6 +114,7 @@ func (n *mediaNodes) decodeFreshOffer(encoded json.RawMessage,
 		fresh.Details.Role != held.Details.Role || fresh.Source.PathID != held.Source.PathID {
 		return none, errors.New("the fresh offer is not the held attempt's")
 	}
+
 	if !sameNodeRecording(fresh.Details.Recording, held.Details.Recording) {
 		return none, errors.New("the fresh offer changes the attempt's recording")
 	}
@@ -152,6 +156,7 @@ func (m *Manager) awaitMediaEvents(_ context.Context, value contracts.RoomGeneri
 		return nil
 	}
 	if life.stopped() {
+
 		return fmt.Errorf("room.media result of %s attempt %d waits for its session events: %w", value.Identity.WorkloadID,
 			value.Identity.Attempt, ErrMediaStopped)
 	}

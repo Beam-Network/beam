@@ -1,0 +1,34 @@
+{
+	"contract": "run-log/v1",
+	"description": "Seat entry member.ready by its member.",
+	"message_type": "member.ready",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_ready",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_server",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_server01",
+				"agent_id": "agent_server01"
+			},
+			"key_id": "agent_key_server01"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.ready",
+		"payload": {
+			"seat_id": "seat_server",
+			"protocol": null,
+			"installed": {
+				"model": 0
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

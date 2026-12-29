@@ -1,0 +1,36 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 162: AR offers the relay of agent_lab01 and agent_lab02 with the SHA-256 of each one's relay ticket; the orchestrator answers within 30 s.",
+	"message_type": "relay_offer",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_offer",
+	"payload": {
+		"type": "relay_offer",
+		"schema_version": "run-orch/v1",
+		"message_id": "rm_1",
+		"run_id": "drun_7f3a9c",
+		"relay_id": "rl_2be0574ec30aae89b39b8267af865766",
+		"offer_expires_at": "2026-11-14T12:00:50Z",
+		"expires_at": "2026-11-15T12:00:00Z",
+		"agents": [
+			{
+				"agent_id": "agent_lab01",
+				"ticket": {
+					"ticket_id": "rt-d88dad4d9d3bfb1fc1999e2069c5ab24",
+					"sha256": "e1859791b0ee1d8fb1407637e6cd45486e4481b06096a030ca949a91e6689411",
+					"expires_at": "2026-11-15T12:00:00Z"
+				}
+			},
+			{
+				"agent_id": "agent_lab02",
+				"ticket": {
+					"ticket_id": "rt-a32cd2e3b28b56ea7888b905ad3357b3",
+					"sha256": "2e818396428c8163f145467c30fada56518d81b775ff6995203aa40a3eccbc18",
+					"expires_at": "2026-11-15T12:00:00Z"
+				}
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

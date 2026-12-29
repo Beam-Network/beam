@@ -17,22 +17,30 @@ import (
 )
 
 const (
-	videoSlots       = 2 * maxTiles
-	layerStallMS     = 1000
-	videoStallMS     = 2000
-	keyRequestMS     = 1000
+	videoSlots = 2 * maxTiles
+
+	layerStallMS = 1000
+
+	videoStallMS = 2000
+
+	keyRequestMS = 1000
+
 	videoQueueFrames = 256
 	videoQueueBytes  = 8 << 20
-	videoGOPFrames   = 300
-	videoGOPBytes    = 8 << 20
+
+	videoGOPFrames = 300
+	videoGOPBytes  = 8 << 20
+
 	gopRefreshFrames = 240
 	gopRefreshBytes  = 6 << 20
 )
 
 type videoSlot struct {
-	mid       string
-	mu        sync.Mutex
-	clock     mediaClock
+	mid string
+
+	mu    sync.Mutex
+	clock mediaClock
+
 	ssrc      webrtc.SSRC
 	trackID   string
 	spatial   int64
@@ -56,14 +64,18 @@ type videoFrame struct {
 }
 
 type videoFeed struct {
-	trackID    string
-	active     *videoSlot
-	queue      []videoFrame
+	trackID string
+	active  *videoSlot
+	queue   []videoFrame
+
 	queueBytes int
-	gop        []videoFrame
-	gopBytes   int
-	config     videoFrame
-	lastFrame  int64
+
+	gop      []videoFrame
+	gopBytes int
+
+	config videoFrame
+
+	lastFrame int64
 }
 
 func (f *videoFeed) ready(now int64) bool {

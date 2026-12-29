@@ -37,6 +37,7 @@ func runRecordVOD(ctx context.Context, env *broadcast.Env) error {
 	remove := env.Router.Handle(&broadcast.Route{Kind: broadcast.RouteRecord, SessionID: role.node.SessionID, Node: role.node,
 		Handler: http.HandlerFunc(role.serve)})
 	defer remove()
+
 	announce := func() {
 		env.Announce([]mc.TopologyEndpoint{{Kind: "hls", URL: env.URL("/v1/hls/" + role.node.SessionID)}})
 	}
@@ -44,13 +45,14 @@ func runRecordVOD(ctx context.Context, env *broadcast.Env) error {
 	env.Players = role.viewers.Players
 	go env.RunLoad(ctx, 2*time.Second, announce)
 	for {
+		changed := role.node.Changed()
+		if _, present := role.node.Self(); !present {
+			return nil
+		}
 		select {
 		case <-ctx.Done():
 			return nil
-		case <-role.node.Changed():
-			if _, present := role.node.Self(); !present {
-				return nil
-			}
+		case <-changed:
 		}
 	}
 }
@@ -60,6 +62,7 @@ func (v *recordVOD) serve(response http.ResponseWriter, request *http.Request) {
 		broadcast.WriteError(response, http.StatusBadRequest, "invalid_request", "GET only")
 		return
 	}
+
 	broadcast.Hold(response, time.Minute)
 	access, status, code := v.auth.Authorize(v.node, request, time.Now())
 	if status != 0 {

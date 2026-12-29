@@ -1,0 +1,39 @@
+{
+	"contract": "action-run/v1",
+	"description": "A lost rank is not a member.",
+	"message_type": "action_membership",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_membership",
+	"payload": {
+		"type": "action_membership",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_mem_2",
+		"run_id": "run_01HZY8K3QW",
+		"exchange_session_id": "xs_run_01HZY8K3QW",
+		"membership_epoch": 2,
+		"issued_at": "2026-10-29T13:40:00Z",
+		"members": [
+			{
+				"rank": 0,
+				"attempt_id": "att_r0_1",
+				"worker_id": "worker-gpu-0"
+			},
+			{
+				"rank": 1,
+				"attempt_id": "att_r1_1",
+				"worker_id": "worker-gpu-1"
+			}
+		],
+		"lost": [
+			{
+				"rank": 1,
+				"attempt_id": "att_r1_9",
+				"reason": "lease_expired"
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "members"
+	}
+}

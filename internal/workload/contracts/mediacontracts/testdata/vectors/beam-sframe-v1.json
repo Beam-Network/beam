@@ -1,0 +1,3020 @@
+{
+  "cipher_suite": 4,
+  "customer_keys": [
+    {
+      "master_secret": "f388815247f22f7ebad5a9a1cca299259d6fecf2e0fb0971bf2614bde94cce33",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": 1,
+      "base_key": "6013bf72f155e15a185f2e78ec5b50ca"
+    },
+    {
+      "master_secret": "f388815247f22f7ebad5a9a1cca299259d6fecf2e0fb0971bf2614bde94cce33",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": 2,
+      "base_key": "805336e7c882089144b6f8f98002ae60"
+    },
+    {
+      "master_secret": "f388815247f22f7ebad5a9a1cca299259d6fecf2e0fb0971bf2614bde94cce33",
+      "session_id": "msn_test0000000000000000000000",
+      "epoch": 8589934592,
+      "base_key": "b3d6da382078139ac8891d514b199b79"
+    }
+  ],
+  "derivations": [
+    {
+      "kid": "0000000000000000",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "sframe_key": "45d0f394bebd4ec6d743302bc9afb825",
+      "sframe_salt": "43d65e00cff484f54995e358"
+    },
+    {
+      "kid": "00012b3c4d020109",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "sframe_key": "ccbeec4c2a329da71109d119989a32e5",
+      "sframe_salt": "d3e27233f1efdc443630aba2"
+    },
+    {
+      "kid": "ffffffffffffffff",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "sframe_key": "5a6c64b1b8ee58d7bc17f9062e0ed156",
+      "sframe_salt": "3c556292e44ae8d2185f0d19"
+    }
+  ],
+  "description": "beam-sframe-v1 vectors (cipher suite 0x0004). kid and ctr are 16 lowercase hex digits; byte strings are lowercase hex. kids: KID = sender_slot(16) | instance(24) | sender_index(16) | epoch low 8 bits, and its header with CTR 0. derivations: RFC 9605 key and salt. frames: with codec null, SFrame encrypt(metadata, plaintext) = protected; with a codec, protecting the encoded frame `plaintext` gives `protected` (clear prefix, header, ciphertext, tag); both decrypt back. failures: unprotecting `protected` with only `base_key` registered under `key_kid` fails with `expect` (authentication_failed, no_key, header_invalid, frame_invalid). sender_sequences: a sender (index, slot, instance) protecting `frames` at `epochs` with `base_keys` gives `protected`; a receiver holding the epochs decrypts them. replay: a receiver holding `base_key` at `epoch` runs the steps in order: `install` steps install an epoch key, the others unprotect `protected` and answer `expect` (ok, replay, authentication_failed). receiver_limits: a receiver bounded to `max_kids` live KIDs and `max_tombstones` tombstones (the contract's 256 and 4096 unless lowered to test the rules) holding `base_key` at `epoch` runs the steps in order: `install` installs an epoch key (ignored for a removed or replaced epoch), `remove` removes an epoch (its KIDs and tombstones), `kid_count` and `tombstone_count` are the live KIDs and tombstones held, the others unprotect `protected` and answer `expect` (ok, replay, authentication_failed, no_key, kid_limit). KID state exists only for KIDs with an authenticated frame; beyond max_kids the least recently used KID becomes a tombstone (its highest counter) and only counters above it are accepted when it returns; kid_limit only when the tombstones are full. reconnect: one session key context (SFrameSessionReceivers for `session_id`) holding `base_key` at `epoch`; a first connection's receive slot takes the context's receiver for `codec` and the steps run in order: `install` and `remove` install or remove an epoch in the context, `reconnect` is a new connection of the same session key context (its slot takes the context's receiver for `codec` again, the same receiver, then the listed epochs are installed again from a key document fetched again), the others unprotect `protected` on the current slot and answer `expect` (ok, replay, no_key): a frame received before a reconnect is refused when replayed after it. mls_exporter: RFC 9420 MLS-Exporter (HKDF-SHA256, label and context as hex bytes). customer_keys: the recommended customer-backend base key derivation.",
+  "failures": [
+    {
+      "name": "ciphertext-bit",
+      "description": "One ciphertext bit flipped.",
+      "codec": "opus",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "e8012b3c4d02010929f3d175f63e40e53304ac88a0aa85eb02c68958192ac3b59c8fa09b2e2c78a71bf3aad788067898f85177",
+      "expect": "authentication_failed"
+    },
+    {
+      "name": "tag-bit",
+      "description": "Last tag bit flipped.",
+      "codec": "opus",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "e8012b3c4d02010929f3d175f73e40e53304ac88a0aa85eb02c68958192ac3b59c8fa09b2e2c78a71bf3aad788067898f85176",
+      "expect": "authentication_failed"
+    },
+    {
+      "name": "counter-changed",
+      "description": "CTR rewritten in the header (authenticated as AAD).",
+      "codec": "opus",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "e8012b3c4d02010928f3d175f73e40e53304ac88a0aa85eb02c68958192ac3b59c8fa09b2e2c78a71bf3aad788067898f85177",
+      "expect": "authentication_failed"
+    },
+    {
+      "name": "clear-prefix-changed",
+      "description": "VP8 clear prefix byte changed (authenticated as metadata).",
+      "codec": "vp8",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "5005009d012b8002e001e8012b3c4d020109ffb77310c69b03f5fe63c9a2307a1658a83ec3dbe345640d661032cd244c8a57ab32401e258e745598314a5c40b28ff84e5ce8a9022fcaefc2",
+      "expect": "authentication_failed"
+    },
+    {
+      "name": "wrong-base-key",
+      "description": "Right KID, other epoch key.",
+      "codec": "opus",
+      "base_key": "00112233445566778899aabbccddeeff",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "e8012b3c4d02010929f3d175f73e40e53304ac88a0aa85eb02c68958192ac3b59c8fa09b2e2c78a71bf3aad788067898f85177",
+      "expect": "authentication_failed"
+    },
+    {
+      "name": "unknown-kid",
+      "description": "No key for the frame's KID.",
+      "codec": "opus",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d02010a",
+      "metadata": "",
+      "protected": "e8012b3c4d02010929f3d175f73e40e53304ac88a0aa85eb02c68958192ac3b59c8fa09b2e2c78a71bf3aad788067898f85177",
+      "expect": "no_key"
+    },
+    {
+      "name": "truncated-tag",
+      "description": "Shorter than a tag after the header.",
+      "codec": "opus",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "e8012b3c4d02010929f3d175f73e40e53304ac88a0aa85eb",
+      "expect": "authentication_failed"
+    },
+    {
+      "name": "header-truncated",
+      "description": "Extended KID length beyond the data.",
+      "codec": null,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "0000000000000000",
+      "metadata": "",
+      "protected": "f0",
+      "expect": "header_invalid"
+    },
+    {
+      "name": "header-non-minimal",
+      "description": "KID 5 written in an extended field.",
+      "codec": null,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "0000000000000005",
+      "metadata": "",
+      "protected": "800500",
+      "expect": "header_invalid"
+    },
+    {
+      "name": "vp8-short-key-frame",
+      "description": "A VP8 key frame shorter than its 10-byte prefix.",
+      "codec": "vp8",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "5005009d01",
+      "expect": "frame_invalid"
+    },
+    {
+      "name": "empty-frame",
+      "description": "Empty frame.",
+      "codec": "opus",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "key_kid": "00012b3c4d020109",
+      "metadata": "",
+      "protected": "",
+      "expect": "frame_invalid"
+    }
+  ],
+  "frames": [
+    {
+      "name": "raw-empty-metadata",
+      "description": "RFC 9605 encrypt with empty metadata.",
+      "codec": null,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "kid": "00012b3c4d020109",
+      "ctr": "0000000000000000",
+      "metadata": "",
+      "plaintext": "6265616d2d736672616d652d763120726177",
+      "protected": "e0012b3c4d020109f3e3be6cc97e219374fb823ed6b975537a2dec7d84c6acb9fee54ca8425490e6fe8b"
+    },
+    {
+      "name": "raw-with-metadata",
+      "description": "RFC 9605 encrypt with metadata.",
+      "codec": null,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "kid": "00012b3c4d020109",
+      "ctr": "00000000000003e8",
+      "metadata": "636c65617220707265666978",
+      "plaintext": "7061796c6f6164",
+      "protected": "e9012b3c4d02010903e8112cdf0a3f3fefafa228560d3b806b6a5b48f416241f8b"
+    },
+    {
+      "name": "raw-empty-plaintext",
+      "description": "Empty plaintext: header and tag only.",
+      "codec": null,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "kid": "0000000000000005",
+      "ctr": "0000000000000007",
+      "metadata": "",
+      "plaintext": "",
+      "protected": "5709a903807b84ac8bfac7afe7a591d373"
+    },
+    {
+      "name": "opus-frame",
+      "description": "Opus: no clear prefix.",
+      "codec": "opus",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "kid": "00012b3c4d020109",
+      "ctr": "0000000000000029",
+      "metadata": "",
+      "plaintext": "fc8a2b1e0f99c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6",
+      "protected": "e8012b3c4d02010929f3d175f73e40e53304ac88a0aa85eb02c68958192ac3b59c8fa09b2e2c78a71bf3aad788067898f85177"
+    },
+    {
+      "name": "vp8-key-frame",
+      "description": "VP8 key frame: 10 bytes in clear.",
+      "codec": "vp8",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "kid": "00012b3c4d020109",
+      "ctr": "00000000000000ff",
+      "metadata": "",
+      "plaintext": "5005009d012a8002e00142174217421742174217421742174217421742174217421742174217421742174217421742174217",
+      "protected": "5005009d012a8002e001e8012b3c4d020109ffb77310c69b03f5fe63c9a2307a1658a83ec3dbe345640d661032cd244c8a57ab32401e258e745598314a5c40b28ff84e5ce8a9022fcaefc2"
+    },
+    {
+      "name": "vp8-delta-frame",
+      "description": "VP8 delta frame: 3 bytes in clear.",
+      "codec": "vp8",
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "kid": "00012b3c4d020109",
+      "ctr": "0000000000000100",
+      "metadata": "",
+      "plaintext": "f10200999999999999999999999999999999999999999999999999999999999999999999",
+      "protected": "f10200e9012b3c4d0201090100a15032cb220e9ec93ab9450191aadb6a5d6383b7fb48b19bbd0466660d4c303754a9a5c4c1937c11827bdb0788688f2135"
+    },
+    {
+      "name": "vp8-large-counter",
+      "description": "Counter above 2^32.",
+      "codec": "vp8",
+      "base_key": "00112233445566778899aabbccddeeff",
+      "kid": "ffffffffffffffff",
+      "ctr": "0000010000000003",
+      "metadata": "",
+      "plaintext": "f10200999999999999999999999999999999999999999999999999999999999999999999",
+      "protected": "f10200fdffffffffffffffff0100000000037f8d9a14132e27a028a7a3489c45c778d76c473d0ab5ffdf414e25033d7385b0acd01bb25742c396ba96731f87d060bf42"
+    }
+  ],
+  "kids": [
+    {
+      "sender_slot": 0,
+      "instance": 0,
+      "sender_index": 0,
+      "epoch": 0,
+      "kid": "0000000000000000",
+      "header_ctr_0": "00"
+    },
+    {
+      "sender_slot": 0,
+      "instance": 0,
+      "sender_index": 0,
+      "epoch": 7,
+      "kid": "0000000000000007",
+      "header_ctr_0": "70"
+    },
+    {
+      "sender_slot": 0,
+      "instance": 0,
+      "sender_index": 3,
+      "epoch": 14,
+      "kid": "000000000000030e",
+      "header_ctr_0": "90030e"
+    },
+    {
+      "sender_slot": 0,
+      "instance": 5,
+      "sender_index": 20,
+      "epoch": 270,
+      "kid": "000000000500140e",
+      "header_ctr_0": "b00500140e"
+    },
+    {
+      "sender_slot": 1,
+      "instance": 2833485,
+      "sender_index": 513,
+      "epoch": 9,
+      "kid": "00012b3c4d020109",
+      "header_ctr_0": "e0012b3c4d020109"
+    },
+    {
+      "sender_slot": 65535,
+      "instance": 16777215,
+      "sender_index": 65535,
+      "epoch": 255,
+      "kid": "ffffffffffffffff",
+      "header_ctr_0": "f0ffffffffffffffff"
+    },
+    {
+      "sender_slot": 42,
+      "instance": 7,
+      "sender_index": 7,
+      "epoch": 1099511627776,
+      "kid": "002a000007000700",
+      "header_ctr_0": "e02a000007000700"
+    }
+  ],
+  "mls_exporter": [
+    {
+      "name": "mls-interop-key-schedule-suite1-epoch0",
+      "exporter_secret": "5a097e149f2a375d0b9e1d1f4dc3a9c6c1788df888e5441f41a8791f4dc56cea",
+      "label": "39626131336435346563646563376362656663623437623432363864376231393930666162633664366536373638316531363739353933383964383465346534",
+      "context": "884f1af892ab002f5be4c5d5081ade9e0e6418c6ea7a9a92e90534f19dcef785",
+      "length": 32,
+      "output": "dbce4e25e59ab4dfa6f6200f113ed08393cf6e7286d024811141c6a4dd11c0cb"
+    },
+    {
+      "name": "sframe-base-key-1",
+      "exporter_secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "label": "534672616d6520312e302042617365204b6579",
+      "context": "",
+      "length": 16,
+      "output": "3812be3b9d814b4a4443f7496abecede"
+    },
+    {
+      "name": "sframe-base-key-2",
+      "exporter_secret": "cb5ebba95ebafc77ad9be1ad7863ff015c3f1bf229484a372268847224b9546d",
+      "label": "534672616d6520312e302042617365204b6579",
+      "context": "",
+      "length": 16,
+      "output": "11f625906178ebf3652615cc162311b0"
+    }
+  ],
+  "receiver_limits": [
+    {
+      "name": "forged-kids-keep-no-state",
+      "description": "300 frames under distinct KIDs that fail authentication leave no KID state and no tombstone; the next authentic frame of a new KID is accepted.",
+      "codec": "opus",
+      "max_kids": 256,
+      "max_tombstones": 4096,
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "e0020003e80003095b00e382d0df0c59df7dfa3df3e19859d4",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003e9000309edd98eda68aafa46761eb86d70e472a5b4",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003ea000309b1f822ea1dcc4dfd89563a985addab511e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003eb000309a7da110e5cb60fa04d9177b196ae9f58c0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003ec0003094fbfa1b4a3d205a54b800bb51df11ecdca",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003ed0003094b0765478d50a4e6fc7b91f7854e67a923",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003ee0003092e1c45eb965023843990af17eea0261811",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003ef0003092710c2e2f8122b3825fcbc19ae1bc7ead0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f00003096f5608b086849a131817572eccbb2053ed",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f1000309dbfd0af1da366653372dbcff573458da39",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f2000309271685997ba15d1dd95b5d473d77543927",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f3000309002b5a801943306c7b302552a437237027",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f4000309c083a85548556f5c3bfa162f809385cf97",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f500030989cda38b12830da67777987c9aca919469",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f6000309736e2bd0e99df27b906c1d0efc459e01ba",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f700030904e5cda4df5721b54e673e38ee0896fa0a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f80003097c0215175cdc890658f537251735d0d2bf",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003f90003097701e471b52b922748b60d96361b172421",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003fa000309581c45b5b1cedce53b81785ecb91b2b8ae",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003fb000309b536644620a546b9e816f165e9a4fcb93f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003fc00030906f4845793a4b47b51a61961353d4546a0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003fd000309a28534a48e18af103fb18f1564a38e36e8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003fe000309604c8160b0077224b3426e623ed8a9efc5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020003ff000309a3ffc13c157c3c49c565ee92c487c91e38",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004000003096f0f61dde0fa5342408732d68317604f60",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004010003091e121fcd84ba24d5308746e814dc0d28a5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000402000309f0a9b76cefee8c773db2e8c29c77623436",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004030003097a5a75c564b07811329d33e9081c3c1f52",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200040400030903fdbdb3309ec6490412b2ed5523bbdd0e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004050003090a2bfdd984dc48aa8d2521e11e1d7dac83",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000406000309fcb72bf4709e6414d45e3de32c5d47e4d0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000407000309720c31de207de450e5b044532faa03189e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004080003090c0e15036445b66facb57ddb8a325e9d64",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000409000309ef71a0f8afe0a0bff369ee5aa79ac869c8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200040a000309778f9950fd6513082e11cc001df41f37f3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200040b000309d09512ad44de12034016535d65035f4fc8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200040c000309c99fbfdde011dc9eae5f342277d8e58730",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200040d0003097df3e2c1aca90ce3aa90b1a8bbdc723fdb",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200040e000309673e3227a3732f03464f393d558f2f904b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200040f00030922e6c4f9ba92abd7a2492476412245e65a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000410000309460700ae14cb99d31eb8fa6695a1c59be5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041100030937db9383d3289c9400f7e34a19156e35c3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000412000309e119120b1307c02d3943ad0161b8eb51a4",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000413000309cd2301affd6cae4b4e2867547fc6025bb5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000414000309b464b73b8aaec4b99b647b086f33980f51",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041500030973193eb73e77c2ff30c379624065feb8f6",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004160003099098d174014a0e6e682f362fb280c8f7ab",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004170003094e548a0183727eecf1af579ce24c4daf48",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000418000309c3e68d563787d48644bb07319059de1f39",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000419000309c0524189f7955fadb7cfd3db727aea8474",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041a0003097de10218468fdd19133619977ab9a3a3ff",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041b000309207f8b19f88229d296383a9f44d1db6eae",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041c000309de3bfb38627659dd09ab1e1922e4258a1a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041d00030974df8c56506e509d5ef77daee8a5f12ab8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041e00030922e267d0418b4de381fc40fe3c9d7e8e02",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200041f000309efadfc5dec052664bc929da649dbdbdf0e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000420000309f22e795b0213c2bd59d2f58cd70491c672",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004210003090a81cced8e15c95c90a4c5c653c23417c5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042200030956d11a5d8e75ccbb2d5aeb27730b917acf",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000423000309e9a4b768cc41c5fdacb305731fc4bf6431",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000424000309053cb0ec575dd1bbb0a9b5c7bac42e8d5b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042500030971a4dc49094883031a163c9c5dabf51741",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042600030956f1440118340c27bc8750e525a67d6e91",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042700030911ae71c8245740d5c05c7e1f748bff6c37",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000428000309a9e229fa1b3439e4a71f6ed8f42b9078ab",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042900030926964452778ce9184376c3feb811b85812",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042a000309208a0163785a145637860b791e7568291f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042b00030912f984a84647b630ca7f8b5ad2c3cdabe1",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042c00030959e0d0d5bc59ea067f5540c11c1dcac825",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042d000309d6aeaafaf3702ab2dd605800733513683b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042e00030908b5b2935772eb5c9e0cae7de564863144",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200042f000309f611c84f72833fb777f40256d476741a63",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004300003099933ac3cf721d03c9e7d9d1ce161def189",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000431000309d64c394c8a0c8bd533fb422ab3b33eb744",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004320003099fd292dbbc2eae559d56d804da2cba7520",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000433000309d645321615fa264bd0d99e38ecf4d2aba3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000434000309f98881446ce9e0b3a03f94f54158f98a7d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004350003092fda5afab95bde73fcf997796de33ff6ec",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004360003094d40048a1a57d65e19045455f378af4086",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000437000309fc98bd73659f250991147ff158b3ca4bfb",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004380003094476106d8867c1a7a34660d9e597c37644",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000439000309f908851b192abdaa19e049daf3a3d358d6",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200043a000309e6939cf5d5e4ebdf004ae9a97d2293c7b0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200043b000309a87107b649842330b5d94f057598fa4bcc",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200043c0003097dcd6b57badaa6f1700ad783156dbfec61",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200043d000309c0df2e72511f29fb68ce3e31db7a16eb68",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200043e0003097cd02d89d3b9857e8298f393932fc4b665",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200043f000309fa1abc787607de4cb6bef4d93ed7a23217",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044000030944197639e7e84fc7e1d8d7499eb41e0c5e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000441000309e0c5a9db724c5b63f578684c301b4a05b3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000442000309e527ce44f544a125058e36290f429145e0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004430003094ef740eafff1f5ae61f5e61d616efa289c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044400030978ad79b8888822ba0e9300b1e164616bd2",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000445000309d9ee1dfc3b4814b3c583dcdded77d6e01d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004460003094902c5015c48a026dd9267c6d67ae24efb",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004470003090863a9efe0d5c2a46372509d31cfd14758",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044800030915d969f33fd39d6b9b3079bbe2eee886ae",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004490003090abe21554a8c9c142f520df734f3d5a758",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044a000309c7802d79c001c6ad046bdb17dcbed8cc75",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044b000309a7a8401ea1b68e4dc517f50f466da350d7",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044c0003096f053a02ad7a168e8e7542861070641a6b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044d000309fdf88ecd06a7c7afad281595640072223c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044e000309b9763a162a676715b16d9d2f16b2e71d2f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200044f000309898ca1f3da4ba4367feadb375fd1ad025a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000450000309fd72281368d29c578ce6869aac15fa911d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004510003098a5eb34baa88cc1371f383d394aa9c2d66",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000452000309b7ffd80c9897231c19ced2273b6c7ba90c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000453000309649ef10bd837031304a8b5755ae5b7b3d9",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000454000309b803ac126eec2390b1b99a5e562d07d32c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000455000309f5ca747c2005cdc1f72fd5b9eb02812176",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000456000309c367f9d7293936e3f4eefe9c4051b474f1",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000457000309d1641f8e47269c81430317f2ffef189396",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200045800030915a9c9c0aeb9b669e3844d8ed8a0f0c58d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000459000309ebc9e1f511afd1c19e24e9596c2398c1c9",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200045a000309e00ff955dea927d9e749d03d565f28fd92",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200045b0003098866c8d26cee80733d67ebc857733bfd65",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200045c000309d5a6f7c01990c4bba85d9a0ea39a67c2dd",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200045d000309b9e7b61983d427397ddc4bff9c57024e4f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200045e0003095ac3aa9acd4fbc49db56bfbc795c74c4a4",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200045f00030927af9aa15a8bf488078d3774057ba58a45",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000460000309d4d1755136d9bfc8f3b1799ebdc8c435d6",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000461000309365cb1cfd802b2da5f662de11083f580c9",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004620003095b1b3e298f48e3a1d85218b1510633a069",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000463000309621f41f0e2057dfa12b0a863ef1d5b0d53",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000464000309099d1810711ae57f8516c2604fc77785bf",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000465000309e9e1035be6f7f9f6251d397782e7534303",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004660003096f38d50ae304c986ab966928c269d22d2c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200046700030943f97b8f08fae636a4fe3f56d0e139de25",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000468000309bbcfc89a8396c295ad22c5cca615871694",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000469000309ce6889244307714fc22634a36a05c2ca2d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200046a000309ebbc41082416f15f89d6ff910a6d3ed7d2",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200046b000309985eb4cdebda7fb7f8492b716b09ff87ba",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200046c0003094d7101bdb9d6093f5f2b334737389920a3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200046d000309bf0e623e86bc2c068130781063c16baa6d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200046e0003097a68c8bdc13c158d46d47c54a1eea36628",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200046f000309c4c0d3bcaae9f7c7160aff46fc02b87cc8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000470000309e82165da4a1e5eaae4b821b9e3c78ce3eb",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000471000309d8492b5e7b52f421c89779e14a483a7ace",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004720003097716bc6dd61abc6b07503a58f5491bb334",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000473000309525e0cca7486d0ccfe127a14e8b2691245",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000474000309b8783a14c8d1e53e8f581b4bd092a4cb6c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000475000309de79cbbc992f187b062aa75ba8b0ae793f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000476000309406a21241dde6f882151d5a64416339722",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000477000309684afc709c783573f059d738f5ed4992fe",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000478000309f68d035fc73186dc93d7ce75994bbf2992",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000479000309cac3b53a9fe513dcea70e48ff23f9be58b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200047a00030932f0e53e1b0b307bc7e67433a0e4ba9262",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200047b0003093864aff8905fe39d992e68c940a30d395f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200047c000309300b21f0803ae44263e9a9617f78ae322f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200047d000309dab791641a302185cc45ce96dc8878f924",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200047e000309ff11f7dcc31407deaa50df5a52a4c3fa1f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200047f000309ed039a3bb299f681846199b21fbb329d82",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004800003095842dc87bee19b9296b1c933eccc6e6e66",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048100030941ff542dc0d68fe8e3faecf0fe36ee29f5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004820003094c04b77f995b0ecb7bf05bceb19f8dd2bb",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048300030907c0739d443cfc9f9cf3953bc28a8817f1",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048400030977de4ed3ad3e7139279b7c4bdfda4b26e3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000485000309d97d811c57657bb076d60738818d8128ec",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004860003094b054f6bef25931c46952649fff621d316",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000487000309a160a452e251d8aebafad0e20ef4abd9cc",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000488000309de71659c742d4e8954c2cd53a393c9210c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000489000309ccc3e26296ff8a7186288aa05f8a62a535",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048a000309c7331fdb865ac83d574997e40424774d96",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048b000309e1ae1de9e1a7a5a649755629ca09d82f73",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048c0003096fb5d4469c826c3800568ac02bee1dcb30",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048d000309bad0f1dae056f01684f6a36239939c9a16",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048e000309069c6a14ce3e4b7fb3a917857d1219275c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200048f0003091207c9eba0d04438362fcf0b3005cf1235",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000490000309aad127d0b047076dd24c44ba6b695e429c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004910003097ab5bebca69aa83fbcbabb159fc85c81d7",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000492000309275fca922d76f4adc4b63a5a3af9ffae77",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004930003097aca65e36a76b7e7bad514362b2c1c6354",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004940003097fd8343ac6b28a00a733700928185ad2d5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004950003099c4f7fd8e13a23bcbbc9430e80afc33b1b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004960003098f24a84da28299e89ca1dcb58e996904ce",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000497000309f3d6ce8f4efc1a6d86325d3835e6bd55b6",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000498000309be47a1e4e80207f2c968293e3939350980",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200049900030934d9aa80bc3d44d7b26078f12db87ddbd8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200049a000309c08897769c870b25239fb7f7e0c477a4e4",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200049b00030998840affb509b746c7a4b2db814b7e2948",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200049c0003094d024994f788e96f00f077605b742a7528",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200049d00030921467bd9f69cf0e0314c82cd32d1e0b043",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200049e000309bb9a7ea4b05095df094af6ee7c3557aa8b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200049f000309e0b115383192150db099ecaddc8c340717",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a00003092fa52759b4586d5603a8776aa37ca7db1d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a1000309505caf6250c04357793b425aa5686edce3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a20003093e8176751107ddcd4a3150602fdbb9024c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a30003093a5157a164a70c561c442ddd7a3c20b227",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a4000309160d8fc2d8fea493e77a87e5749d37e934",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a50003094eb518b73b165eac97fbb6be8438d53afc",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a60003096060628910df2c142f9745ea6019172234",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a7000309843f4eae1cdceca8dd718974c32ee8d856",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a8000309370df1b1b784f497311e1358ba6d8f3199",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004a900030970df392a6469e038764ba5da364a4e4a03",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004aa0003098dba1b7d1286f9829d19fcab0d6d68925f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ab0003093ca420697e0befe8aa8449ebb421c7b08c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ac00030946baa8ea4a52337c3be292378e3a1f7fd5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ad000309b4a52feaaedf1066dee75fbbac91b41939",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ae0003096590b6520fd04338507430fa544d6d4b60",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004af00030976d0354b485c28616b91c775e89ac38ef0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b000030909bb0e4e3bc4530e80ea122fec1996edf2",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b10003091e916e4caae27f144e39a92fcfca435e87",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b20003099f970b2af65cf65fa4525dfbf06fbe893f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b300030956e8e4221e9c96b2afed119e7cd1f72650",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b4000309b2f880d2bdec21c81c84d888cca66feb67",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b500030964579c03c0b341323f2ae64cfe841ed0e1",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b600030957eef5add33c3a37240040ba3eec395688",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b70003096b4e6e4b859c6ca156a08b1d82e48d4684",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b80003097ec12e0e53ce9a758269c9ee44673cac06",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004b90003092679d06562f26033992bde14e58fa9c6e1",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ba000309a2cc10dc926fa60a42a22f51b489f94c4b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004bb0003093b90ec30c8f761efb976fb0f4571d5371a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004bc000309e989281c6c2a8326e3ece99f1c553bac77",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004bd000309b7e5fddc58130b94a7d6917d8ce4ef165a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004be0003097605630c353f19b0a81d5fabbfb314215b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004bf00030921f47eaf66ada321246fe05c50d57584b0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c0000309eebc08032d7455510eda279bb3fed30615",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c10003096f22bba2ef3a8ad02c00992c7a5f849ad0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c2000309b38e4d34917714557c60deb5284307a029",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c3000309f8f26fb00ea58a72538511e241546672b8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c4000309d6cfe055419093131f9c3b7971c6b20dd7",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c500030950181a8f6a9090b5c339c7cfed7e825f0e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c60003091343e12901d7c7cf5d4e296cad7bc799cb",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c70003094a8685aa1dce7fed01bb7ea3e397f57166",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c80003092f594df684ecd40a6480002f451f1a053d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004c9000309d99969f6592a85722e0bd95507c7b87fa9",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ca00030938ecd827d8b2b33649cc334f705902758d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004cb000309c62dfbbb3b9c1094d1a42a2b57b9c3ce78",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004cc00030944c0e6252a64982c572df6cd4d89a1b32f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004cd000309927a0eabc9f22bb981e068a38ff181a3e7",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ce000309a709f20a2a333703b4a75ee52698530f85",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004cf000309f8c0675e41df5566442f42b216e7b3843c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d00003094e7b031ff3fae65b2ee4d938fac914665e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d100030921229714807220c3d696b2569e4e563959",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d20003090bec686381759f44a8c1a143b09a198b51",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d30003092fec55492a601c96439b5e6d253b09976e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d400030961d89822d91d921ae6f8d0bea71819fc76",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d50003098f62139603a738cde7e22585aed3147087",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d600030913c9bb0bf8cc82d3a24fb0cb1d5357dea6",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d7000309b3bc5cd2cfebbda486c11b60cc09c057cf",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d80003091806a564211756a862542e57f7813a5a36",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004d9000309c04099f4e01dccdb4966c18165e8328b44",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004da0003096e3ca8103a47e3e3b46b6cdba514305cc3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004db000309163c062c6d690b5c105d0e2dc1ba1be97f",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004dc00030960991c47ac78472d4f300639761d21da5d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004dd000309b14c2b7ca08f33ea3c3b5e1fea03f60beb",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004de0003096324c1fff7c1ad58648731009dfa9426bd",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004df000309f65469e5acdbdad0417deaf072706967de",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e00003091f72c34f4eb54df5e1853f405f9153bc82",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e1000309bab93dd27805bea98582e02597d276364d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e20003091dbc40525680a4ff37479f2f70ae99137a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e30003095aad334cc39ba11b1029ced046f0290e76",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e40003097e04da4b0ffc1a73bc521c1d7fc98699db",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e50003097f6c2412ecb169151b553ae286e9df8f5e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e6000309c37dd29aea83998f48b8dce7c9ecccf8f6",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e7000309f31d6a85cb76fc41ea031791585ae1d459",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e8000309bcefd934ed359ea3d1f35317d8dcdc584c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004e90003091132072d2a90f8cd253a0fce7059a6b5aa",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ea000309986444e7ebc6ebd81aa47e8deeed5aa8fe",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004eb00030902dfc98cc805ac02d4d667512fc2c2848b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ec00030934681a497426d1aa78b5f2a66ee9e4c3b9",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ed000309d8be2f3ff61195a9c1c0ee83c4e674d76b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ee0003092bcf74c43189149b709983d7a5d07e7656",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ef0003097aaed871de00dd28bb57dfb9f588e10de4",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f0000309144d9a2ae31418755db586ec3c0e64b21a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f1000309eac35f5977701b1e86560d93574b6446a1",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f20003092b495aa04dfc5a54772fe0701723384355",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f3000309beb820212b323edc23a87b344c93ac39ff",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f400030977aeb2bf8200ac4711db8f2704c7304ae3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f5000309bb5ce1ed69eeb8df08c59feea225d85d53",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f600030922f3a791a88ca8622b910034144ab36af5",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f7000309bccefde62a7551bd201accaacfa39f0879",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f800030954253119bd3333dc1bdd20235be84fc44c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004f9000309f8612911e0a49db2a70ff0e751f626cfed",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004fa000309c542a12269a1cf2a5de20585125dc859a3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004fb0003093ad3b31a437e52767a7d749206ddd71262",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004fc000309be1c28c50239bf44f88b1c585d885ccc71",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004fd000309290ba6bd3d6b138404d3b65ce78966ff23",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004fe00030949651b3cdd10e1eec62ef86ef621657b73",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020004ff0003093eb3aaaf6cd6dd9f8c7cba6776931a8317",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020005000003094c315f77e9c6ec7b9062bb2c98ba16db5a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000501000309a22c6f6ac1c4724bd684497fcfe36d65f2",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000502000309aefe6b4ee162544cb225a4026d0c456f1e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000503000309dedbcf041dbdf1f8c378349c3ea08b4a3d",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050400030957120b845ceec4e46c6265a87b6f9b65c8",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000505000309998d03a405916f0052910346082a31cb6c",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020005060003096d964eb144443f07e9fbc92780b4ce100b",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050700030958aa3d0268fb74d229aa295a65e1fb59e0",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000508000309c0f9203b9978b82b20e528e8de21173525",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000509000309f8d5b17409189d5f01b8eeaf7f31599947",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050a0003096f1a4cb4f0968adb56e9b040da397df6d3",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050b00030958749133758b9d5292288f633f4bf84ae4",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050c00030960670d615ff8c2ac7ccd457fed96965dc7",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050d000309015ef841a59ade95016f184c5c1e6b9b26",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050e00030979ad5e8dbec82685767d61c1b4d9337699",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200050f000309483af86183097ca47ed2db414671cce26e",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000510000309339aa0932ddbcf9532fac11720cec9282a",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e002000511000309fbfea4eb6c984a913bbec07ced775c4fbd",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e0020005120003094102670512ff07ac9de130ef39998f32ec",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e00200051300030936ddfd0b2046f48fed425717eff849d813",
+          "expect": "authentication_failed"
+        },
+        {
+          "kid_count": 0
+        },
+        {
+          "tombstone_count": 0
+        },
+        {
+          "protected": "e00200000100030942432ed7b8f9f8d6a19c32cb3d00bd9297",
+          "expect": "ok"
+        },
+        {
+          "kid_count": 1
+        }
+      ]
+    },
+    {
+      "name": "lru-eviction-and-tombstone",
+      "description": "256 live KIDs: a 257th authentic KID evicts the least recently used one (instance 1, since instance 0 was used again) into a tombstone; the evicted KID is refused at or below its tombstone and accepted above it (evicting the next least recently used); live windows keep refusing replays.",
+      "codec": "opus",
+      "max_kids": 256,
+      "max_tombstones": 4096,
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "e0020000000003094a950895e8c208a93a641312a31bc344de",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000100030942432ed7b8f9f8d6a19c32cb3d00bd9297",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000020003098e2e02a5a760903fc2a908efec2834562c",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000003000309fd864336f9b824dacd8b49553cd445b546",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000400030970f417685d3964b37f118676e624e5a3c2",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000005000309d5af89541c163333c867ae205844e49a33",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000006000309944f2dfdf7ada54748e420ae93e79da76d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000070003095fb982c41853831c7fdaf1919410a41502",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000008000309e2f999ba28394c7063f69a4cb355ec040a",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000009000309197379377c5cb4c27d1a64a26e3811274b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000a0003096790aaf525b5aa9a7d8beb7ab12722d1ba",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000b0003097495c96910ea2be862383601b88528a4ce",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000c000309399f6a12ab0733ec23d171e09e2eca741d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000d0003092360cdea4fca3d3b9db15a28651219ea2b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000e00030994e1ebf3d9f4c860670910a452b857e069",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000f000309b6d76edb1c9effdca6ad59d003b550c146",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000010000309e5d3d0650a6af781126f3a87eb85c19849",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000011000309e2fefb08ce48b70a6fb6769bd6641364d7",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000120003096e699f574402b36ff4b9e9a5cd19d1945d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000013000309e7defa99612853e0b29ea17e92d2ea519b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000014000309ea2dc0c4c67fb8ee858e84f417ea167e49",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001500030989c67a3e43fe4f0993b4a4572da7834d77",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001600030908bb00d220ddec68f52c579a7e7cf52ff3",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000170003099bf9580014c49213345ee49cdc5ef3a7ca",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000018000309e34254d174323065ebf4488691b8874bdc",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000190003094ffce7fda5da695050ab45ba44dff68776",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001a0003092d3d11ed5398b096479c29fe27f7e6d55e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001b00030999196eb767d795c4b175d500f44663dfd5",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001c0003091b90360c9948d86c16740cc141e8f8d408",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001d000309d07a16981dd0dbe4467c93c502e67f560b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001e0003092f420eba853541b175d66d026bf88409b6",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200001f000309ffd99324619dd02667f85170080d387335",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000200003099f0748b52551f602c33de71f1a7f2a2348",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000021000309aab8306bbcc1d6ce347c4d1a18cc87b6b4",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000022000309c89656cdc00207fad32308648db3d72e92",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000023000309e9897866f4f98b9b7e4dbb028087505854",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000024000309c1472c2ee2dff9d400172dc60dc5dbb4f4",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000025000309ebb43cdc93d893d6436a5de2b8c2e7b3f7",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000026000309f1af6d37de0ec9816a9ac69d09cd26c658",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000270003091ea2c69f9f887898f035f302a966dff315",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000028000309de17180db37f7b8d2d5c6a83aab1e2ab72",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000029000309885169dacf4b8d2d43cbc2a1d09f6b3e44",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200002a000309bc2b11defa418bc38640777a2bffe62937",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200002b00030942ba9a460bcb1667f838a5aea1df44114f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200002c0003093a49e2f694e81055d1b600cc3633b66d73",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200002d0003095247231d574beb58491864592460614a9f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200002e0003090f047c86de7f79cb15efdc61198ddddac0",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200002f000309c355747f538b5f9456a1d873bdad9b3111",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000300003097d08bde663c5fbd742e1663c5c014cca8a",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000031000309d518fc1d585fd5358d568109cf5162cb1e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000032000309b596b7ed0c405436cf46ea81a56ecda44c",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000033000309e79235674088cec2bc357c207578b45c48",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000340003095141fa3d4390b61619d81abe9640e4e860",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000350003092a1f478c9fec42df0d736f868c1177ad32",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000036000309b97c83bdeb881d145ffa15e0c18998b973",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000037000309d73012d242fc8df902d431fffe982f68d9",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200003800030937b35ec17e8bc6e1bddfa9bd1c9ddb447b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000039000309d0ffa3ffe97dfcc9132d97024ed7301905",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200003a000309c3d0dc6f491a417288a919605a0cd58162",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200003b00030975bc08658d45aa705cbdb6f334379b2209",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200003c0003092d48d661e6a1dee154b32d2ac73eff7b00",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200003d000309df9016f3f562589076b485b4be89f5a250",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200003e0003090c1f334644f3096cb7fcef7f8019da577b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200003f0003091db916743365d6c64646e4eac2963fe1eb",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004000030957036b60ded1664a821c8ce371a9165969",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004100030915b8450faa67a2bc4ac5b5fb375b5ce591",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000042000309420a4a68ed0ee727ac1fcdb9137e364c1d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000043000309f6724fdc6adacd339feaaf7bafcf93533e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000044000309aded34d209c171494176bfef627661f435",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004500030930f998fbe53efc47dee125dc30cb06344d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000460003093372e9df5685ed29e82bc03b21fba153e2",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000047000309dc7e0e3b98308cab2b3c8fd0782c2de971",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000480003095aad2443ee24c85be3f199b3422479dda2",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000490003091dac936c650cb1cb7c913fba444aabc902",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004a00030992e609478399988114493ac204b4742464",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004b0003099ae7590e70dbaee1cf0e0ff57dcb28703a",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004c000309c9863018deb0336190f36a8feec80a2601",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004d000309a8209d0d058d79efba7b0a66955228b2a6",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004e00030939694efdd0704598522dc08bf0d081c58f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200004f000309e027b0e0811fa32a2ae61413a7a90444e4",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000050000309c9578bff9bd15619f878bd94160e7d3f1f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000051000309cc62da7571e75681937d9ccdd341a72a6b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000052000309e353457f09c6555d77798ba3ab54a66191",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005300030917a94abcb035dd91d4f2ba224258a9aa30",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000540003099083d96d65ea4759e08f333437b55aaef2",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000055000309b4a144d65605896eb39f5d5081e2da4b7b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005600030993717c4036d474375de6426425d7e69c32",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000057000309e60727b2e478adafc4b6d39d9e9e4d9d3d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005800030906615f755f5fdc5c5a4ea69b4777f5aae8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005900030971439050dc73b00d28bf4c8e0f75596082",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005a0003091e3e9334e2c77783b573de15d0f48c7743",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005b000309fbde0b30e780c38b7830953ffb88492d38",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005c000309767a50bdc28672f1e60b31a9de27e0a77a",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005d0003091ffc3ab349d91f86583026933467b1ef74",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005e000309ce3722659c343b7649a6c590513cc30581",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200005f000309258bb97bcd365a2c77a7598abf540803a0",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000060000309417ddf9ec32a61d6843bffc278491aaff3",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000061000309a0301486e927d86e4b0dd4449acb44743e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000062000309d47987feb7168c40770a6065e933e941ed",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000630003094ba6616704986eaa68999a37f97ce3061f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000640003095d55e588e7a7f7830857c90cfe7665ccb9",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200006500030975bfc22406bd1a3cf341014b55cfb96c6a",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000066000309009f3542bc70a9e3e6437a329e6023c7e1",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000067000309ccb0a18a74fb901b1f9f49c12fd205ad9d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000068000309b808bb6a38916893699e11652c526ba06b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000690003090120b3ed41f10283f109edb9a97626f1c2",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200006a0003096b6a8a40a417c9b2252b250bc6a31b3b2c",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200006b00030970a0a7cb7758d18b20b0a1ac42d5f4c037",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200006c000309f7275e38b235f465b81aa5c69a6b0ff14f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200006d000309f3caaa1e474f6041ad0d1bc5dd4c5d637f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200006e000309eea1e64ab600bc673f941a39f9510dccd5",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200006f0003091167d2672ddadbded3a3678dd645fd5d55",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000070000309b79e3d2b1fd32bc31bbf3c5bd261bfbbf9",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000710003096ce1f8872c33b23d16e315ddd2c8f96221",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000072000309cea76dab6774b38a6a204af892ea0af9e9",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007300030989114100eee7d263dd8a6e607b33c78062",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000074000309502555a645cb841c0939963e2e194b415e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000075000309ed7146e4b31517140b910e549147eba7ff",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007600030932596d450e3d5f9c0e4f4f25e538d4f436",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000077000309a0ddb3ce8876eb7985b0cf31c8ab9de6a2",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000078000309e198462d9bd36dba44047c36171cef7c98",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000079000309850ce22c2bd41f26f79696be230021cf57",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007a0003093df9ed23e1f5a18dbe65c96edff922080e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007b0003094f987e06de4fb5593f4cece1aaf53d8da3",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007c000309572cf4d48fc8fd11072f692cb07f155236",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007d0003092b6a4dc182cca957feb2ba93f3c6c147f0",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007e0003092d4a0c150f8afce57b345a7edb77137ae8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200007f000309480dd17c80665eaaa3f8e848d961171001",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000800003091177e1c6fb8f91619c74483cef4476b9a9",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000810003090725dbf26050f1e7866070ea44d03f5b39",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000082000309df6a8d9e0776b95b8e050e0c00d8f7c01e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000830003095d8d103de8fa1495899c97f9e9e67e8c2c",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000084000309e11c52184b01de5a050c2f6262168c9b82",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000850003099cf8d9192cd1cd7eac7aacac68ff8dc93b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200008600030923feceb6f574149cdda7e6591678206dc3",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000087000309bc2097600f9d399e6ee900c15f0cac30f2",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000880003094c739524a8746436d8143a2156a920daf4",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000089000309ef061ef76516de0a27a35ae230d14c48fd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200008a0003094b1742b329d43288405774daf520270a19",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200008b0003094045ae0b531d9da759e14d4409204fd831",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200008c0003096596e83b236043a61ed4c92eb212810e33",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200008d0003094e22421477b9051621d5f9232c94778611",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200008e000309290ae50065af853e50aca9235651fe3e47",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200008f0003097470adcb7f435133f4acc96020be2ee33f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009000030939dcbed82594fd97d9c3aa92482125abc9",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000910003099ae6be8544a6b764b4b5242adebd9b50dd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000092000309cb8d1ee8a5b91aca06610229149f3707eb",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009300030990271b4580af0bc52958c387dc419eb117",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000940003097de264d4cf34563fe6fe444c0eb526e8b8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000095000309f62af798d7907c8863da5af7d0a5c7b533",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000960003096f6c8e6eade3cd4eb1846367743ee9f4fd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000970003097f19577bb19af9fba03659258e7dfac68e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000098000309922fd4676ec82fb7dd6e0e6e9e10e30251",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000990003098ab46575fea9b58ffc09d2891ff649fd49",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009a0003095adc84820926f9d52e583f3b1a592eacad",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009b0003097d91b7c045f18904d03d9fc249ae90aa92",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009c000309fcc2d10787293651dfd3c2f65135831494",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009d0003093ef9d2c4389e2efd5cfbd6910a3ef7c0d4",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009e000309d5cd27c91eafbe86da05e9f34cf440cdfb",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200009f0003094add76054eb5326783cfc773a1c3b98416",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a0000309e44a30977dfa8e87950d47fd68f0f2fa39",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a1000309cd7aa2fb8c3ed1581367dfa35277e33e58",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a200030944c014985e33099c34d48697566f2ba878",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a30003095871ce72a6b381af034f201d109c0b8f73",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a40003091dee50df54484ae00d28e08816116f4985",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a50003096194680f20475fe285617132faa1d67e58",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a60003095ee11f05866720ad9e9196fab841706bea",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a70003091a952342e74fd2f441921514ef5092fcdd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a8000309f815d11a3ee90dc538a4558951789da036",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000a90003098f130578236ad124520900ef3925cbe0c4",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000aa000309052c24deb3aaa6ea7fd187a07d492fefb1",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ab0003097d78c4ca3c3709533c1e6afb5f14556b6b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ac00030977b5c6d16b097485f8afd5c28f6c090697",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ad00030934be6e487b0aa94fdf67a955731ae1ddbc",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ae000309a8c0cd08a548d05222a5d94b4fb71d2166",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000af000309a523ba2a74628315bfcb309a43e2586441",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b000030934720a7c9a0757ee92ceb9f1b567d71234",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b1000309aa446ae5b4d0b8b9ec5a7c139472d47e71",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b2000309533309be1b6a85beeab06e1b6810a4efbf",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b30003093b7719409f9ec3bbe47cc7a4b06b221f7c",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b4000309267bd21fcce3276ffcacb33d7dd0cd0d86",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b50003091ffcab0be359e518a51479ac044e1d9d6d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b60003091f537e1ebfc88bc9a0e5d5aa77f6924409",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b70003094284a5ecbc12dbf803b198fbec3b8314d6",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b8000309e4548c3a6c389cb1836aec77db7b89c52f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000b90003095832a519a438d19d5bf9405712b5a42066",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ba000309e805a757e1fda13fb8da4b22799c67d4cd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000bb000309df384e1d304153e17fcad3ccf1d0fe3713",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000bc000309dd4ae786926cc68643a2354f2941f4a901",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000bd000309bd9170b29ebe71cb139841bba7320e317f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000be00030929f13932d40533eb1c06aafbfa3e1f92d5",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000bf000309350eb7fafdca91bceb531398730715370d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c000030905bacf34e151a3251ba8ed5e89d59aff15",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c10003097984d64d1f3910be61dda3432f64641c20",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c2000309b78caff27b5dd2121f47fb4f1b32c45910",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c3000309f1f9ce4f0b76568294a214f99adc7a28dd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c400030973a4580f12daf8ed3d5a757f9dd0958991",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c50003099faee6705bebd7aff934d2ffa00c0291fd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c600030968a754d8c1cb54d443a9e8f15e45189230",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c7000309bf33cbc2a1029f1a3dcb8e7847b8865547",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c80003098663da39b4b8d56ea370eee8630f5b0ed6",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000c9000309c1e4561037837ff1b5a68a0a05e19c46f4",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ca0003094c6d298c3d687f5d3dc89ed311e0761817",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000cb000309144eb163fe230ac3cc27dba05d40708183",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000cc00030955e8ab6aee521b499226ddf036a9e79abf",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000cd000309dc845a3a10bda754cf365828b2cb46d667",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ce000309b247d76e74a94812cbb3b08fc80e3a064b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000cf0003099135ed0194db3ee4c700b5c2e549cd2560",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d0000309dae644f3656c66c3168344106753d331b8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d1000309e281dbd929b444b114616df6fef71e0478",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d2000309691602e034194c2ddc48526058a62be4d8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d30003096a57b7aabfb997a9bff8b6d9328a5c11a0",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d4000309fc03ae5cfdb12fb2bd9a5dd4004a12fc66",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d5000309c44cb09b4e3c604231ddde63734d3c10f8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d6000309030184e254133b1c0d1de69ba67bddfba3",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d7000309deadd9b711a847d7d7f04fc5145fde70b7",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d800030935a556969bca95f7750f70c02cbbbf54fd",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000d9000309c69c0a246ffae92bb756a1ce3723bdac43",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000da0003098bd96259d05a3e42e92f22ea9a03df7753",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000db00030990260c90aa362082288c9b1fa8e4f32e20",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000dc0003096b97957d28bf775f5d0292afa9028732a6",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000dd00030957a75a3c1f34920e590a09348d25dec0ad",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000de0003099cdabb2190a4b2424c8cf7d10ec5544a2c",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000df000309546319ca7d7276e1d52f2faebf8b294988",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e000030902011db064d955f872bafe2d64b871514b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e1000309b2b4219c3552eba876433a74cb6be4f960",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e2000309ef4d40c514d8f354c78a8998afaa41d2a1",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e3000309ca138943b1bb3f1b98dd658df2e2322457",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e40003094b40821e5de6118f9a32de0faacc2e01b8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e50003090d4e136c8efa2c8a19f9fe4c2489563790",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e6000309b2bb4bb3e9db6f3cf081082d55156c8a26",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e7000309b28694c94a4fc2955e6da5a4a1929cde64",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e8000309027bde7dbdbc929a4833b43cb2f7b56a8e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000e90003094f2580049f4aba74726ab4b8e8c5070808",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ea0003090db4085d4c6ef5a42ec842dc914f2b212f",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000eb000309b3afeda3989ad6991d1cafff8329988848",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ec0003095b1166a5956a17b7cb95df2f83ddfb5194",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ed000309daa09bc699cf098ee335d94df726d46da3",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ee000309db5a0fb2c8a2a96dc461e25b88e6842608",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ef00030976b5db1ee4396818f3b05e88b7e4b29faa",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f000030981a0156e9f8a3c13f709b04b3a9ae9036b",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f10003095d3c39403e77ef0a4b707bb5c7e3ef1992",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f200030966b1265e147bb41fdcca53bff996d9a75d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f3000309e2e035c633ab91506ef7998c625e78b01e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f40003099c0a5df95526b2e12b1f8b1e5b32863593",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f5000309a634e249021976f227793381ccc3517145",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f6000309bb08ff144aab08646bb9d4603312e54958",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f700030998d1e96dce2dd1ce709599cf59517893e8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f8000309582bdcb83c7a24782c0082d801a8ad9b04",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000f900030995a957a5866ac9473e0a2749da705acd3d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000fa000309ba13f5ca0270184942569e2d1253fb70d8",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000fb00030983806adea381d23c5e77297d78e00f41c1",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000fc000309b1993b383dbe0aa336b942fd29fee7ffed",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000fd000309aef209cdb691df80aa416578f4b4d94e57",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000fe00030967503a0bfc07b644c31d9bf1788b31b5fa",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000ff000309f6efc536ede99ca194c1ac381336eab3f0",
+          "expect": "ok"
+        },
+        {
+          "kid_count": 256
+        },
+        {
+          "protected": "e102000000000309517d9eb2011b0bcba5276187900539b73e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200010000030950def633b033026864b4819f87ab93db40",
+          "expect": "ok"
+        },
+        {
+          "kid_count": 256
+        },
+        {
+          "tombstone_count": 1
+        },
+        {
+          "protected": "e00200000100030942432ed7b8f9f8d6a19c32cb3d00bd9297",
+          "expect": "replay"
+        },
+        {
+          "protected": "e10200000100030955a703585ea18a4d35964dccfbaae9383c",
+          "expect": "ok"
+        },
+        {
+          "kid_count": 256
+        },
+        {
+          "tombstone_count": 1
+        },
+        {
+          "protected": "e10200000100030955a703585ea18a4d35964dccfbaae9383c",
+          "expect": "replay"
+        },
+        {
+          "protected": "e0020000000003094a950895e8c208a93a641312a31bc344de",
+          "expect": "replay"
+        },
+        {
+          "protected": "e0020000020003098e2e02a5a760903fc2a908efec2834562c",
+          "expect": "replay"
+        },
+        {
+          "protected": "e0020023280003091ad2d838ecb1bfb224e0b1860959e50b37",
+          "expect": "authentication_failed"
+        },
+        {
+          "kid_count": 256
+        }
+      ]
+    },
+    {
+      "name": "tombstones-full",
+      "description": "Lowered bounds (2 live KIDs, 2 tombstones): once the tombstones are full a new KID is refused (kid_limit) while known KIDs keep working (a revived KID frees its own tombstone); removing the epoch frees everything.",
+      "codec": "opus",
+      "max_kids": 2,
+      "max_tombstones": 2,
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "e0020000000003094a950895e8c208a93a641312a31bc344de",
+          "expect": "ok"
+        },
+        {
+          "protected": "e00200000100030942432ed7b8f9f8d6a19c32cb3d00bd9297",
+          "expect": "ok"
+        },
+        {
+          "protected": "e0020000020003098e2e02a5a760903fc2a908efec2834562c",
+          "expect": "ok"
+        },
+        {
+          "protected": "e002000003000309fd864336f9b824dacd8b49553cd445b546",
+          "expect": "ok"
+        },
+        {
+          "kid_count": 2
+        },
+        {
+          "tombstone_count": 2
+        },
+        {
+          "protected": "e00200000400030970f417685d3964b37f118676e624e5a3c2",
+          "expect": "kid_limit"
+        },
+        {
+          "protected": "e102000000000309517d9eb2011b0bcba5276187900539b73e",
+          "expect": "ok"
+        },
+        {
+          "kid_count": 2
+        },
+        {
+          "tombstone_count": 2
+        },
+        {
+          "protected": "e0020000000003094a950895e8c208a93a641312a31bc344de",
+          "expect": "replay"
+        },
+        {
+          "protected": "e00200000100030942432ed7b8f9f8d6a19c32cb3d00bd9297",
+          "expect": "replay"
+        },
+        {
+          "protected": "e00200000400030970f417685d3964b37f118676e624e5a3c2",
+          "expect": "kid_limit"
+        },
+        {
+          "protected": "e1020000030003098587f8711685342ee64a82144e4daad3d1",
+          "expect": "ok"
+        },
+        {
+          "remove": 9
+        },
+        {
+          "kid_count": 0
+        },
+        {
+          "tombstone_count": 0
+        },
+        {
+          "protected": "e00200000400030970f417685d3964b37f118676e624e5a3c2",
+          "expect": "no_key"
+        }
+      ]
+    },
+    {
+      "name": "removed-epoch-never-reinstalled",
+      "description": "Epoch 9 is removed after epoch 10 arrives: reinstalling 9 is ignored (no_key, so its replay window cannot be reopened); a newer epoch with the same low bits (265) installs, and 9 cannot replace it.",
+      "codec": "opus",
+      "max_kids": 256,
+      "max_tombstones": 4096,
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "e502000000000309be8f6d6b7666c39d9ed2c64cffa63c749a",
+          "expect": "ok"
+        },
+        {
+          "install": {
+            "epoch": 10,
+            "base_key": "00112233445566778899aabbccddeeff"
+          }
+        },
+        {
+          "remove": 9
+        },
+        {
+          "kid_count": 0
+        },
+        {
+          "install": {
+            "epoch": 9,
+            "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8"
+          }
+        },
+        {
+          "protected": "e502000000000309be8f6d6b7666c39d9ed2c64cffa63c749a",
+          "expect": "no_key"
+        },
+        {
+          "protected": "e602000000000309319073f3dbca928c154ac8a5ddff9237c9",
+          "expect": "no_key"
+        },
+        {
+          "protected": "e00200000000030ad7bb6f931d3a8f505242d7158634f16746",
+          "expect": "ok"
+        },
+        {
+          "install": {
+            "epoch": 265,
+            "base_key": "00112233445566778899aabbccddeeff"
+          }
+        },
+        {
+          "protected": "e0020000000003097006034b9b0e21cf0aea604ce916d43321",
+          "expect": "ok"
+        },
+        {
+          "install": {
+            "epoch": 9,
+            "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8"
+          }
+        },
+        {
+          "protected": "e10200000000030957939b525ca4bae60097eff0a27c455859",
+          "expect": "ok"
+        },
+        {
+          "protected": "e702000000000309c2b7f4561fdd1c687993faa6e58bafc734",
+          "expect": "authentication_failed"
+        }
+      ]
+    }
+  ],
+  "reconnect": [
+    {
+      "name": "replay-after-reconnect",
+      "description": "Frames received before a reconnect are refused when the SFU replays them after it (replay): the new connection's receive slot uses the session's receiver, whose windows survive; reinstalling the held epoch changes nothing; new frames are accepted.",
+      "session_id": "msn_test0000000000000000000000",
+      "codec": "vp8",
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "5005009d012a8002e001e0040a0b0c0007093232db8b1bb2bbe398865ae3720ad96cfdc84710484335479a9b3552c6a169c70996ba349750465122fe5f2123f0afcea72e1f42a8cd3500",
+          "expect": "ok"
+        },
+        {
+          "protected": "f10200e1040a0b0c000709a487a272de14e93d170308d5125875cd51d9edcc24a88580f45e506a69793bd162f1b6b227675d855254c22e80f0632fbf",
+          "expect": "ok"
+        },
+        {
+          "protected": "f10200e2040a0b0c0007099c412dd5e2a5f60d914fba1f37e0befbc6e7a0821451c8241bc3ba7c278d1b5c5510b2ba3ea141ff81732757d0ca8f0347",
+          "expect": "ok"
+        },
+        {
+          "reconnect": [
+            {
+              "epoch": 9,
+              "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8"
+            }
+          ]
+        },
+        {
+          "protected": "5005009d012a8002e001e0040a0b0c0007093232db8b1bb2bbe398865ae3720ad96cfdc84710484335479a9b3552c6a169c70996ba349750465122fe5f2123f0afcea72e1f42a8cd3500",
+          "expect": "replay"
+        },
+        {
+          "protected": "f10200e1040a0b0c000709a487a272de14e93d170308d5125875cd51d9edcc24a88580f45e506a69793bd162f1b6b227675d855254c22e80f0632fbf",
+          "expect": "replay"
+        },
+        {
+          "protected": "f10200e2040a0b0c0007099c412dd5e2a5f60d914fba1f37e0befbc6e7a0821451c8241bc3ba7c278d1b5c5510b2ba3ea141ff81732757d0ca8f0347",
+          "expect": "replay"
+        },
+        {
+          "protected": "f10200e3040a0b0c000709da16f09c84b59aebbcd6e007fb72fee1fb31bbdaa938f2bc04322acdf7dce36f58d4d9be04e18a7ca4fad43a998f72ecbb",
+          "expect": "ok"
+        },
+        {
+          "reconnect": []
+        },
+        {
+          "protected": "f10200e3040a0b0c000709da16f09c84b59aebbcd6e007fb72fee1fb31bbdaa938f2bc04322acdf7dce36f58d4d9be04e18a7ca4fad43a998f72ecbb",
+          "expect": "replay"
+        },
+        {
+          "protected": "f10200e4040a0b0c00070987101f645e5ba829a986297300e73c391675f223efa53b11200c262b276062b6ef3d33ba4575267596d32fc8d2b24b592a",
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "removed-epoch-after-reconnect",
+      "description": "Epoch 9 is removed after epoch 10 arrives; after a reconnect the client reinstalls both from an old key document: epoch 9 stays removed (no_key, its window is never reopened) and epoch 10 keeps its window (replay).",
+      "session_id": "msn_test0000000000000000000000",
+      "codec": "opus",
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "e0040a0b0c0007098cafb282563c3a203f671fec1927d027d2a18a97abe6b4843d7ae5d3a979e52031fc987db8274a35f5ff",
+          "expect": "ok"
+        },
+        {
+          "install": {
+            "epoch": 10,
+            "base_key": "00112233445566778899aabbccddeeff"
+          }
+        },
+        {
+          "protected": "e0040a0b0c00070a1ef3478a1459fa6ef6ee6c021b02d734ab2e324f0ab20ac968e82ee666af597089283b2f5e29aaa9b233",
+          "expect": "ok"
+        },
+        {
+          "remove": 9
+        },
+        {
+          "reconnect": [
+            {
+              "epoch": 9,
+              "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8"
+            },
+            {
+              "epoch": 10,
+              "base_key": "00112233445566778899aabbccddeeff"
+            }
+          ]
+        },
+        {
+          "protected": "e0040a0b0c0007098cafb282563c3a203f671fec1927d027d2a18a97abe6b4843d7ae5d3a979e52031fc987db8274a35f5ff",
+          "expect": "no_key"
+        },
+        {
+          "protected": "e1040a0b0c000709c19410f54814b3706b6c9654a2fba708a53efbc51c83dfcd8831c1eac2376d806d03db9ac44201310688",
+          "expect": "no_key"
+        },
+        {
+          "protected": "e0040a0b0c00070a1ef3478a1459fa6ef6ee6c021b02d734ab2e324f0ab20ac968e82ee666af597089283b2f5e29aaa9b233",
+          "expect": "replay"
+        },
+        {
+          "protected": "e1040a0b0c00070aa50812d9e8186bba131579ca22c053b40e28a2b7de6976c598ce40442e39d96c63420315d8c86140752c",
+          "expect": "ok"
+        }
+      ]
+    }
+  ],
+  "replay": [
+    {
+      "name": "window-1024",
+      "description": "Out of order within the window is accepted once; a duplicate and a counter 1024 below the highest are refused; a forged frame does not move the window.",
+      "codec": "opus",
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "e8012b3c4d0201090ab0b14675a506ac7c404b04ed9b0578d06881447951cb3bea15c20b31d1f4bc6ad4d9a1d712b1cc231d7d",
+          "expect": "ok"
+        },
+        {
+          "protected": "e8012b3c4d0201090c0225da2fbd1444e39d3b2a0a46461655b9e4682d9fd6961b092ef2170282ebe775d00d1ac69f812de02e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e8012b3c4d0201090bdead7f645ce49f78072241922dbe55f42523a636398c0da858f0ae0364d803b543e634753cc55ae804da",
+          "expect": "ok"
+        },
+        {
+          "protected": "e8012b3c4d0201090bdead7f645ce49f78072241922dbe55f42523a636398c0da858f0ae0364d803b543e634753cc55ae804da",
+          "expect": "replay"
+        },
+        {
+          "protected": "e9012b3c4d02010907d05fc89c100d49150987add19ea5aa854a37b1add2e42e48143015e88aac7023dfcd1678b022f394d1a532",
+          "expect": "ok"
+        },
+        {
+          "protected": "e9012b3c4d02010903d03ef324e4311bf5dbe64a921a31d2ee920d4684ae6e9c3be5193284f3881e20d5492fb31370a76474f182",
+          "expect": "replay"
+        },
+        {
+          "protected": "e9012b3c4d02010903d14a1c08a12745e62d8ab87b94949c08bef85b5a2e469389e9f83051702601826897854e0545ca0daaf84e",
+          "expect": "ok"
+        },
+        {
+          "protected": "e9012b3c4d0201091388f004e2a6871b21b78f1f8b829e0aade92fba49f16baf77758333fb8f231923c0ad0e87ac7bd59c86fbac",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e9012b3c4d02010907cfcfbbfadb51a2846cffbffb0b1f48db86f0d1cf716927b0a11daf8c9b89ff30b3ab11772c5a1752b6ff37",
+          "expect": "ok"
+        },
+        {
+          "protected": "e9012b3c4d0201091388f004e2a6871b21b78f1f8b829e0aade92fba49f16baf77758333fb8f231923c0ad0e87ac7bd59c86fbad",
+          "expect": "ok"
+        },
+        {
+          "protected": "e9012b3c4d02010907d05fc89c100d49150987add19ea5aa854a37b1add2e42e48143015e88aac7023dfcd1678b022f394d1a532",
+          "expect": "replay"
+        }
+      ]
+    },
+    {
+      "name": "reinstall-epoch",
+      "description": "Installing the epoch already held changes nothing (the window keeps counter 10); installing a newer epoch with the same low 8 bits (265) replaces the key and resets the window.",
+      "codec": "opus",
+      "epoch": 9,
+      "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+      "steps": [
+        {
+          "protected": "e8012b3c4d0201090ab0b14675a506ac7c404b04ed9b0578d06881447951cb3bea15c20b31d1f4bc6ad4d9a1d712b1cc231d7d",
+          "expect": "ok"
+        },
+        {
+          "install": {
+            "epoch": 9,
+            "base_key": "8f3c1a5e9b2d4f6071829304a5b6c7d8"
+          }
+        },
+        {
+          "protected": "e8012b3c4d0201090ab0b14675a506ac7c404b04ed9b0578d06881447951cb3bea15c20b31d1f4bc6ad4d9a1d712b1cc231d7d",
+          "expect": "replay"
+        },
+        {
+          "install": {
+            "epoch": 265,
+            "base_key": "00112233445566778899aabbccddeeff"
+          }
+        },
+        {
+          "protected": "e8012b3c4d0201090bdead7f645ce49f78072241922dbe55f42523a636398c0da858f0ae0364d803b543e634753cc55ae804da",
+          "expect": "authentication_failed"
+        },
+        {
+          "protected": "e8012b3c4d0201090a582f3f33215cd984e65b6ff9b16810151c66cf177c6ca68223866a693170495c929e28088be5e74472cd",
+          "expect": "ok"
+        }
+      ]
+    }
+  ],
+  "schema": "beam-sframe-v1",
+  "sender_sequences": [
+    {
+      "name": "opus-epoch-switch",
+      "description": "Three frames in epoch 9, then two in epoch 10 (the counter restarts under the new KID).",
+      "codec": "opus",
+      "sender_index": 513,
+      "sender_slot": 1,
+      "instance": 2833485,
+      "epochs": [
+        9,
+        9,
+        9,
+        10,
+        10
+      ],
+      "base_keys": [
+        "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+        "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+        "8f3c1a5e9b2d4f6071829304a5b6c7d8",
+        "00112233445566778899aabbccddeeff",
+        "00112233445566778899aabbccddeeff"
+      ],
+      "frames": [
+        "fc8a2b1e0f99c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f600",
+        "fc8a2b1e0f99c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f601",
+        "fc8a2b1e0f99c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f602",
+        "fc8a2b1e0f99c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f603",
+        "fc8a2b1e0f99c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f604"
+      ],
+      "protected": [
+        "e0012b3c4d0201096d0cf41feb948435f060e00b89b21e7d7624fddb3124ba13b55dfd46ed453855ec2dd124f9c2235c714ce7",
+        "e1012b3c4d020109400adf8f8f9c24b98109e063d97685566eab491b6c472e435d466a73c48a42b4a55465c7e169da9fd87a67",
+        "e2012b3c4d0201092958e44a4538c1ff5b7ef947e39dd695a324101c522dcfc21da876e910ed7e1cc7b8bbee243766ae55e03a",
+        "e0012b3c4d02010a0bac77944ecf45748c12b447d00f73609c48ed13233806e711fbeee46e8d41f9d3544ff019177de168269b",
+        "e1012b3c4d02010a40c99e4ccd60a9d75d42a6fc4c15a9deeebf5c856b9455217ff1f2d7af85c6a3f749a63e9ef1b0ef9668be"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,6 @@ package server
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -31,25 +30,6 @@ func presenceServer(t *testing.T, now time.Time) (*Server, *httptest.Server) {
 	server := httptest.NewServer(workerServer.Handler())
 	t.Cleanup(server.Close)
 	return workerServer, server
-}
-
-func call(t *testing.T, server *httptest.Server, method, path, token string, into any) int {
-	t.Helper()
-	request, _ := http.NewRequest(method, server.URL+path, nil)
-	if token != "" {
-		request.Header.Set("Authorization", "Bearer "+token)
-	}
-	response, err := http.DefaultClient.Do(request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer response.Body.Close()
-	if into != nil {
-		if err := json.NewDecoder(response.Body).Decode(into); err != nil {
-			t.Fatalf("%s %s: %v", method, path, err)
-		}
-	}
-	return response.StatusCode
 }
 
 func sameCode(a, b HumanVerificationCode) bool {

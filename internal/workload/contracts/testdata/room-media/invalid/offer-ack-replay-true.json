@@ -1,0 +1,268 @@
+{
+  "schema": "room.media",
+  "message": "media_node_offer_request_ack",
+  "description": "A fresh offer is an offer: media never replays.",
+  "payload": {
+    "type": "media_node_offer_request_ack",
+    "accepted": true,
+    "offer": {
+      "type": "room_workload_offer",
+      "schema_version": "room-workload/v1",
+      "kind": "room.media",
+      "workload_id": "mwl_package-1",
+      "room_id": "mprj_test0000000000000000000000",
+      "channel_id": "msn_test0000000000000000000000",
+      "source_member_id": "media:mprj_test0000000000000000000000",
+      "destination_snapshot": {
+        "snapshot_version": 1,
+        "targets": []
+      },
+      "authorization_epoch": 1,
+      "plan_epoch": 3,
+      "unit_id": "mwl_package-1:unit",
+      "epoch": 1,
+      "attempt": 1,
+      "required_capacity": {
+        "capability": "room.media.package.v1",
+        "units": 1
+      },
+      "path_authorizations": {
+        "source": {
+          "path_id": "mwl_package-1:unit/epoch-1/attempt-1/source",
+          "role": "source",
+          "protocol": "beam.media.node/1",
+          "expires_at": "2027-01-01T01:00:00Z",
+          "coordinator_signature": "sig-fixture"
+        },
+        "targets": []
+      },
+      "offer_expires_at": "2027-01-01T00:01:00Z",
+      "details": {
+        "session_id": "msn_test0000000000000000000000",
+        "profile": "package-llhls-v1",
+        "node_id": "package-1",
+        "role": "package",
+        "topology": {
+          "delivery_profile": "broadcast",
+          "epoch": 3,
+          "expires_at_ms": 1798765200000,
+          "ingest": null,
+          "issued_at_ms": 1798761600000,
+          "ladder": {
+            "audio": [
+              {
+                "bitrate_bps": 128000,
+                "channels": 2,
+                "codec": "aac",
+                "rendition_id": "audio",
+                "sample_rate": 48000
+              }
+            ],
+            "gop_ms": 2000,
+            "video": [
+              {
+                "bitrate_bps": 6000000,
+                "codec": "h264",
+                "fps_max": 60,
+                "height": 1080,
+                "rendition_id": "1080p",
+                "width": 1920
+              },
+              {
+                "bitrate_bps": 3000000,
+                "codec": "h264",
+                "fps_max": 60,
+                "height": 720,
+                "rendition_id": "720p",
+                "width": 1280
+              },
+              {
+                "bitrate_bps": 1200000,
+                "codec": "h264",
+                "fps_max": 30,
+                "height": 480,
+                "rendition_id": "480p",
+                "width": 854
+              },
+              {
+                "bitrate_bps": 700000,
+                "codec": "h264",
+                "fps_max": 30,
+                "height": 360,
+                "rendition_id": "360p",
+                "width": 640
+              }
+            ]
+          },
+          "links": [
+            {
+              "child": "package-1",
+              "parent": "transcode-1"
+            },
+            {
+              "child": "shield-weur-1",
+              "parent": "package-1"
+            },
+            {
+              "child": "edge-enam-1",
+              "parent": "package-1"
+            }
+          ],
+          "nodes": [
+            {
+              "endpoints": [
+                {
+                  "kind": "pull",
+                  "url": "https://worker-transcode-1.edge.example.net/v1/pull/msn_test0000000000000000000000"
+                }
+              ],
+              "hostname": "worker-transcode-1.edge.example.net",
+              "node_id": "transcode-1",
+              "node_key": "ELcVFT8Yb9D41auu_etfKhXGPWMpp-qEMR6r39Jx82Y",
+              "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+              "profile": "transcode-v1",
+              "region": "enam",
+              "role": "transcode",
+              "state": "active",
+              "tls_certificate_sha256": null,
+              "worker_id": "worker-transcode-1",
+              "workload_id": "mwl_transcode-1"
+            },
+            {
+              "endpoints": [
+                {
+                  "kind": "hls",
+                  "url": "https://worker-package-1.edge.example.net/v1/hls/msn_test0000000000000000000000"
+                }
+              ],
+              "hostname": "worker-package-1.edge.example.net",
+              "node_id": "package-1",
+              "node_key": "MMsOZpF_QBdgLnDCnHGnbtxKTDypdnpXyHLrOulBiTM",
+              "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+              "profile": "package-llhls-v1",
+              "region": "enam",
+              "role": "package",
+              "state": "active",
+              "tls_certificate_sha256": null,
+              "worker_id": "worker-package-1",
+              "workload_id": "mwl_package-1"
+            },
+            {
+              "endpoints": [
+                {
+                  "kind": "hls",
+                  "url": "https://worker-shield-weur-1.edge.example.net/v1/hls/msn_test0000000000000000000000"
+                }
+              ],
+              "hostname": "worker-shield-weur-1.edge.example.net",
+              "node_id": "shield-weur-1",
+              "node_key": "QRqY8-zVDMyXkC4G8LYV48k-8jekdF79RzBD9nWUccU",
+              "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+              "profile": "edge-http-v1",
+              "region": "weur",
+              "role": "shield",
+              "state": "active",
+              "tls_certificate_sha256": null,
+              "worker_id": "worker-shield-weur-1",
+              "workload_id": "mwl_shield-weur-1"
+            },
+            {
+              "endpoints": [],
+              "hostname": null,
+              "node_id": "edge-enam-1",
+              "node_key": null,
+              "orchestrator_hotkey": null,
+              "profile": "edge-http-v1",
+              "region": "enam",
+              "role": "edge",
+              "state": "planned",
+              "tls_certificate_sha256": null,
+              "worker_id": null,
+              "workload_id": null
+            }
+          ],
+          "packaging": {
+            "dvr_window_s": 7200,
+            "part_ms": 500,
+            "recording": true,
+            "segment_ms": 2000
+          },
+          "project_id": "mprj_test0000000000000000000000",
+          "protection": {
+            "frame_scheme": null,
+            "key_provider": null,
+            "mode": "protected",
+            "segment_encryption": "cbcs"
+          },
+          "revision": 7,
+          "room": null,
+          "schema_version": "media-topology/v1",
+          "session_id": "msn_test0000000000000000000000",
+          "tokens": {
+            "audience": "beam-media",
+            "deny": {
+              "identities": [],
+              "nonces": [
+                {
+                  "exp": 1798762200,
+                  "nonce": "n0nce-revoked-00009"
+                }
+              ]
+            },
+            "keys": [
+              {
+                "kid": "test-k1",
+                "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A"
+              },
+              {
+                "kid": "beam-svc-1",
+                "public_key": "StZypS2Q8j61hx_TizYHe4Xj5MaFoTcWBPY9xz4QheA"
+              }
+            ]
+          },
+          "view": {
+            "node_id": "package-1"
+          }
+        },
+        "service_token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoiYmVhbS1zdmMtMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6Im5vZGU6cGFja2FnZS0xIiwiaWF0IjoxNzk4NzYxNTQwLCJleHAiOjE3OTg3NjUxNDAsIm5vbmNlIjoic3ZjLXBhY2thZ2UtMS0wMDAwMDAwMDAwIn0.d_ZQCCAiYxrZFIyDp7ex99M0K_Ou8Z6kFOe8KiUaqRpGJEYtxeJXaqRA7x9av0ZnbIHB3oxYxQ8bz84pbasKCg",
+        "content_keys": [
+          {
+            "key_id": "0123456789abcdef0123456789abcdef",
+            "key": "fedcba9876543210fedcba9876543210",
+            "iv": "00112233445566778899aabbccddeeff"
+          }
+        ],
+        "playback_secret": "a428b45d20fda1a6adb856ba89ff465ab86642db3674e24a7fbed170533300ba",
+        "recording": {
+          "recording_id": "mrec_0123456789abcdefghijklmnop",
+          "bucket_prefix": "media/mprj_test0000000000000000000000/msn_test0000000000000000000000/mrec_0123456789abcdefghijklmnop/",
+          "generation": 2
+        },
+        "resume_from_sequence": 0,
+        "replay": true,
+        "heartbeat_timeout_ms": 30000,
+        "bucket_access": {
+          "prefix": "media/mprj_test0000000000000000000000/msn_test0000000000000000000000/mrec_0123456789abcdefghijklmnop/g2/",
+          "methods": [
+            "PUT"
+          ],
+          "signer": null,
+          "credential": {
+            "endpoint": "https://0123456789abcdef.r2.cloudflarestorage.com",
+            "bucket": "beam-media-recordings",
+            "region": "auto",
+            "access_key_id": "AKIDEXAMPLE0123456789",
+            "secret_access_key": "Bkaq0nVS2xudnG2_3o__tJM5oBIyWk_cSW1BqksRFJc",
+            "session_token": "lYLwncyTmnRZzGx37NqHmXQz1nw1ltpASX3dIL7VwSQ",
+            "expires_at_ms": 1798848000000
+          }
+        },
+        "media_sequence_floor": 17987622001
+      }
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "offer.details"
+  }
+}

@@ -24,7 +24,8 @@ const (
 
 var (
 	ErrSendSideBWEClosed = errors.New("SendSideBwe closed")
-	ErrUnknownStream     = errors.New("unknown ssrc")
+
+	ErrUnknownStream = errors.New("unknown ssrc")
 )
 
 type Pacer interface {
@@ -132,7 +133,7 @@ func (e *SendSideBWE) AddStream(info *interceptor.StreamInfo, writer interceptor
 	var hdrExtID uint8
 	for _, e := range info.RTPHeaderExtensions {
 		if e.URI == transportCCURI {
-			hdrExtID = uint8(e.ID)
+			hdrExtID = uint8(e.ID) //nolint:gosec // G115
 
 			break
 		}

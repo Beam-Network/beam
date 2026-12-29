@@ -200,8 +200,7 @@ func (h *Handler) Execute(ctx context.Context, spec domain.Spec) (domain.Result,
 			workloadprogress.Report(ctx, map[string]string{"room_progress_details": string(details)})
 			lastProgress = time.Now()
 		}
-		// Persist the anti-replay cursor before forwarding the datagram. A
-		// restart may lose learned peer addresses, but never sequence authority.
+
 		if err := saveRoomCheckpoint(ctx, assignment.RoomID, connection.LocalAddr().String(), lastSequence, &packets, &dropped, &transferred); err != nil {
 			return domain.Result{}, err
 		}

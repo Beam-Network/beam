@@ -101,6 +101,7 @@ func TestSelectRoomPeerObservationsDeduplicatesAndBounds(t *testing.T) {
 	if selected := SelectRoomPeerObservations(nil); selected != nil {
 		t.Fatalf("no observations selected %+v", selected)
 	}
+
 	var sent []RoomPeerObservation
 	for chunk, address := range []int{1, 2, 1, 3, 4, 5, 6} {
 		sent = append(sent, observation("member-a", address, int64(chunk)))
@@ -113,9 +114,11 @@ func TestSelectRoomPeerObservationsDeduplicatesAndBounds(t *testing.T) {
 	if want := []string{"member-a-1-0", "member-a-2-1", "member-a-3-3", "member-a-4-4"}; !slices.Equal(ids, want) {
 		t.Fatalf("kept %v, want %v", ids, want)
 	}
+
 	if selected := SelectRoomPeerObservations([]RoomPeerObservation{observation("member-a", 1, 0), observation("member-b", 1, 0)}); len(selected) != 2 {
 		t.Fatalf("kept %+v", selected)
 	}
+
 	sent = nil
 	for member := 0; member < 20; member++ {
 		for address := 1; address <= 4; address++ {
@@ -138,6 +141,7 @@ func TestSelectRoomPeerObservationsDeduplicatesAndBounds(t *testing.T) {
 			t.Fatalf("%s kept %d observations", member, count)
 		}
 	}
+
 	kept := make([]RoomPeerObservation, 1, 4)
 	kept[0] = observation("member-a", 1, 0)
 	grown, ok := AddRoomPeerObservation(kept, observation("member-a", 2, 1))

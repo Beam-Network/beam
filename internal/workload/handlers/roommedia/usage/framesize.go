@@ -59,6 +59,7 @@ func RTPFrameSize(codec string, payload []byte) (width, height int) {
 			return aggregated(payload[2:], H265Size)
 		}
 	case "video/av1":
+
 		if payload[0]&0x08 == 0 {
 			return 0, 0
 		}

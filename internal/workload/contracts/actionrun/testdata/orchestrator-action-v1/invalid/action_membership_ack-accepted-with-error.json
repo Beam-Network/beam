@@ -1,0 +1,24 @@
+{
+	"contract": "action-run/v1",
+	"description": "An accepted ack carries no error.",
+	"message_type": "action_membership_ack",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_membership_ack",
+	"payload": {
+		"type": "action_membership_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_mem_2",
+		"accepted": true,
+		"error": {
+			"code": "stale_epoch",
+			"detail": null
+		},
+		"run_id": "run_01HZY8K3QW",
+		"membership_epoch": 2,
+		"delivered_attempt_ids": []
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "error"
+	}
+}

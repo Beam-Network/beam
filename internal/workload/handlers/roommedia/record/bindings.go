@@ -167,6 +167,7 @@ func (u *upstream) subscribe(layer wantedLayer, mid string) error {
 		u.selectors[layer.trackID].bind(value, time.Now())
 	}
 	u.mu.Unlock()
+
 	var rid any
 	if layer.rid != "" {
 		rid = layer.rid

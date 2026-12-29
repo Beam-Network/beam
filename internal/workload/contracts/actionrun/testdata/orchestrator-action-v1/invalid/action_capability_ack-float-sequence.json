@@ -1,0 +1,12 @@
+{
+	"contract": "action-run/v1",
+	"description": "An integer field refuses a float-encoded number, even 7.0.",
+	"message_type": "action_capability_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability_ack",
+	"payload_msgpack_hex": "86a474797065b5616374696f6e5f6361706162696c6974795f61636bae736368656d615f76657273696f6ead616374696f6e2d72756e2f7631b061636b65645f6d6573736167655f6964a96d73675f6361705f37a86163636570746564c3a56572726f72c0a873657175656e6365cb401c000000000000",
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "sequence"
+	}
+}

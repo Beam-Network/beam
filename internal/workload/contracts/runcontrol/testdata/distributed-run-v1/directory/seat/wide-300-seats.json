@@ -1,0 +1,4857 @@
+{
+	"contract": "member-host/v1",
+	"description": "Item 160: seat_stage_150 of a 300-seat directory. Its host fetched the bytes the ref names (SHA-256 and size), which are the directory's JCS, of this run and epoch, listing the seat; its two grants pair it with the previous and the next shard of its chain.",
+	"message": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_150",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_150",
+		"epoch": 3,
+		"directory": {
+			"sha256": "f13a312530e928185f8c007bd6ce28e271e8652e0527f5487e8eeb19a8a0e762",
+			"size_bytes": 53043,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/f13a312530e928185f8c007bd6ce28e271e8652e0527f5487e8eeb19a8a0e762?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": [
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 3,
+				"lane": "fwd",
+				"from_seat": "seat_stage_149",
+				"to_seat": "seat_stage_150",
+				"carrier": "circuit",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "R/N+ajYuxk7b7Ay6oRx+C1hqNSyNjGhjSYhYjN79MvItFoX2nY7bk9yOJPoa56QyGGrKITGc4At2R4aeXt2qCQ=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 3,
+				"lane": "fwd",
+				"from_seat": "seat_stage_150",
+				"to_seat": "seat_stage_151",
+				"carrier": "circuit",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "VlOmf2P2709pk7ei6ys7ejgw0N0SyStDyY/aSuUsHshD19/igmg38czyVif8VKxjxYbCXwEUPaYs516RgV6JDg=="
+			}
+		]
+	},
+	"directory": {
+		"schema": "run-directory/v1",
+		"run_id": "drun_7f3a9c",
+		"epoch": 3,
+		"shards": {
+			"stage": 4
+		},
+		"seats": [
+			{
+				"seat_id": "seat_stage_0",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "0"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "0"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_2",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "0"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_3",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "0"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_4",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "1"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_5",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "1"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_6",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "1"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_7",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "1"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_8",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "2"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_9",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "2"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_10",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "2"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_11",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "2"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_12",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "3"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_13",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "3"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_14",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "3"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_15",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "3"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_16",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "4"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_17",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "4"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_18",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "4"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_19",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "4"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_20",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "5"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_21",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "5"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_22",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "5"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_23",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "5"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_24",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "6"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_25",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "6"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_26",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "6"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_27",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "6"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_28",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "7"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_29",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "7"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_30",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "7"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_31",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "7"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_32",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "8"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_33",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "8"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_34",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "8"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_35",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "8"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_36",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "9"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_37",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "9"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_38",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "9"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_39",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "9"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_40",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "10"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_41",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "10"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_42",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "10"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_43",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "10"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_44",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "11"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_45",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "11"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_46",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "11"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_47",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "11"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_48",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "12"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_49",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "12"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_50",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "12"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_51",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "12"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_52",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "13"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_53",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "13"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_54",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "13"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_55",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "13"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_56",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "14"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_57",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "14"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_58",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "14"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_59",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "14"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_60",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "15"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_61",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "15"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_62",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "15"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_63",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "15"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_64",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "16"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_65",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "16"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_66",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "16"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_67",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "16"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_68",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "17"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_69",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "17"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_70",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "17"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_71",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "17"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_72",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "18"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_73",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "18"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_74",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "18"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_75",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "18"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_76",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "19"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_77",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "19"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_78",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "19"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_79",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "19"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_80",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "20"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_81",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "20"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_82",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "20"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_83",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "20"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_84",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "21"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_85",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "21"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_86",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "21"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_87",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "21"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_88",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "22"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_89",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "22"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_90",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "22"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_91",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "22"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_92",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "23"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_93",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "23"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_94",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "23"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_95",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "23"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_96",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "24"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_97",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "24"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_98",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "24"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_99",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "24"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_100",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "25"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_101",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "25"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_102",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "25"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_103",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "25"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_104",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "26"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_105",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "26"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_106",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "26"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_107",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "26"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_108",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "27"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_109",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "27"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_110",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "27"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_111",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "27"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_112",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "28"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_113",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "28"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_114",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "28"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_115",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "28"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_116",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "29"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_117",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "29"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_118",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "29"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_119",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "29"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_120",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "30"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_121",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "30"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_122",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "30"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_123",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "30"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_124",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "31"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_125",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "31"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_126",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "31"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_127",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "31"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_128",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "32"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_129",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "32"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_130",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "32"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_131",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "32"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_132",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "33"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_133",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "33"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_134",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "33"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_135",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "33"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_136",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "34"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_137",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "34"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_138",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "34"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_139",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "34"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_140",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "35"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_141",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "35"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_142",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "35"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_143",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "35"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_144",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "36"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_145",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "36"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_146",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "36"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_147",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "36"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_148",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "37"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_149",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "37"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_150",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "37"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_151",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "37"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_152",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "38"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_153",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "38"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_154",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "38"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_155",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "38"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_156",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "39"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_157",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "39"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_158",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "39"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_159",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "39"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_160",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "40"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_161",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "40"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_162",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "40"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_163",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "40"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_164",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "41"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_165",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "41"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_166",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "41"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_167",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "41"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_168",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "42"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_169",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "42"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_170",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "42"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_171",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "42"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_172",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "43"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_173",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "43"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_174",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "43"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_175",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "43"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_176",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "44"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_177",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "44"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_178",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "44"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_179",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "44"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_180",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "45"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_181",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "45"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_182",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "45"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_183",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "45"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_184",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "46"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_185",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "46"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_186",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "46"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_187",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "46"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_188",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "47"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_189",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "47"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_190",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "47"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_191",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "47"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_192",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "48"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_193",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "48"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_194",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "48"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_195",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "48"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_196",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "49"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_197",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "49"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_198",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "49"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_199",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "49"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_200",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "50"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_201",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "50"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_202",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "50"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_203",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "50"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_204",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "51"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_205",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "51"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_206",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "51"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_207",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "51"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_208",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "52"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_209",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "52"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_210",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "52"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_211",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "52"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_212",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "53"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_213",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "53"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_214",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "53"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_215",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "53"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_216",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "54"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_217",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "54"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_218",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "54"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_219",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "54"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_220",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "55"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_221",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "55"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_222",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "55"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_223",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "55"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_224",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "56"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_225",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "56"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_226",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "56"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_227",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "56"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_228",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "57"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_229",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "57"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_230",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "57"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_231",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "57"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_232",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "58"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_233",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "58"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_234",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "58"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_235",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "58"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_236",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "59"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_237",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "59"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_238",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "59"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_239",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "59"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_240",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "60"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_241",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "60"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_242",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "60"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_243",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "60"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_244",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "61"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_245",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "61"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_246",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "61"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_247",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "61"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_248",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "62"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_249",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "62"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_250",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "62"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_251",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "62"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_252",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "63"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_253",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "63"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_254",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "63"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_255",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "63"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_256",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "64"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_257",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "64"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_258",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "64"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_259",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "64"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_260",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "65"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_261",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "65"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_262",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "65"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_263",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "65"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_264",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "66"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_265",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "66"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_266",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "66"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_267",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "66"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_268",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "67"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_269",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "67"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_270",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "67"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_271",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "67"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_272",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "68"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_273",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "68"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_274",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "68"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_275",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "68"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_276",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "69"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_277",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "69"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_278",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "69"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_279",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "69"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_280",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "70"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_281",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "70"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_282",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "70"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_283",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "70"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_284",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "71"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_285",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "71"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_286",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "71"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_287",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "71"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_288",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "72"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_289",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "72"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_290",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "72"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_291",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "72"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_292",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "73"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_293",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "73"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_294",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "73"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_295",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "73"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_296",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					1
+				],
+				"groups": {
+					"chain": "74"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_297",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					1,
+					2
+				],
+				"groups": {
+					"chain": "74"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_298",
+				"role": "stage",
+				"shard": 2,
+				"range": [
+					2,
+					3
+				],
+				"groups": {
+					"chain": "74"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_299",
+				"role": "stage",
+				"shard": 3,
+				"range": [
+					3,
+					4
+				],
+				"groups": {
+					"chain": "74"
+				},
+				"labels": {
+					"orchestrator": "c4ee2386db4d9c65f7a010299d8db7da"
+				},
+				"holder": "orchestrator"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

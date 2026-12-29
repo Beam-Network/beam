@@ -1,0 +1,28 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision round.closed.",
+	"message_type": "round.closed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_round_closed",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "round.closed",
+		"payload": {
+			"round": 3,
+			"outcome": "completed",
+			"versions": {
+				"model": 3
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

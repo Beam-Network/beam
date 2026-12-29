@@ -24,13 +24,11 @@ import (
 
 const boxObject = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-// boxEmulator serves a ranged source object and emulates Box upload-session
-// parts and small-file form uploads.
 type boxEmulator struct {
 	t      *testing.T
 	server *httptest.Server
 	mu     sync.Mutex
-	// respond overrides the Box reply for the given 1-based upload request.
+
 	respond      func(attempt int, w http.ResponseWriter, r *http.Request, body []byte) bool
 	uploads      [][]byte
 	sourceReads  int
@@ -169,7 +167,6 @@ func (box *boxEmulator) uploadCount() int {
 	return len(box.uploads)
 }
 
-// boxPart is the authenticated_part_v1 destination BeamCore offers for bytes 8-23.
 func (box *boxEmulator) boxPart(index int) contracts.TransferPart {
 	return contracts.TransferPart{
 		Index: index, Length: 16,

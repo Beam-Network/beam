@@ -30,7 +30,7 @@ func TestZeroTargetsAdmitOnlyLateJoinWebRTCMedia(t *testing.T) {
 		t.Fatalf("late-join WebRTC media was rejected: %v", err)
 	}
 	payload, err := mediaPayload(webRTC.Workload, genericAttempt[contracts.MediaUnitDetails, contracts.MediaResultDetails]{
-		WorkerID: "worker-1", Source: genericPath{Credential: &contracts.RoomPathLease{PathID: source.PathID, Role: "source"}}})
+		WorkerID: "worker-1", Source: genericPath{Credential: &contracts.RoomPathLease{PathID: source.PathID, Role: "source"}}}, false)
 	if err != nil {
 		t.Fatal(err)
 	}

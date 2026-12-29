@@ -1,0 +1,15 @@
+{
+	"contract": "member-run/v3",
+	"description": "Metrics.",
+	"message_type": "metrics",
+	"direction": "program",
+	"payload": {
+		"type": "metrics",
+		"metrics": {
+			"loss": 2.2
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

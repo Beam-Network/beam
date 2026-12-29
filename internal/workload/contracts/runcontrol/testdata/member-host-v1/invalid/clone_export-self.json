@@ -1,0 +1,20 @@
+{
+	"contract": "member-host/v1",
+	"description": "A seat exports its state for another seat, never for itself.",
+	"message_type": "clone_export",
+	"payload": {
+		"type": "clone_export",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ce_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1",
+		"epoch": 3,
+		"request_id": "cl_4f1d2a",
+		"for_seat": "seat_stage_1"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "for_seat"
+	}
+}

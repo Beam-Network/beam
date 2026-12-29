@@ -1,0 +1,17 @@
+{
+	"contract": "run-log/v1",
+	"description": "The first record: previous_hash is the plan hash.",
+	"message_type": "record",
+	"payload": {
+		"sequence": 1,
+		"previous_hash": "94aaa49f7fba9230eb5cbe0f351301ef927b6b2cc0763f1c5ab4ee39f5442e0c",
+		"recorded_at": "2026-10-31T12:00:00.000000001Z",
+		"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfMSIsImF1dGhvciI6eyJraW5kIjoiZW5naW5lIiwia2V5X2lkIjoiYXJfa2V5XzEifSwiZXBvY2giOjAsImF1dGhvcmVkX2F0IjoiMjAyNi0xMC0zMVQxMjowMDowMFoiLCJraW5kIjoicnVuLnBsYW5uZWQiLCJwYXlsb2FkIjp7InJvb21faWQiOiJyb29tXzdmM2EiLCJydW5fcm9vbSI6ZmFsc2UsInJvbGVzIjp7InNlcnZlciI6eyJiYWNrZW5kIjoicm9vbS1tZW1iZXJzIiwibGlmZXRpbWUiOiJ0YXNrIiwibWluIjoxLCJtYXgiOjF9LCJjbGllbnQiOnsiYmFja2VuZCI6ImV4dGVybmFsLXdvcmtlcnMiLCJsaWZldGltZSI6InRhc2siLCJtaW4iOjIsIm1heCI6OH19fX0=",
+		"body_hash": "49a84a34bcc64c37e26abf54e155d7573f5d1b0e90ab13914884cc1f192fba9f",
+		"signature": "YZD3/WyOlahcq5V/eqiPOhC5Cur2V0jEJ5JpuB8EeZyPdFuEeDwts0qL6sgBVvIWgQu1L8LC4O+isnbXKa+SBA==",
+		"record_hash": "e593c490e561f3e3f236c3867d06c82bc0650be2a1a19365b5a68f199fb91c14"
+	},
+	"expect": {
+		"valid": true
+	}
+}

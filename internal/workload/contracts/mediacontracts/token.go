@@ -9,21 +9,26 @@ import (
 )
 
 const (
-	TokenPrefix             = "bmt1."
-	TokenMaxLength          = 4096
-	TokenMaxPayloadBytes    = 2048
-	TokenClockSkewSeconds   = 60
+	TokenPrefix          = "bmt1."
+	TokenMaxLength       = 4096
+	TokenMaxPayloadBytes = 2048
+
+	TokenClockSkewSeconds = 60
+
 	TokenMaxLifetimeSeconds = 86400
-	DefaultTokenAudience    = "beam-media"
-	MaxTokenInteger         = 9007199254740991
+
+	DefaultTokenAudience = "beam-media"
+
+	MaxTokenInteger = 9007199254740991
 )
 
 const (
-	ServiceKeyIDPrefix      = "beam-svc-"
-	ManagedKeyIDPrefix      = "mk-"
-	NodeIdentityPrefix      = "node:"
-	AuditIdentityPrefix     = "audit:"
-	MemberIdentityPrefix    = "member:"
+	ServiceKeyIDPrefix   = "beam-svc-"
+	ManagedKeyIDPrefix   = "mk-"
+	NodeIdentityPrefix   = "node:"
+	AuditIdentityPrefix  = "audit:"
+	MemberIdentityPrefix = "member:"
+
 	StreamKeyIdentityPrefix = "stream_key:"
 )
 
@@ -116,9 +121,10 @@ type TokenClaims struct {
 }
 
 type TokenKey struct {
-	KeyID     string  `json:"kid"`
-	PublicKey string  `json:"public_key"`
-	MaxRole   *string `json:"max_role,omitempty"`
+	KeyID     string `json:"kid"`
+	PublicKey string `json:"public_key"`
+
+	MaxRole *string `json:"max_role,omitempty"`
 }
 
 type TokenDenyNonce struct {
@@ -443,6 +449,7 @@ func (verifier *TokenVerifier) Verify(token string, now int64) (TokenClaims, err
 		return TokenClaims{}, err
 	}
 	if strings.HasPrefix(claims.Identity, StreamKeyIdentityPrefix) {
+
 		return TokenClaims{}, tokenError(ErrTokenGrantOnly, "")
 	}
 	return claims, nil

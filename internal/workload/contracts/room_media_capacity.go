@@ -15,6 +15,8 @@ var MediaWorkerRoles = []string{"media.sfu", "media.relay", "media.ingest", "med
 
 const MediaWorkerFeaturesMax = 16
 
+const MediaWorkerFeatureLoadMetrics = "media_load_metrics"
+
 var mediaWorkerFeaturePattern = regexp.MustCompile(`^[a-z0-9_.]{1,64}$`)
 
 const MediaCapacityReportIntervalMS = 30_000
@@ -69,8 +71,11 @@ func ValidateWorkerMediaCapacity(value mediacontracts.WorkerCapacity) error {
 		return errors.New("media capacity cache is invalid")
 	}
 	load := value.Load
+	ratio := func(value *float64) bool { return value == nil || (*value >= 0 && *value <= 1) }
+	count := func(value *int64) bool { return value == nil || *value >= 0 }
 	if load.CPURatio < 0 || load.CPURatio > 1 || load.EgressMbps < 0 || load.IngressMbps < 0 || load.Sessions < 0 ||
-		load.Subscribers < 0 || load.EncoderSessions < 0 || load.CacheUsedBytes < 0 {
+		load.Subscribers < 0 || load.EncoderSessions < 0 || load.CacheUsedBytes < 0 || !ratio(load.GPURatio) ||
+		!ratio(load.EncoderRatio) || !count(load.MemoryUsedBytes) || !count(load.MemoryLimitBytes) {
 		return errors.New("media capacity load is invalid")
 	}
 	if value.EdgeHostname != nil && !mediacontracts.ValidHostname(*value.EdgeHostname) {

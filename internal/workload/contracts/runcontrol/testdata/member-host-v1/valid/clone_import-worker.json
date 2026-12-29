@@ -1,0 +1,36 @@
+{
+	"contract": "member-host/v1",
+	"description": "AR has the clone, a Worker seat, import the state its source on the same orchestrator holds; the host reads it over the run's exchange circuit.",
+	"message_type": "clone_import",
+	"payload": {
+		"type": "clone_import",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ci_2",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1b",
+		"epoch": 3,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_stage_1b",
+			"backend": "external-workers",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+		},
+		"request_id": "cl_4f1d2a",
+		"from_seat": "seat_stage_1",
+		"path": "inputs/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+		"artifact": {
+			"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"size_bytes": 268435456,
+			"media_type": "application/octet-stream",
+			"location": {
+				"kind": "seat-workspace",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"attempt_id": "att_1",
+				"path": "artifacts/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

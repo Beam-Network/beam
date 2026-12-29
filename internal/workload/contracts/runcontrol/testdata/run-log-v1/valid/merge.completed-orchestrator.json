@@ -1,0 +1,36 @@
+{
+	"contract": "run-log/v1",
+	"description": "Seat entry merge.completed by the orchestrator of a Worker merge seat.",
+	"message_type": "merge.completed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_merge_completed",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_merge_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "merge.completed",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"seat_id": "seat_merge_1",
+			"node_id": "node_l1_1",
+			"artifact": {
+				"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+				"size_bytes": 1048576,
+				"media_type": "application/octet-stream"
+			},
+			"metrics": {}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

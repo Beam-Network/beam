@@ -1,0 +1,39 @@
+{
+	"contract": "member-run/v3",
+	"description": "One output per part (item 157): two outputs of one port name the same shard.",
+	"message_type": "step.result",
+	"direction": "program",
+	"payload": {
+		"type": "step.result",
+		"phase": "round",
+		"round": 3,
+		"step_id": "sparseloco",
+		"outputs": [
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights-0.bin",
+				"shard": 0
+			},
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights-1.bin",
+				"shard": 0
+			},
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights-2.bin",
+				"shard": 2
+			}
+		],
+		"metrics": {
+			"loss": 2.31
+		},
+		"units": 8,
+		"base_version": 0
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "outputs"
+	}
+}

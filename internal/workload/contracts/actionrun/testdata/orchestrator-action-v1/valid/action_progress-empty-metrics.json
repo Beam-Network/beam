@@ -1,0 +1,24 @@
+{
+	"contract": "action-run/v1",
+	"description": "An empty map is encoded as {}, never omitted or null.",
+	"message_type": "action_progress",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_progress",
+	"payload": {
+		"type": "action_progress",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_prog_13",
+		"run_id": "run_01HZY8K3QW",
+		"attempt_id": "att_r0_1",
+		"rank": 0,
+		"sequence": 13,
+		"reported_at": "2026-10-29T13:54:00Z",
+		"status": "running",
+		"phase": "running",
+		"step": 5,
+		"metrics": {},
+		"checkpoint_request": null
+	},
+	"expect": {
+		"valid": true
+	}
+}

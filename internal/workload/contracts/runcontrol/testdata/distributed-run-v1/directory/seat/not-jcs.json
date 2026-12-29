@@ -1,0 +1,74 @@
+{
+	"contract": "member-host/v1",
+	"description": "Item 160: the bytes the ref names parse as the directory, but they are not its JCS bytes (indented), so they are not the object directory.published digests: refused.",
+	"message": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1",
+		"epoch": 1,
+		"directory": {
+			"sha256": "f73f719cca0f56b5e95733def962edbcb0dcbdbaf13eeb2bc0a59a08cabadf2e",
+			"size_bytes": 910,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/f73f719cca0f56b5e95733def962edbcb0dcbdbaf13eeb2bc0a59a08cabadf2e?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": [
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "act",
+				"from_seat": "seat_stage_0",
+				"to_seat": "seat_stage_1",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "yQHHoacP1jhkbU6L59mOxfFi/4OF1SFCkMnkEtmD79w/iDATUdq3XxwNAT5L2t7QUXCAybaJzHGVsiMCRyALAQ=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "act",
+				"from_seat": "seat_stage_1",
+				"to_seat": "seat_stage_2",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "vP4Cmr2aK6Q1E+nAT8zCzyPVRnzYLa4lhQmyO3Xkw66svlangxJG6cIqORWr/ZKmX4Yz0nFIc/raywvMZwu7Ag=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "grad",
+				"from_seat": "seat_stage_1",
+				"to_seat": "seat_stage_0",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "1W7AoHEI3GLv8IDAER9H4iCNuELL3yTHG0EaSZ5GRokTz18AwWVNILx058kKzH/+UY0F+P6X9qQmDoLAS2ghAw=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "grad",
+				"from_seat": "seat_stage_2",
+				"to_seat": "seat_stage_1",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "DiRuw7yJ/WV7b4Vgr9DrhldTNRkIsPs/pQ24/Q+1vOaoaTibCReKoMGKN97zurv7QdOI4dWWgnnTxnSv5t9pAQ=="
+			}
+		]
+	},
+	"directory_text": "{\n  \"schema\": \"run-directory/v1\",\n  \"run_id\": \"drun_7f3a9c\",\n  \"epoch\": 1,\n  \"shards\": {\n    \"stage\": 3\n  },\n  \"seats\": [\n    {\n      \"seat_id\": \"seat_stage_0\",\n      \"role\": \"stage\",\n      \"shard\": 0,\n      \"range\": [\n        0,\n        4\n      ],\n      \"groups\": {},\n      \"labels\": {\n        \"agent\": \"1400bcf831689482cd78b99969eda2bc\"\n      },\n      \"holder\": \"org-agent\"\n    },\n    {\n      \"seat_id\": \"seat_stage_1\",\n      \"role\": \"stage\",\n      \"shard\": 1,\n      \"range\": [\n        4,\n        8\n      ],\n      \"groups\": {},\n      \"labels\": {\n        \"agent\": \"1400bcf831689482cd78b99969eda2bc\"\n      },\n      \"holder\": \"org-agent\"\n    },\n    {\n      \"seat_id\": \"seat_stage_2\",\n      \"role\": \"stage\",\n      \"shard\": 2,\n      \"range\": [\n        8,\n        12\n      ],\n      \"groups\": {},\n      \"labels\": {\n        \"agent\": \"1400bcf831689482cd78b99969eda2bc\"\n      },\n      \"holder\": \"org-agent\"\n    }\n  ]\n}",
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "directory"
+	}
+}

@@ -1,0 +1,33 @@
+{
+	"contract": "action-run/v1",
+	"description": "Two leases renewed; one attempt was already declared lost.",
+	"message_type": "action_heartbeat_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_heartbeat_ack",
+	"payload": {
+		"type": "action_heartbeat_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_hb_40",
+		"accepted": true,
+		"error": null,
+		"leases": [
+			{
+				"attempt_id": "att_r0_1",
+				"renewed": true,
+				"lease_expires_at": "2026-10-29T14:01:00Z"
+			},
+			{
+				"attempt_id": "att_r1_1",
+				"renewed": true,
+				"lease_expires_at": "2026-10-29T14:01:00Z"
+			},
+			{
+				"attempt_id": "att_r2_1",
+				"renewed": false,
+				"reason": "lease_expired"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

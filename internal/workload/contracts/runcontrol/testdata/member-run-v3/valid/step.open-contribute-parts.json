@@ -1,0 +1,43 @@
+{
+	"contract": "member-run/v3",
+	"description": "A contribute duty of a whole-model seat covering three parts of an all-reduce by shard (item 157): the step.open names each part's shard and units, and the program answers one output per part.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 3,
+		"step_id": "sparseloco",
+		"slot": null,
+		"duty": "contribute",
+		"inputs": [],
+		"deadline_at": null,
+		"config_version": 0,
+		"shards": [
+			{
+				"shard": 0,
+				"range": [
+					0,
+					4
+				]
+			},
+			{
+				"shard": 1,
+				"range": [
+					4,
+					8
+				]
+			},
+			{
+				"shard": 2,
+				"range": [
+					8,
+					12
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"contract": "action-run/v1",
+	"description": "Provisioned after the offer deadline: AR re-placed the group.",
+	"message_type": "action_provisioned_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_provisioned_ack",
+	"payload": {
+		"type": "action_provisioned_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_prov_1",
+		"accepted": false,
+		"error": {
+			"code": "offer_expired",
+			"detail": null
+		},
+		"run_id": "run_01HZY8K3QW",
+		"offer_id": "off_1"
+	},
+	"expect": {
+		"valid": true
+	}
+}

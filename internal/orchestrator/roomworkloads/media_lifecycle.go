@@ -8,13 +8,15 @@ import (
 	"runtime/debug"
 	"sync"
 	"time"
+
+	"github.com/Beam-Network/beam/internal/planes"
 )
 
 const (
-	mediaPanicMinBackoff = time.Second
-	mediaPanicMaxBackoff = 30 * time.Second
-	mediaPanicQuarantine = 3
-	mediaPanicWindow     = 10 * time.Minute
+	mediaPanicMinBackoff = planes.DefaultMinBackoff
+	mediaPanicMaxBackoff = planes.DefaultMaxBackoff
+	mediaPanicQuarantine = planes.DefaultQuarantineCrashes
+	mediaPanicWindow     = planes.DefaultQuarantineWindow
 )
 
 type mediaRestartPolicy struct {
@@ -123,6 +125,7 @@ func (n *mediaNodes) startLocked() error {
 	n.upstream.repair()
 	next := newMediaLife()
 	pending := n.handOver(previous, next)
+
 	restarted := n.restarted
 	n.restarted = make(chan struct{})
 	close(restarted)
@@ -154,6 +157,7 @@ func (n *mediaNodes) handOver(previous, next *mediaLife) int {
 				waiting++
 			}
 		}
+
 		n.life.Store(next)
 	})
 	return waiting

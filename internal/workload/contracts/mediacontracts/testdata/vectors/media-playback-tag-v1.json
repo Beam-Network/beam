@@ -1,0 +1,113 @@
+{
+  "description": "Playback tags (section 12.4). tags: playbackTag / PlaybackTag of a token nonce with the session's playback secret (hex). requests: requestPlaybackTag / RequestPlaybackTag of the `v` values of a request (tag null: the request is anonymous). playlists: tagMediaPlaylist / TagMediaPlaylist of a media playlist answered to a player; a child node and a cache get `body`.",
+  "playlists": [
+    {
+      "body": "#EXTM3U\n#EXT-X-VERSION:9\n#EXT-X-TARGETDURATION:3\n#EXT-X-SERVER-CONTROL:CAN-BLOCK-RELOAD=YES,CAN-SKIP-UNTIL=18.00000,PART-HOLD-BACK=1.50000\n#EXT-X-PART-INF:PART-TARGET=0.5\n#EXT-X-MEDIA-SEQUENCE:1186\n#EXT-X-MAP:URI=\"init_0123456789abcdef.mp4\"\n#EXTINF:2.00000,\nseg_1186.m4s\n#EXT-X-DISCONTINUITY\n#EXT-X-MAP:URI=\"init_fedcba9876543210.mp4\"\n#EXT-X-PART:DURATION=0.50000,URI=\"seg_1187.0.m4s\",INDEPENDENT=YES\n#EXTINF:2.00000,\nseg_1187.m4s\n#EXT-X-PART:DURATION=0.50000,URI=\"seg_1188.0.m4s\"\n#EXT-X-PRELOAD-HINT:TYPE=PART,URI=\"seg_1188.1.m4s\"\n#EXT-X-RENDITION-REPORT:URI=\"../audio/playlist.m3u8\",LAST-MSN=1188,LAST-PART=0\n",
+      "description": "Inits, segments, parts and the preload hint are tagged; the rendition report is not.",
+      "name": "live",
+      "tag": "7BvNR78rWltTVtrg",
+      "tagged": "#EXTM3U\n#EXT-X-VERSION:9\n#EXT-X-TARGETDURATION:3\n#EXT-X-SERVER-CONTROL:CAN-BLOCK-RELOAD=YES,CAN-SKIP-UNTIL=18.00000,PART-HOLD-BACK=1.50000\n#EXT-X-PART-INF:PART-TARGET=0.5\n#EXT-X-MEDIA-SEQUENCE:1186\n#EXT-X-MAP:URI=\"init_0123456789abcdef.mp4?v=7BvNR78rWltTVtrg\"\n#EXTINF:2.00000,\nseg_1186.m4s?v=7BvNR78rWltTVtrg\n#EXT-X-DISCONTINUITY\n#EXT-X-MAP:URI=\"init_fedcba9876543210.mp4?v=7BvNR78rWltTVtrg\"\n#EXT-X-PART:DURATION=0.50000,URI=\"seg_1187.0.m4s?v=7BvNR78rWltTVtrg\",INDEPENDENT=YES\n#EXTINF:2.00000,\nseg_1187.m4s?v=7BvNR78rWltTVtrg\n#EXT-X-PART:DURATION=0.50000,URI=\"seg_1188.0.m4s?v=7BvNR78rWltTVtrg\"\n#EXT-X-PRELOAD-HINT:TYPE=PART,URI=\"seg_1188.1.m4s?v=7BvNR78rWltTVtrg\"\n#EXT-X-RENDITION-REPORT:URI=\"../audio/playlist.m3u8\",LAST-MSN=1188,LAST-PART=0\n"
+    },
+    {
+      "body": "#EXTM3U\n#EXT-X-VERSION:9\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:1186\n#EXT-X-SKIP:SKIPPED-SEGMENTS=900\n#EXTINF:2.00000,\nseg_2087.m4s\n",
+      "description": "A delta update (EXT-X-SKIP).",
+      "name": "delta",
+      "tag": "7BvNR78rWltTVtrg",
+      "tagged": "#EXTM3U\n#EXT-X-VERSION:9\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:1186\n#EXT-X-SKIP:SKIPPED-SEGMENTS=900\n#EXTINF:2.00000,\nseg_2087.m4s?v=7BvNR78rWltTVtrg\n"
+    },
+    {
+      "body": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-TARGETDURATION:3\n#EXT-X-MAP:URI=\"g1/init_0123456789abcdef.mp4\"\n#EXTINF:2.00000,\ng1/seg_0.m4s\n#EXT-X-DISCONTINUITY\n#EXT-X-MAP:URI=\"g2/init_fedcba9876543210.mp4\"\n#EXTINF:2.00000,\ng2/seg_900.m4s\n#EXT-X-ENDLIST\n",
+      "description": "A stitched recording with generation directories.",
+      "name": "recording",
+      "tag": "7BvNR78rWltTVtrg",
+      "tagged": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-TARGETDURATION:3\n#EXT-X-MAP:URI=\"g1/init_0123456789abcdef.mp4?v=7BvNR78rWltTVtrg\"\n#EXTINF:2.00000,\ng1/seg_0.m4s?v=7BvNR78rWltTVtrg\n#EXT-X-DISCONTINUITY\n#EXT-X-MAP:URI=\"g2/init_fedcba9876543210.mp4?v=7BvNR78rWltTVtrg\"\n#EXTINF:2.00000,\ng2/seg_900.m4s?v=7BvNR78rWltTVtrg\n#EXT-X-ENDLIST\n"
+    },
+    {
+      "body": "#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"data:text/plain;base64,AAAAAAAAAAAAAAAAAAAAAA==\",KEYFORMAT=\"org.w3.clearkey\",KEYFORMATVERSIONS=\"1\"\n#EXT-X-MAP:URI=\"init_0123456789abcdef.mp4\"\n#EXTINF:2.00000,\nseg_1.m4s\n",
+      "description": "Keys are not tagged.",
+      "name": "protected",
+      "tag": "7BvNR78rWltTVtrg",
+      "tagged": "#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"data:text/plain;base64,AAAAAAAAAAAAAAAAAAAAAA==\",KEYFORMAT=\"org.w3.clearkey\",KEYFORMATVERSIONS=\"1\"\n#EXT-X-MAP:URI=\"init_0123456789abcdef.mp4?v=7BvNR78rWltTVtrg\"\n#EXTINF:2.00000,\nseg_1.m4s?v=7BvNR78rWltTVtrg\n"
+    },
+    {
+      "body": "#EXTM3U\r\n#EXT-X-TARGETDURATION:3\r\n#EXT-X-MAP:BYTERANGE=\"718@0\",URI=\"init_0123456789abcdef.mp4?x=1\"\r\n#EXTINF:2.00000,\r\nseg_1.m4s?x=1\r\n",
+      "description": "A URI with a query gets &v=; CRLF lines keep their end.",
+      "name": "existing-query",
+      "tag": "7BvNR78rWltTVtrg",
+      "tagged": "#EXTM3U\r\n#EXT-X-TARGETDURATION:3\r\n#EXT-X-MAP:BYTERANGE=\"718@0\",URI=\"init_0123456789abcdef.mp4?x=1&v=7BvNR78rWltTVtrg\"\r\n#EXTINF:2.00000,\r\nseg_1.m4s?x=1&v=7BvNR78rWltTVtrg\r\n"
+    }
+  ],
+  "requests": [
+    {
+      "name": "tag",
+      "tag": "7BvNR78rWltTVtrg",
+      "values": [
+        "7BvNR78rWltTVtrg"
+      ]
+    },
+    {
+      "name": "absent",
+      "tag": null,
+      "values": []
+    },
+    {
+      "name": "empty",
+      "tag": null,
+      "values": [
+        ""
+      ]
+    },
+    {
+      "name": "too-short",
+      "tag": null,
+      "values": [
+        "7BvNR78rWltTVtr"
+      ]
+    },
+    {
+      "name": "too-long",
+      "tag": null,
+      "values": [
+        "7BvNR78rWltTVtrgA"
+      ]
+    },
+    {
+      "name": "alphabet",
+      "tag": null,
+      "values": [
+        "AAAAAAAA+AAAAAAA"
+      ]
+    },
+    {
+      "name": "twice",
+      "tag": null,
+      "values": [
+        "7BvNR78rWltTVtrg",
+        "7BvNR78rWltTVtrg"
+      ]
+    },
+    {
+      "name": "a-credential",
+      "tag": null,
+      "values": [
+        "bpc1.AAAA.AAAA"
+      ]
+    }
+  ],
+  "schema": "beam-playback-tag/v1",
+  "secret": "a428b45d20fda1a6adb856ba89ff465ab86642db3674e24a7fbed170533300ba",
+  "tags": [
+    {
+      "nonce": "n0nce-subscribe-0001",
+      "tag": "7BvNR78rWltTVtrg"
+    },
+    {
+      "nonce": "n0nce-viewer-00001",
+      "tag": "WkKa2d9lXyOanGoY"
+    },
+    {
+      "nonce": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "tag": "gJA9jJIir6Zl5hPi"
+    }
+  ]
+}

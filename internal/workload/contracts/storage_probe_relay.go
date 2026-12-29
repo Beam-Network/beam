@@ -17,11 +17,6 @@ import (
 	"time"
 )
 
-// Storage probe relay (`storage.probe.relay.v2`): BeamCore opens a short-lived
-// relay through an orchestrator to one of its workers, which splices raw bytes
-// to the storage host and port named by the intent. BeamCore runs TLS end to
-// end over the relay, so participants only forward ciphertext. Every limit
-// comes from a BeamCore-signed intent that the worker verifies before dialing.
 const (
 	StorageProbeRelayCapability      = "storage.probe.relay.v2"
 	StorageProbeRelayProtocolVersion = 2
@@ -33,7 +28,6 @@ const (
 	StorageProbeRelayClockSkew       = 30 * time.Second
 )
 
-// BeamCore control message types. Data and close travel in both directions.
 const (
 	StorageProbeRelayOpenType   = "storage_probe_relay_open"
 	StorageProbeRelayOpenedType = "storage_probe_relay_opened"
@@ -41,7 +35,6 @@ const (
 	StorageProbeRelayCloseType  = "storage_probe_relay_close"
 )
 
-// Close reasons.
 const (
 	StorageProbeRelayCompleted         = "completed"
 	StorageProbeRelayEOF               = "eof"
@@ -61,8 +54,6 @@ const (
 	StorageProbeRelayIOError           = "io_error"
 )
 
-// StorageProbeRelayOpen asks a worker to open one relay. The intent is carried
-// verbatim so the worker verifies exactly what BeamCore signed.
 type StorageProbeRelayOpen struct {
 	RelayID   string          `json:"relay_id"`
 	Intent    json.RawMessage `json:"intent"`
@@ -73,8 +64,6 @@ type StorageProbeRelayOpened struct {
 	RelayID string `json:"relay_id"`
 }
 
-// StorageProbeRelayData carries 1..max_frame_bytes relayed bytes as standard
-// base64 with padding; seq starts at 0 per relay and direction.
 type StorageProbeRelayData struct {
 	RelayID string `json:"relay_id"`
 	Seq     int64  `json:"seq"`
@@ -86,7 +75,6 @@ type StorageProbeRelayClose struct {
 	Reason  string `json:"reason"`
 }
 
-// StorageProbeRelayIntent is the BeamCore-signed relay authorization.
 type StorageProbeRelayIntent struct {
 	SchemaVersion      string `json:"schema_version"`
 	KeyID              string `json:"key_id"`
@@ -131,8 +119,6 @@ func ValidStorageProbeRelayReason(reason string) bool {
 	return storageProbeRelayReasonPattern.MatchString(reason)
 }
 
-// ParseStorageProbeRelayIntent decodes an intent strictly: every field present
-// and non-null with its JSON type, and no other field.
 func ParseStorageProbeRelayIntent(raw json.RawMessage) (StorageProbeRelayIntent, error) {
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &fields); err != nil {
@@ -156,7 +142,6 @@ func ParseStorageProbeRelayIntent(raw json.RawMessage) (StorageProbeRelayIntent,
 	return intent, nil
 }
 
-// CanonicalMessage returns the exact bytes BeamCore signs.
 func (intent StorageProbeRelayIntent) CanonicalMessage() []byte {
 	fields := []string{
 		intent.SchemaVersion, intent.KeyID, intent.Environment, intent.RelayID, intent.OrchestratorHotkey,
@@ -167,10 +152,6 @@ func (intent StorageProbeRelayIntent) CanonicalMessage() []byte {
 	return []byte(StorageProbeRelaySignatureDomain + "\x00" + strings.Join(fields, "\n"))
 }
 
-// ValidateFields checks the intent's field formats and caps, including the
-// host form and the port range. Whether the target's addresses are public and
-// the time window are checked separately because they map to their own close
-// reasons.
 func (intent StorageProbeRelayIntent) ValidateFields() error {
 	switch {
 	case intent.SchemaVersion != StorageProbeRelayIntentSchema:
@@ -197,7 +178,6 @@ func (intent StorageProbeRelayIntent) ValidateFields() error {
 	return nil
 }
 
-// Window parses issued_at and expires_at.
 func (intent StorageProbeRelayIntent) Window() (time.Time, time.Time, error) {
 	issuedAt, err := parseStorageProbeRelayTime(intent.IssuedAt)
 	if err != nil {
@@ -210,7 +190,6 @@ func (intent StorageProbeRelayIntent) Window() (time.Time, time.Time, error) {
 	return issuedAt, expiresAt, nil
 }
 
-// CheckTime enforces the intent's time window at now.
 func (intent StorageProbeRelayIntent) CheckTime(now time.Time) error {
 	issuedAt, expiresAt, err := intent.Window()
 	if err != nil {
@@ -233,14 +212,11 @@ func parseStorageProbeRelayTime(value string) (time.Time, error) {
 	return time.Parse("2006-01-02T15:04:05.000Z", value)
 }
 
-// StorageProbeRelayKeyID is the first 16 lowercase hex characters of SHA-256
-// over the raw 32-byte public key.
 func StorageProbeRelayKeyID(publicKey ed25519.PublicKey) string {
 	digest := sha256.Sum256(publicKey)
 	return hex.EncodeToString(digest[:])[:16]
 }
 
-// ParseStorageProbeRelayPublicKey decodes a base64url (unpadded) raw Ed25519 key.
 func ParseStorageProbeRelayPublicKey(encoded string) (ed25519.PublicKey, error) {
 	raw, err := base64.RawURLEncoding.Strict().DecodeString(strings.TrimSpace(encoded))
 	if err != nil || len(raw) != ed25519.PublicKeySize {
@@ -249,8 +225,6 @@ func ParseStorageProbeRelayPublicKey(encoded string) (ed25519.PublicKey, error) 
 	return ed25519.PublicKey(raw), nil
 }
 
-// VerifyStorageProbeRelayIntent checks the intent's Ed25519 signature with the
-// key whose key_id equals intent.key_id.
 func VerifyStorageProbeRelayIntent(publicKey ed25519.PublicKey, intent StorageProbeRelayIntent, signature string) bool {
 	if len(publicKey) != ed25519.PublicKeySize || StorageProbeRelayKeyID(publicKey) != intent.KeyID ||
 		!storageProbeRelaySignaturePattern.MatchString(signature) {
@@ -263,18 +237,11 @@ func VerifyStorageProbeRelayIntent(publicKey ed25519.PublicKey, intent StoragePr
 	return ed25519.Verify(publicKey, intent.CanonicalMessage(), raw)
 }
 
-// validStorageProbeRelayHost accepts an intent host: a lowercase DNS hostname
-// or a canonical IP literal.
 func validStorageProbeRelayHost(host string) bool {
 	_, literal := StorageProbeRelayIPLiteral(host)
 	return literal || IsStorageProbeRelayHostname(host)
 }
 
-// StorageProbeRelayIPLiteral returns the address of a host written as a
-// canonical IP literal: IPv4 dotted decimal without leading zeros, or IPv6 in
-// lowercase RFC 5952 compressed form without brackets or zone. IPv4-mapped
-// IPv6 is never a literal target: BeamCore sends such a host as its IPv4
-// literal.
 func StorageProbeRelayIPLiteral(host string) (netip.Addr, bool) {
 	address, err := netip.ParseAddr(host)
 	if err != nil || address.Zone() != "" || address.String() != host || strings.HasPrefix(host, "::ffff:") {
@@ -283,8 +250,6 @@ func StorageProbeRelayIPLiteral(host string) (netip.Addr, bool) {
 	return address, true
 }
 
-// IsStorageProbeRelayHostname accepts a lowercase DNS hostname with at least
-// two labels whose last label is not numeric. IP literals are not hostnames.
 func IsStorageProbeRelayHostname(host string) bool {
 	if host == "" || len(host) > 253 || host != strings.ToLower(host) {
 		return false
@@ -304,8 +269,6 @@ func IsStorageProbeRelayHostname(host string) bool {
 	return true
 }
 
-// Address ranges that are never relay targets beyond what netip classifies:
-// shared, reserved, benchmark, documentation and translation ranges.
 var publicAddressBlockedPrefixes = []netip.Prefix{
 	netip.MustParsePrefix("0.0.0.0/8"),
 	netip.MustParsePrefix("100.64.0.0/10"),
@@ -330,9 +293,6 @@ var publicAddressBlockedPrefixes = []netip.Prefix{
 
 var publicAddressNAT64Prefix = netip.MustParsePrefix("64:ff9b::/96")
 
-// PublicAddressAllowed reports whether a target address, resolved or
-// an IP literal, is a public unicast address. IPv4-mapped and NAT64-translated
-// addresses are judged by the IPv4 address they carry.
 func PublicAddressAllowed(address netip.Addr) bool {
 	address = address.Unmap()
 	if publicAddressNAT64Prefix.Contains(address) {
@@ -350,8 +310,6 @@ func PublicAddressAllowed(address netip.Addr) bool {
 	return true
 }
 
-// DecodeStorageProbeRelayData decodes one frame's standard padded base64
-// payload and enforces 1..maxFrameBytes decoded bytes.
 func DecodeStorageProbeRelayData(encoded string, maxFrameBytes int64) ([]byte, error) {
 	if encoded == "" || int64(len(encoded)) > (maxFrameBytes+2)/3*4 {
 		return nil, errors.New("storage probe relay frame size is invalid")
@@ -363,8 +321,6 @@ func DecodeStorageProbeRelayData(encoded string, maxFrameBytes int64) ([]byte, e
 	return data, nil
 }
 
-// AdvertisesCapabilityProtocol reports whether a manifest lists the capability
-// together with its current protocol version, regardless of capacity.
 func AdvertisesCapabilityProtocol(manifest CapabilityManifest, capability string) bool {
 	capability = strings.TrimSpace(capability)
 	if capability == "" {

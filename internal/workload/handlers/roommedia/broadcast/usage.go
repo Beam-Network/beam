@@ -32,9 +32,10 @@ type Usage struct {
 }
 
 type Connection struct {
-	inner     *usage.Connection
-	mu        sync.Mutex
-	seen      time.Time
+	inner *usage.Connection
+	mu    sync.Mutex
+	seen  time.Time
+
 	stream    bool
 	connected atomic.Bool
 }

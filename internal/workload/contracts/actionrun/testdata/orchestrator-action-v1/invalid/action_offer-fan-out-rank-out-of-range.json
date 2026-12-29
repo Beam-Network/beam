@@ -1,0 +1,42 @@
+{
+	"contract": "action-run/v1",
+	"description": "A fan_out rank is below group_size.",
+	"message_type": "action_offer",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_offer",
+	"payload": {
+		"type": "action_offer",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_off_f2",
+		"run_id": "run_fan_1",
+		"offer_id": "off_f2",
+		"shape": "fan_out",
+		"group_size": 4,
+		"placement": "external_workers",
+		"runtime": "oci",
+		"trust_level": "external",
+		"action_package_name": "@beam/synthetic-trainer",
+		"action_version": "1.4.0",
+		"artifact_sha256": "3b7e5c1d9a2f4e6b8c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
+		"resources": {
+			"memory_bytes": 8589934592,
+			"scratch_bytes": 21474836480,
+			"gpu": {
+				"count": 1
+			}
+		},
+		"offer_expires_at": "2026-10-29T13:00:15Z",
+		"executions": [
+			{
+				"rank": 4,
+				"execution_id": "run_fan_1_r2",
+				"attempt_id": "att_f2_2",
+				"attempt": 2
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "executions"
+	}
+}

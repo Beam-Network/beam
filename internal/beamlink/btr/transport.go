@@ -1,6 +1,3 @@
-// Package btr maps Beam Tunnel Rooms wire streams onto authenticated,
-// multiplexed Worker Circuits. Beam Tunnel remains authoritative for BTR
-// assignments, encryption, frame validation, persistence, and delivery state.
 package btr
 
 import (
@@ -128,6 +125,7 @@ func validateWireFrame(frame json.RawMessage) error {
 		value.Envelope.WireVersion != WireVersionV1 || value.Envelope.FrameType == "" || len(value.AssignmentToken) > MaxTokenBytes {
 		return errors.New("invalid BTR wire frame envelope")
 	}
+
 	return nil
 }
 

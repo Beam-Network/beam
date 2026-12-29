@@ -1,0 +1,30 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A relayed entry for a seat that is not the orchestrator's.",
+	"message_type": "log_relay_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.log_relay_ack",
+	"payload": {
+		"type": "log_relay_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "om_1",
+		"accepted": true,
+		"error": null,
+		"results": [
+			{
+				"body_hash": "1e9ef8fdcec6aa5a806fc8914c4c9cf35d4bac64b4b7d0d9320814141e974d62",
+				"appended": true,
+				"sequence": 5,
+				"duplicate": false
+			},
+			{
+				"body_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+				"appended": false,
+				"code": "seat_unknown",
+				"detail": null
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

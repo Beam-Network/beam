@@ -1,0 +1,75 @@
+{
+	"contract": "run-log/v1",
+	"description": "A seat's offset is the GPUs of the seats before it.",
+	"message_type": "shape.decided",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_shape_decided",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "shape.decided",
+		"payload": {
+			"decision": 1,
+			"role": "client",
+			"cause": "launch",
+			"rule": "shape/v1",
+			"supply": {
+				"observed_at": "2026-11-24T05:00:00Z",
+				"groups": [
+					{
+						"source": {
+							"kind": "orchestrator",
+							"hotkey": "5F3sa2TJAWMqDhXG6jhV4N8ko9SxwGy8TpaNS1repo5EYjQX"
+						},
+						"model": "RTX A6000",
+						"vram_bytes": 51539607552,
+						"free": 4,
+						"workers": 1
+					},
+					{
+						"source": {
+							"kind": "orchestrator",
+							"hotkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"
+						},
+						"model": "RTX A6000",
+						"vram_bytes": 51539607552,
+						"free": 4,
+						"workers": 1
+					}
+				],
+				"truncated": 0
+			},
+			"kind": "islands",
+			"seats": [
+				{
+					"ordinal": 0,
+					"gpus": 4,
+					"offset": 0,
+					"group": 0
+				},
+				{
+					"ordinal": 1,
+					"gpus": 4,
+					"offset": 3,
+					"group": 1
+				}
+			],
+			"total_gpus": 8,
+			"when_single": "inner-only",
+			"alternatives": [],
+			"from_round": 1,
+			"reason": "two hosts of 4 free RTX A6000; 8 GPUs as islands reach min_gain x 4"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.seats.1.offset"
+	}
+}

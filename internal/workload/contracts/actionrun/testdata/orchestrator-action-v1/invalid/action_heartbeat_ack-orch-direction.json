@@ -1,0 +1,19 @@
+{
+	"contract": "action-run/v1",
+	"description": "AR never receives its own heartbeat acks on the orch direction.",
+	"message_type": "action_heartbeat_ack",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_heartbeat_ack",
+	"payload": {
+		"type": "action_heartbeat_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_hb_40",
+		"accepted": true,
+		"error": null,
+		"leases": []
+	},
+	"expect": {
+		"valid": false,
+		"error": "bad_subject",
+		"path": ""
+	}
+}

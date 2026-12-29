@@ -94,8 +94,9 @@ func (r *Role) runSource(ctx context.Context, body io.Reader) error {
 	}
 	var encoder *audioEncoder
 	if audio != nil && audioTrack != nil {
-		encoder = newAudioEncoder(ctx, r.env.Config.Transcode, r.ladder.Audio[0], audioTrack, audio, r.nodeName())
+		encoder = newAudioEncoder(ctx, r.env.Config.Transcode, r.ladder.Audio[0], audioTrack, audio, r.nodeName(), r.metrics.failed)
 	}
+
 	type early struct {
 		pts    int64
 		frames [][]byte
@@ -120,6 +121,7 @@ func (r *Role) runSource(ctx context.Context, body io.Reader) error {
 		}
 		source := unwrapNear(pts, video.lastDTS)
 		jumped := video.haveAudio && (source-video.lastAudio > maxFrameGapTicks || video.lastAudio-source > maxFrameGapTicks/10)
+
 		if jumped && !video.audioJumped && !(video.collapsedAt != 0 && source >= video.collapsedAt-maxFrameGapTicks) {
 			video.audioJumped = true
 		}
@@ -209,28 +211,31 @@ type sourceVideo struct {
 	partTicks int64
 	origin    int64
 
-	started     bool
+	started bool
+
 	audioSource bool
 	audioJumped bool
 	collapsed   bool
+
 	lastAudio   int64
 	haveAudio   bool
 	collapsedAt int64
-	shift       int64
-	lastDTS     int64
-	lastOut     int64
-	paramSPS    []byte
-	paramPPS    []byte
-	sps, pps    []byte
-	accepted    bool
-	segIndex    int64
-	sequence    uint32
-	pending     *pendingSample
-	samples     []*fmp4.Sample
-	base        int64
-	duration    int64
-	lastDur     int64
-	end         int64
+
+	shift    int64
+	lastDTS  int64
+	lastOut  int64
+	paramSPS []byte
+	paramPPS []byte
+	sps, pps []byte
+	accepted bool
+	segIndex int64
+	sequence uint32
+	pending  *pendingSample
+	samples  []*fmp4.Sample
+	base     int64
+	duration int64
+	lastDur  int64
+	end      int64
 }
 
 func (v *sourceVideo) timeIndex(t int64) int64 {
@@ -273,6 +278,7 @@ func (v *sourceVideo) write(rawPTS, rawDTS int64, au [][]byte) {
 		filtered = append(filtered, nalu)
 	}
 	if !slices {
+
 		return
 	}
 	key := hasIDR(filtered)
@@ -283,6 +289,7 @@ func (v *sourceVideo) write(rawPTS, rawDTS int64, au [][]byte) {
 	dts := unwrapNear(rawDTS, ref)
 	pts := unwrapNear(rawPTS, dts)
 	if !v.started {
+
 		if !key || v.paramSPS == nil || v.paramPPS == nil {
 			return
 		}
@@ -290,6 +297,7 @@ func (v *sourceVideo) write(rawPTS, rawDTS int64, au [][]byte) {
 		v.shift = v.origin - dts
 	} else if gap := dts - v.lastDTS; gap <= 0 || (gap > maxFrameGapTicks &&
 		(!v.audioSource || v.audioJumped || !v.haveAudio || v.lastAudio < dts-maxFrameGapTicks)) {
+
 		step := max(v.lastDur, 1)
 		log.Printf("media transcode source: source timeline jumped by %d ms; collapsed to %d ms", gap/90, step/90)
 		v.shift = v.lastOut + step - dts
@@ -310,6 +318,7 @@ func (v *sourceVideo) write(rawPTS, rawDTS int64, au [][]byte) {
 		}
 		previous.sample.Duration = uint32(duration)
 		v.lastDur = duration
+
 		if len(v.samples) > 0 && v.duration+duration > v.partTicks {
 			v.flush()
 		}
@@ -324,8 +333,10 @@ func (v *sourceVideo) write(rawPTS, rawDTS int64, au [][]byte) {
 		}
 	}
 	if newParameters {
+
 		init, err := marshalInit(&fmp4.InitTrack{ID: 1, TimeScale: 90000, Codec: &mp4codecs.H264{SPS: v.paramSPS, PPS: v.paramPPS}})
 		if err != nil {
+
 			log.Printf("media transcode source: init segment: %v", err)
 			v.sps, v.pps, v.accepted = nil, nil, false
 			return
@@ -340,6 +351,7 @@ func (v *sourceVideo) write(rawPTS, rawDTS int64, au [][]byte) {
 	if boundary {
 		v.segIndex = v.timeIndex(t)
 		if v.audio != nil {
+
 			v.audio.cut(t)
 		}
 	}

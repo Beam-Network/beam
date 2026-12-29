@@ -26,15 +26,21 @@ import (
 )
 
 const (
-	certRetryAssigned      = time.Minute
+	certRetryAssigned = time.Minute
+
 	certRetryAssignedFirst = 2 * time.Second
-	certRetryCA            = 5 * time.Minute
-	certRetryBusyFirst     = 15 * time.Second
-	certRetryReleased      = 6 * time.Hour
-	certReleasedAfter      = 3
-	certForceInterval      = 10 * time.Minute
-	certRetryEvicted       = time.Hour
-	certCheckInterval      = time.Minute
+
+	certRetryCA = 5 * time.Minute
+
+	certRetryBusyFirst = 15 * time.Second
+
+	certRetryReleased = 6 * time.Hour
+	certReleasedAfter = 3
+
+	certForceInterval = 10 * time.Minute
+
+	certRetryEvicted  = time.Hour
+	certCheckInterval = time.Minute
 )
 
 type hostCertificate struct {
@@ -46,32 +52,37 @@ type hostCertificate struct {
 	requestedAt time.Time
 	retryAfter  time.Time
 	lastFailure string
+
 	notAssigned int
-	busy        int
-	forcedAt    time.Time
-	retry       *time.Timer
+
+	busy int
+
+	forcedAt time.Time
+
+	retry *time.Timer
 }
 
 type Certificates struct {
 	workerID string
 	dir      string
-	edge     bool
 	send     func(string, json.RawMessage) error
 
-	mu      sync.Mutex
-	hosts   map[string]*hostCertificate
+	mu    sync.Mutex
+	hosts map[string]*hostCertificate
+
 	stopped bool
 }
 
-func newCertificates(workerID, stateDir string, edge bool, send func(string, json.RawMessage) error) (*Certificates, error) {
-	certificates := &Certificates{workerID: workerID, edge: edge, send: send, hosts: map[string]*hostCertificate{}}
-	if stateDir == "" || !edge {
+func newCertificates(workerID, stateDir string, send func(string, json.RawMessage) error) (*Certificates, error) {
+	certificates := &Certificates{workerID: workerID, send: send, hosts: map[string]*hostCertificate{}}
+	if stateDir == "" {
 		return certificates, nil
 	}
 	certificates.dir = filepath.Join(stateDir, "media-certs")
 	if err := os.MkdirAll(certificates.dir, 0o700); err != nil {
 		return nil, err
 	}
+
 	if stale, err := filepath.Glob(filepath.Join(certificates.dir, "*.ingest.*.pem")); err == nil {
 		for _, path := range stale {
 			if ingestHostname(strings.TrimSuffix(filepath.Base(path), ".pem")) {
@@ -89,9 +100,10 @@ func newCertificates(workerID, stateDir string, edge bool, send func(string, jso
 			continue
 		}
 		if ingestHostname(hostname) {
+
 			_ = os.Remove(path)
 			_ = os.Remove(filepath.Join(certificates.dir, hostname+".pem"))
-			log.Printf("media certificate %s: retired (ingest is served on the edge host)", hostname)
+			log.Printf("media certificate %s: retired (ingest is served on the edge host since S59)", hostname)
 			continue
 		}
 		host, err := certificates.load(hostname)
@@ -144,17 +156,15 @@ func ingestHostname(hostname string) bool {
 }
 
 func (c *Certificates) Ensure(hostname string) error {
-	if !c.edge {
-		return nil
-	}
 	if !mediacontracts.ValidHostname(hostname) {
 		return fmt.Errorf("invalid media host name %q", hostname)
 	}
 	if ingestHostname(hostname) {
-		return fmt.Errorf("media host %q is an ingest name: ingest is served on the edge host, no certificate", hostname)
+		return fmt.Errorf("media host %q is an ingest name: ingest is served on the edge host (S59), no certificate", hostname)
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+
 	if host := c.hosts[hostname]; host != nil && host.lastFailure == "hostname_not_assigned" {
 		host.retryAfter, host.notAssigned = time.Time{}, 0
 	}
@@ -216,6 +226,7 @@ func (c *Certificates) Require(hostname string) error {
 			return nil
 		}
 	}
+
 	host.forcedAt, host.retryAfter = now, time.Time{}
 	log.Printf("media certificate for %s: Core holds no valid one, asking a fresh one", hostname)
 	return c.requestLocked(hostname, host, now)
@@ -248,6 +259,7 @@ func (c *Certificates) handleResult(result mediacontracts.CertResult) error {
 	if host == nil {
 		return fmt.Errorf("media_cert_result for a host this Worker does not hold: %s", result.Hostname)
 	}
+
 	if result.Status != "issued" && host.requestID != result.RequestID {
 		return nil
 	}
@@ -269,6 +281,7 @@ func (c *Certificates) handleResult(result mediacontracts.CertResult) error {
 		case "hostname_not_assigned":
 			host.notAssigned++
 			if host.certificate != nil && host.notAssigned >= certReleasedAfter {
+
 				host.retryAfter = now.Add(certRetryReleased)
 				break
 			}
@@ -276,6 +289,7 @@ func (c *Certificates) handleResult(result mediacontracts.CertResult) error {
 			host.retryAfter = now.Add(wait)
 			c.retryLocked(result.Hostname, host, wait)
 		case "busy":
+
 			wait := min(certRetryBusyFirst<<min(host.busy, 5), certRetryCA)
 			host.busy++
 			host.retryAfter = now.Add(wait)
@@ -283,6 +297,7 @@ func (c *Certificates) handleResult(result mediacontracts.CertResult) error {
 		case "worker_evicted":
 			host.retryAfter = now.Add(certRetryEvicted)
 		case "csr_invalid":
+
 			if key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader); err == nil && c.saveKey(result.Hostname, key) == nil {
 				host.key = key
 			}

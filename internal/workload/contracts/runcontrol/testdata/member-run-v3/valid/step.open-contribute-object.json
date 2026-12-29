@@ -1,0 +1,21 @@
+{
+	"contract": "member-run/v3",
+	"description": "A contribute duty names the object its step gathers (item 171): a seat that computed trunk-update and then adapter-update before either gather reports trunk-update to this one.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 2,
+		"step_id": "gather-trunk",
+		"slot": null,
+		"duty": "contribute",
+		"inputs": [],
+		"deadline_at": null,
+		"config_version": 0,
+		"object": "trunk-update"
+	},
+	"expect": {
+		"valid": true
+	}
+}

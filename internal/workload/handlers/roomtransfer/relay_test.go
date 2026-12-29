@@ -281,3 +281,55 @@ func TestFailedUploadAbortsTheTargetDownload(t *testing.T) {
 		t.Fatal("refused upload left the chunk in the lane")
 	}
 }
+
+func TestWindowChunkIsBufferedWhileTheCurrentChunkIsRelayed(t *testing.T) {
+	fixture := newRelayFixture(t, 1<<20, 3)
+	fixture.active.window, fixture.active.reading, fixture.active.hold = 2, make(map[int64]bool), 150*time.Millisecond
+	current, currentReceipt := fixture.protected(0, false)
+	reader, writer := io.Pipe()
+	uploaded := make(chan error, 1)
+	go func() {
+		response, err := fixture.upload(0, reader, len(current), currentReceipt)
+		if err == nil {
+			response.Body.Close()
+			if response.StatusCode != http.StatusNoContent {
+				err = fmt.Errorf("current upload status %d", response.StatusCode)
+			}
+		}
+		uploaded <- err
+	}()
+	if _, err := writer.Write(current[:len(current)/2]); err != nil {
+		t.Fatal(err)
+	}
+	next, nextReceipt := fixture.protected(1, false)
+	response, err := fixture.upload(1, bytes.NewReader(next), len(next), nextReceipt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response.Body.Close()
+	fixture.active.mu.Lock()
+	relaying, buffered := fixture.active.relay != nil && fixture.active.relay.index == 0, fixture.active.chunks[1]
+	fixture.active.mu.Unlock()
+	if response.StatusCode != http.StatusNoContent || !relaying || buffered == nil || !bytes.Equal(buffered.payload, next) {
+		t.Fatalf("chunk inside the window status=%d relaying=%v buffered=%v", response.StatusCode, relaying, buffered != nil)
+	}
+	past, pastReceipt := fixture.protected(2, false)
+	response, err = fixture.upload(2, bytes.NewReader(past), len(past), pastReceipt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response.Body.Close()
+	if response.StatusCode != http.StatusTooEarly {
+		t.Fatalf("chunk past the window status=%d", response.StatusCode)
+	}
+	if _, err := writer.Write(current[len(current)/2:]); err != nil {
+		t.Fatal(err)
+	}
+	_ = writer.Close()
+	if err := <-uploaded; err != nil {
+		t.Fatal(err)
+	}
+	if stored := fixture.active.chunks[0]; stored == nil || !bytes.Equal(stored.payload, current) {
+		t.Fatal("relayed chunk was not stored")
+	}
+}

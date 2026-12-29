@@ -72,6 +72,7 @@ func buildMaster(ladder *mc.TranscodeLadder, renditions map[string]*rendition) (
 			Resolution: fmt.Sprintf("%dx%d", video.Width, video.Height), FrameRate: &fps,
 			URI: video.RenditionID + "/" + broadcast.PlaylistName}
 		if video.Passthrough {
+
 			variant.Bandwidth, variant.AverageBandwidth = int(video.BitrateBPS), nil
 			variant.Resolution, variant.FrameRate = "", nil
 			if width, height, sourceFPS := rend.sourceFormat(); width > 0 && height > 0 {

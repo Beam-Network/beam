@@ -1,0 +1,61 @@
+{
+	"contract": "run-log/v1",
+	"description": "A session scatter part: part names which part of the occurrence the outputs belong to.",
+	"message_type": "outputs.published",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_outputs_part",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_holder",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_server01"
+			},
+			"key_id": "agentkey_11111111111111111111111111111111"
+		},
+		"epoch": 4,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "outputs.published",
+		"payload": {
+			"phase": "round",
+			"round": 12,
+			"step_id": "shard-eval",
+			"seat_id": "seat_holder",
+			"slot": "inner",
+			"duty": "compute",
+			"part": {
+				"index": 5,
+				"count": 12
+			},
+			"outputs": [
+				{
+					"port": "update",
+					"artifact": {
+						"sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream"
+					}
+				},
+				{
+					"port": "report",
+					"artifact": {
+						"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+						"size_bytes": 512,
+						"media_type": "application/json"
+					}
+				}
+			],
+			"metrics": {
+				"report.loss": 0.42
+			},
+			"units": 8,
+			"base_version": 11
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

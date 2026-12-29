@@ -1,0 +1,20 @@
+{
+	"contract": "member-host/v1",
+	"description": "The engine refused the heartbeat: invalid_payload.",
+	"message_type": "seat_heartbeat_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_heartbeat_ack",
+	"payload": {
+		"type": "seat_heartbeat_ack",
+		"schema_version": "member-host/v1",
+		"acked_message_id": null,
+		"accepted": false,
+		"error": {
+			"code": "invalid_payload",
+			"detail": null
+		},
+		"leases": []
+	},
+	"expect": {
+		"valid": true
+	}
+}

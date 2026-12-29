@@ -1,6 +1,3 @@
-// Package roomworkload contains the workload-agnostic orchestration kernel for
-// competitive room workloads. Workload data and proofs remain owned by typed
-// strategies at the package boundary.
 package roomworkload
 
 import (
@@ -36,8 +33,6 @@ type RoomExecutionUnit[T any] struct {
 	Unit T      `json:"unit"`
 }
 
-// RoomPath keeps the common routing identity separate from the workload-owned
-// intent and credential types. A source path has an empty TargetID.
 type RoomPath[I, C any] struct {
 	ID         string `json:"id"`
 	TargetID   string `json:"target_id,omitempty"`
@@ -67,8 +62,10 @@ type RoomAttempt[U, I, C, P, R any] struct {
 	Progress    *RoomProgress[P]          `json:"progress,omitempty"`
 	Result      *RoomResult[R]            `json:"result,omitempty"`
 	Error       string                    `json:"error,omitempty"`
-	Redelivered bool                      `json:"redelivered,omitempty"`
-	Withheld    string                    `json:"withheld,omitempty"`
+
+	Redelivered bool `json:"redelivered,omitempty"`
+
+	Withheld string `json:"withheld,omitempty"`
 }
 
 type Record[D, U, I, C, P, R any] struct {
@@ -83,6 +80,7 @@ type Record[D, U, I, C, P, R any] struct {
 
 type Store[D, U, I, C, P, R any] interface {
 	Get(string) (Record[D, U, I, C, P, R], bool)
+	FindByWorkload(string) (Record[D, U, I, C, P, R], string, bool)
 	Put(Record[D, U, I, C, P, R]) error
 	List() []Record[D, U, I, C, P, R]
 }
@@ -113,6 +111,7 @@ type Placer[D, U any] interface {
 
 type Refresher[D any] interface {
 	NeedsRefresh(RoomWorkloadDefinition[D]) bool
+
 	Refresh(ctx context.Context, definition RoomWorkloadDefinition[D], workerID, reason string) (D, error)
 }
 
@@ -131,8 +130,6 @@ type RefreshRefused struct {
 
 func (r *RefreshRefused) Error() string { return "fresh offer refused: " + r.Reason }
 
-// Strategy is deliberately typed end-to-end: generic orchestration never
-// inspects workload payloads, lease details, progress fields, or proofs.
 type Strategy[D, U, I, C, P, R, O any] interface {
 	ValidateDefinition(RoomWorkloadDefinition[D], time.Time) error
 	SameDefinition(D, D) bool

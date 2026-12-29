@@ -1,0 +1,310 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "The fullest cohort of an auto role (item 152): stage leaves its shard count to the engine within auto 1..8, one seat per shard, so its fullest cohort is 8 shards of one seat each, a chain the head feeds at its first shard and reads from its last.",
+	"plan": {
+		"schema_version": "distributed-run/v1",
+		"name": "gate 3: attached head, 3-shard pipeline on Workers",
+		"membership": "static",
+		"roles": {
+			"stage": {
+				"count": {
+					"min": 1,
+					"max": 8
+				},
+				"lifetime": "session",
+				"placement": {
+					"backend": "external-workers",
+					"allow_authority": false,
+					"minimum_trust_level": "external"
+				},
+				"resources": {
+					"cpu_millis": 500,
+					"memory_bytes": 268435456,
+					"scratch_bytes": 1073741824
+				},
+				"permissions": [],
+				"member_loss": "fail",
+				"shards": {
+					"auto": {
+						"min": 1,
+						"max": 8
+					},
+					"profile": {
+						"units": 32,
+						"unitBytes": 536870912,
+						"boundaryBytes": 16384,
+						"kvBytes": 131072
+					},
+					"kv_tokens": 4096
+				},
+				"locality": {
+					"labels": [
+						"orchestrator",
+						"site",
+						"region"
+					]
+				}
+			},
+			"head": {
+				"count": {
+					"min": 1,
+					"max": 1
+				},
+				"lifetime": "session",
+				"placement": {
+					"backend": "attached",
+					"clients": [
+						"agent:agent_web01"
+					]
+				},
+				"resources": {
+					"cpu_millis": 500,
+					"memory_bytes": 268435456,
+					"scratch_bytes": 1073741824
+				},
+				"permissions": [],
+				"member_loss": "fail"
+			}
+		},
+		"slots": {
+			"stage": {
+				"consumes": [],
+				"produces": [
+					{
+						"port": "report",
+						"optional": false,
+						"action_port": "report",
+						"kind": "artifact",
+						"format": "application/json"
+					}
+				],
+				"stateful": true,
+				"binding": {
+					"package": "@beam/py-synthetic-stage",
+					"version": "1.0.0",
+					"artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"lifetimes": [
+						"session"
+					],
+					"config": {
+						"seed": "gate3",
+						"frames": 32,
+						"frameBytes": 65536,
+						"lane": "fwd",
+						"window": 8,
+						"timeoutSeconds": 300
+					}
+				}
+			}
+		},
+		"streams": {
+			"feed": {
+				"from": "head",
+				"to": "stage",
+				"mode": "frames",
+				"pair": {
+					"shard": "first"
+				},
+				"choose": {
+					"kind": "fixed"
+				},
+				"frame_max_bytes": 1048576,
+				"window_frames": 8,
+				"resume_seconds": 10,
+				"class": "latency",
+				"relay": "refused",
+				"receipts": {
+					"every_frames": 16,
+					"every_seconds": 30
+				}
+			},
+			"fwd": {
+				"from": "stage",
+				"to": "stage",
+				"mode": "frames",
+				"pair": {
+					"shard": "next"
+				},
+				"choose": {
+					"kind": "fixed"
+				},
+				"frame_max_bytes": 1048576,
+				"window_frames": 8,
+				"resume_seconds": 10,
+				"class": "latency",
+				"relay": "refused",
+				"receipts": {
+					"every_frames": 16,
+					"every_seconds": 30
+				},
+				"locality": {
+					"same": "site"
+				}
+			},
+			"out": {
+				"from": "stage",
+				"to": "head",
+				"mode": "frames",
+				"pair": {
+					"all": true,
+					"from_shard": "last"
+				},
+				"choose": {
+					"kind": "fixed"
+				},
+				"frame_max_bytes": 1048576,
+				"window_frames": 8,
+				"resume_seconds": 10,
+				"class": "latency",
+				"relay": "refused",
+				"receipts": {
+					"every_frames": 16,
+					"every_seconds": 30
+				}
+			}
+		},
+		"state": {},
+		"inputs": {},
+		"outputs": {},
+		"before": [],
+		"round": [
+			{
+				"id": "pipe",
+				"kind": "local",
+				"role": "stage",
+				"slot": "stage"
+			}
+		],
+		"after": [],
+		"stop": {
+			"rounds": 3
+		},
+		"telemetry": {
+			"metrics": {},
+			"max_hz": 0.2
+		},
+		"controls": {
+			"allowed": [
+				"stop",
+				"cancel"
+			]
+		},
+		"limits": {
+			"max_wall_seconds": 3600,
+			"max_attempts_per_seat": 2,
+			"streams": {
+				"lanes": 3,
+				"degree": 2,
+				"retain_bytes_per_seat": 0
+			}
+		}
+	},
+	"expect": {
+		"directory": {
+			"seats": [
+				{
+					"seat_id": "head/0",
+					"role": "head",
+					"shard": null,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/0",
+					"role": "stage",
+					"shard": 0,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/1",
+					"role": "stage",
+					"shard": 1,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/2",
+					"role": "stage",
+					"shard": 2,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/3",
+					"role": "stage",
+					"shard": 3,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/4",
+					"role": "stage",
+					"shard": 4,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/5",
+					"role": "stage",
+					"shard": 5,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/6",
+					"role": "stage",
+					"shard": 6,
+					"groups": {}
+				},
+				{
+					"seat_id": "stage/7",
+					"role": "stage",
+					"shard": 7,
+					"groups": {}
+				}
+			],
+			"shards": {
+				"stage": 8
+			}
+		},
+		"pairs": {
+			"feed": [
+				[
+					"head/0",
+					"stage/0"
+				]
+			],
+			"fwd": [
+				[
+					"stage/0",
+					"stage/1"
+				],
+				[
+					"stage/1",
+					"stage/2"
+				],
+				[
+					"stage/2",
+					"stage/3"
+				],
+				[
+					"stage/3",
+					"stage/4"
+				],
+				[
+					"stage/4",
+					"stage/5"
+				],
+				[
+					"stage/5",
+					"stage/6"
+				],
+				[
+					"stage/6",
+					"stage/7"
+				]
+			],
+			"out": [
+				[
+					"stage/7",
+					"head/0"
+				]
+			]
+		},
+		"max_degree": 2
+	}
+}

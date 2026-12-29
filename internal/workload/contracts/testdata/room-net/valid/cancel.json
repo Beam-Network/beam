@@ -1,0 +1,16 @@
+{
+  "schema": "room.net",
+  "message": "room_workload_cancel",
+  "description": "The Coordinator cancels a relay whose pair lost its authorization.",
+  "payload": {
+    "type": "room_workload_cancel",
+    "schema_version": "room-workload/v1",
+    "kind": "room.net",
+    "workload_id": "rnet_0f3a9c2b7d14e6a8",
+    "idempotency_key": "room-net-revoked:rnet_0f3a9c2b7d14e6a8",
+    "requested_at": "2027-01-01T00:30:00Z"
+  },
+  "expect": {
+    "valid": true
+  }
+}

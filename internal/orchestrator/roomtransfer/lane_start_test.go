@@ -120,6 +120,9 @@ func TestRoomFileStorePrunesFinishedBatchesOnly(t *testing.T) {
 	now := time.Now().UTC()
 	expired := now.Add(-time.Hour)
 	lease := contracts.TunnelLease{ExpiresAt: expired}
+
+	recent := now.Add(-30 * time.Minute)
+	recentLease := contracts.TunnelLease{ExpiresAt: recent}
 	put := func(id string, offerExpires time.Time, lanes map[string]LaneRecord) {
 		t.Helper()
 		if err := store.Put(Record{Batch: contracts.RoomTaskOfferBatch{BatchID: id, OfferExpiresAt: offerExpires}, Lanes: lanes,
@@ -128,11 +131,13 @@ func TestRoomFileStorePrunesFinishedBatchesOnly(t *testing.T) {
 		}
 	}
 	put("finished", expired, map[string]LaneRecord{"lane": {LaneID: "lane", State: LaneCompleted, SourceLease: &lease}})
-	put("running", expired, map[string]LaneRecord{"lane": {LaneID: "lane", State: LaneDispatched, SourceLease: &lease}})
+	put("running", recent, map[string]LaneRecord{"lane": {LaneID: "lane", State: LaneDispatched, SourceLease: &recentLease}})
+	put("pending-checkpoint", recent, map[string]LaneRecord{"lane": {LaneID: "lane", State: LaneCompleted,
+		Checkpoint: &CheckpointDelivery{Sequence: 1, Pending: true}}})
 	put("live-offer", now.Add(time.Hour), map[string]LaneRecord{"lane": {LaneID: "lane", State: LaneCompleted}})
-	live := contracts.TunnelLease{ExpiresAt: now}
+	live := contracts.TunnelLease{ExpiresAt: now.Add(time.Minute)}
 	put("live-lease", expired, map[string]LaneRecord{"lane": {LaneID: "lane", State: LaneCancelled, SourceLease: &live}})
-	for id, want := range map[string]bool{"finished": false, "running": true, "live-offer": true, "live-lease": true} {
+	for id, want := range map[string]bool{"finished": false, "running": true, "pending-checkpoint": true, "live-offer": true, "live-lease": true} {
 		if _, ok := store.Get(id); ok != want {
 			t.Fatalf("batch %s retained=%v, want %v", id, ok, want)
 		}
@@ -141,7 +146,7 @@ func TestRoomFileStorePrunesFinishedBatchesOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := reopened.Get("finished"); ok || len(reopened.List()) != 3 {
+	if _, ok := reopened.Get("finished"); ok || len(reopened.List()) != 4 {
 		t.Fatalf("persisted batches=%d", len(reopened.List()))
 	}
 }

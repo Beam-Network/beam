@@ -12,10 +12,12 @@ import (
 )
 
 const (
-	DefaultPeriod           = 60 * time.Second
+	DefaultPeriod = 60 * time.Second
+
 	MaxConnectionsPerReport = 2_000
-	maxReportPayloadBytes   = 640 << 10
-	sampleInterval          = time.Second
+
+	maxReportPayloadBytes = 640 << 10
+	sampleInterval        = time.Second
 )
 
 const (
@@ -50,17 +52,22 @@ type Config struct {
 	NodeID     string
 	WorkerID   string
 	Role       string
-	Epoch      func() int64
-	Period     time.Duration
-	Mono       func() time.Duration
-	Sink       Sink
-	Now        func() time.Time
-	Sequences  SequenceStore
-	Features   func() (usageV2, receipts bool)
+
+	Epoch  func() int64
+	Period time.Duration
+
+	Mono func() time.Duration
+	Sink Sink
+	Now  func() time.Time
+
+	Sequences SequenceStore
+
+	Features func() (usageV2, receipts bool)
 }
 
 type SequenceStore interface {
 	Load() int64
+
 	Save(sequence int64) error
 }
 
@@ -72,18 +79,25 @@ type PeriodStore interface {
 const maxClockLead = int64(2 * time.Minute / time.Millisecond)
 
 type ConnectionInfo struct {
-	TokenNonce      *string
-	Identity        *string
-	Direction       string
-	Transport       string
-	Layers          bool
-	ID              string
-	Proof           *mediacontracts.UsageProof
-	Kind            *string
-	ReceiptKey      string
-	Detached        bool
+	TokenNonce *string
+	Identity   *string
+	Direction  string
+	Transport  string
+
+	Layers bool
+
+	ID    string
+	Proof *mediacontracts.UsageProof
+
+	Kind *string
+
+	ReceiptKey string
+
+	Detached bool
+
 	RequestTargetMS int64
-	Versions        Versions
+
+	Versions Versions
 }
 
 type Versions int
@@ -102,20 +116,26 @@ type Reporter struct {
 	reportMu sync.Mutex
 	sequence int64
 
-	mu                  sync.Mutex
-	connections         map[string]*Connection
-	periodStart         int64
-	lastTick            int64
-	closed              bool
-	renditions          map[string]*rendition
-	refused             atomic.Int64
-	receiptRefusals     atomic.Int64
-	clock               atomic.Int64
-	born                time.Time
+	mu          sync.Mutex
+	connections map[string]*Connection
+
+	periodStart int64
+	lastTick    int64
+	closed      bool
+	renditions  map[string]*rendition
+
+	refused         atomic.Int64
+	receiptRefusals atomic.Int64
+
+	clock atomic.Int64
+	born  time.Time
+
 	periodMono, nextDue int64
-	lead                time.Duration
-	leadSet             bool
-	jobs                *jobQueue
+
+	lead    time.Duration
+	leadSet bool
+
+	jobs *jobQueue
 }
 
 type Connection struct {
@@ -125,14 +145,15 @@ type Connection struct {
 
 	bytes atomic.Int64
 
-	mu           sync.Mutex
-	opened       time.Time
-	closedAt     time.Time
-	layer        Layer
-	lossPPM      *int64
-	rttMS        *int64
-	lastBytes    int64
-	lastSample   time.Time
+	mu         sync.Mutex
+	opened     time.Time
+	closedAt   time.Time
+	layer      Layer
+	lossPPM    *int64
+	rttMS      *int64
+	lastBytes  int64
+	lastSample time.Time
+
 	periodBytes  int64
 	mediaMS      int64
 	connectionMS int64
@@ -167,6 +188,7 @@ func New(config Config, key ed25519.PrivateKey) (*Reporter, error) {
 	if config.Sequences != nil {
 		reporter.sequence = max(config.Sequences.Load(), 0)
 	}
+
 	reporter.periodStart = reporter.NowMS()
 	if periods, ok := config.Sequences.(PeriodStore); ok {
 		if end := periods.LoadPeriodEnd(); end-reporter.periodStart <= maxClockLead {

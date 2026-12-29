@@ -1,0 +1,14 @@
+{
+	"contract": "member-run/v3",
+	"description": "The seat drains.",
+	"message_type": "shutdown",
+	"direction": "host",
+	"payload": {
+		"type": "shutdown",
+		"reason": "drained",
+		"grace_seconds": 30
+	},
+	"expect": {
+		"valid": true
+	}
+}

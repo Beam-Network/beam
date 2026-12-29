@@ -19,7 +19,8 @@ func ServesRecording(topology *mc.Topology) bool {
 
 type RecordObject struct {
 	Generation int64
-	Name       string
+
+	Name string
 }
 
 func ParseRecordObject(rest string) (RecordObject, bool) {

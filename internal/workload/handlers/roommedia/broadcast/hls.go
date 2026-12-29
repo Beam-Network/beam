@@ -30,11 +30,14 @@ const (
 )
 
 type HLSAccess struct {
-	Child        string
-	Nonce        string
-	Identity     string
-	Credential   string
-	IssuedMS     int64
+	Child    string
+	Nonce    string
+	Identity string
+
+	Credential string
+
+	IssuedMS int64
+
 	Kind, Role   string
 	TokenIAT     int64
 	Token, Grant string
@@ -95,6 +98,7 @@ func AuthorizeMediaPlaylist(node *Node, request *http.Request, now time.Time) (H
 			}
 			return HLSAccess{Child: child}, 0, ""
 		}
+
 		if value == "" {
 			code := mc.TokenErrorCode(err)
 			if code == "" {
@@ -205,8 +209,9 @@ func (b Blocking) Query() string {
 }
 
 type Viewers struct {
-	mu      sync.Mutex
-	byIP    map[string]viewer
+	mu   sync.Mutex
+	byIP map[string]viewer
+
 	players map[string]time.Time
 }
 
@@ -264,6 +269,7 @@ func (v *Viewers) Connection(meter *Usage, request *http.Request, access HLSAcce
 		entry, ok := v.byIP[client]
 		v.mu.Unlock()
 		if !ok {
+
 			return meter.RequestV1("anonymous", nil, nil, DirectionEgress, TransportHLS)
 		}
 		nonce, identity = entry.nonce, entry.identity

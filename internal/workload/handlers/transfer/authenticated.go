@@ -25,7 +25,6 @@ import (
 	"github.com/Beam-Network/beam/internal/workload/storagehttp"
 )
 
-// Bounded failure classes reported as a destination's error.
 const (
 	classProviderThrottled         = "provider_throttled"
 	classAuthorizationLost         = "authorization_lost"
@@ -42,8 +41,6 @@ const (
 
 const uploadRetryBackoff = 250 * time.Millisecond
 
-// uploadProfile holds what a provider defines beyond the offer: the receipt field
-// that identifies the stored part and the error codes that reject the digest.
 type uploadProfile struct {
 	partIDField      string
 	formIDField      string
@@ -62,7 +59,6 @@ func (profile uploadProfile) idField(protocol string) string {
 	return profile.partIDField
 }
 
-// uploadError carries a bounded class. Its message never includes a URL, header or body.
 type uploadError struct {
 	class     string
 	retryable bool
@@ -73,8 +69,6 @@ type uploadError struct {
 func (e *uploadError) Error() string { return e.class }
 func (e *uploadError) Unwrap() error { return e.cause }
 
-// recordThrottle writes the provider's Retry-After of a throttled delivery, in
-// milliseconds, so BeamCore can pause that provider account for every participant.
 func recordThrottle(outputs map[string]string, prefix string, err error) {
 	var failure *uploadError
 	if errors.As(err, &failure) && failure.class == classProviderThrottled && failure.delay > 0 {
@@ -90,8 +84,6 @@ func uploadFailureClass(err error) string {
 	return classProviderError
 }
 
-// providerDelivery is the evidence of one authenticated destination. requests
-// counts every provider HTTP request, including failed and retried ones.
 type providerDelivery struct {
 	requests       int
 	providerPartID string
@@ -103,7 +95,6 @@ type rangePayload struct {
 	sha1   []byte
 }
 
-// readRangePayload reads exactly length bytes and hashes them in the same pass.
 func readRangePayload(reader io.Reader, length int64, withSHA1 bool) (rangePayload, error) {
 	sha256Hash := sha256.New()
 	var sha1Hash hash.Hash
@@ -183,7 +174,6 @@ func contentRangeSpan(value string) (int64, bool) {
 	return end - start + 1, true
 }
 
-// executeAuthenticatedPart buffers one source range, then uploads it with its digest.
 func (h *Handler) executeAuthenticatedPart(ctx context.Context, part contracts.TransferPart) (partResult, error) {
 	response, err := h.openSource(ctx, part)
 	if err != nil {
@@ -208,8 +198,6 @@ func (h *Handler) executeAuthenticatedPart(ctx context.Context, part contracts.T
 	return result, nil
 }
 
-// uploadAuthenticated writes the retained buffer to an authenticated destination.
-// Every attempt resends the same bytes and digest; the client must not follow redirects.
 func (h *Handler) uploadAuthenticated(ctx context.Context, client *http.Client, part contracts.TransferPart,
 	payload rangePayload) (providerDelivery, error) {
 	var delivery providerDelivery
@@ -251,7 +239,7 @@ func (h *Handler) uploadAuthenticated(ctx context.Context, client *http.Client, 
 		if delay <= 0 {
 			delay = time.Duration(attempt) * uploadRetryBackoff
 		}
-		// A wait that outlasts the lease cannot lead to an accepted attempt.
+
 		if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) <= delay {
 			return delivery, failure
 		}
@@ -266,8 +254,6 @@ type uploadBody struct {
 	contentType    string
 }
 
-// newUploadBody builds the in-memory multipart envelope of a form upload: the
-// attributes part first, then the file part. The payload itself is never copied.
 func newUploadBody(part contracts.TransferPart) (uploadBody, error) {
 	if part.Protocol != contracts.UploadProtocolAuthenticatedForm {
 		return uploadBody{}, nil
@@ -295,7 +281,7 @@ func (body uploadBody) request(ctx context.Context, part contracts.TransferPart,
 	if err != nil {
 		return nil, err
 	}
-	// The transport must not replay the body on its own, so request_count stays exact.
+
 	request.GetBody = nil
 	request.ContentLength = length
 	copyHeaders(request.Header, part.Destination.Headers)
@@ -308,8 +294,6 @@ func (body uploadBody) request(ctx context.Context, part contracts.TransferPart,
 	return request, nil
 }
 
-// readProviderResponse classifies one provider response and, on success, returns
-// the stored part identity from a receipt whose sha1 matches the sent bytes.
 func readProviderResponse(response *http.Response, part contracts.TransferPart, profile uploadProfile,
 	sha1Hex string) (string, *uploadError) {
 	defer response.Body.Close()
@@ -358,8 +342,6 @@ func retryAfter(value string) time.Duration {
 	return 0
 }
 
-// parseReceipt reads the receipt object at its dot path. Every declared field must
-// be present, a sha1 must equal the sent bytes, and the profile's id field names the part.
 func parseReceipt(body []byte, receipt contracts.UploadReceipt, idField, sha1Hex string) (string, *uploadError) {
 	invalid := &uploadError{class: classProviderReceiptInvalid}
 	decoder := json.NewDecoder(bytes.NewReader(body))

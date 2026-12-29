@@ -1,0 +1,154 @@
+{
+	"contract": "member-host/v1",
+	"description": "A session seat of a reshapeable role: its own GPUs in resources and its shape for the session config.",
+	"message_type": "seat_start",
+	"payload": {
+		"type": "seat_start",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_2",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"role": "holder",
+		"lifetime": "session",
+		"backend": "org-agents",
+		"holder": {
+			"kind": "org-agent",
+			"agent_id": "agent_holder01"
+		},
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"epoch": 1,
+		"key_id": "agentkey_11111111111111111111111111111111",
+		"engine_key_id": "enginekey_1",
+		"object_channel_id": "btr_channel_run7f3a",
+		"permissions": [
+			"state.write:model",
+			"state.write:outer-optimizer"
+		],
+		"slots": [
+			{
+				"slot": "outer",
+				"package": "@acme/diloco-outer",
+				"version": "1.2.0",
+				"artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"descriptor": {
+					"entrypoint": "dist/main.js",
+					"sandbox": {
+						"runtime": "beam-action"
+					},
+					"timeout_seconds": 3600,
+					"registry_artifact": {
+						"url": "https://registry.beam.example/v1/artifacts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"media_type": "application/vnd.beam.action+tar",
+						"size_bytes": 4194304
+					},
+					"manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+				},
+				"consumes": [
+					{
+						"port": "delta",
+						"cardinality": "many",
+						"action_port": "delta",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "outer-optimizer",
+						"cardinality": "optional",
+						"action_port": "outerOptimizer",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"produces": [
+					{
+						"port": "model",
+						"optional": false,
+						"action_port": "model",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					},
+					{
+						"port": "outer-optimizer",
+						"optional": false,
+						"action_port": "outerOptimizer",
+						"kind": "artifact",
+						"format": "application/octet-stream"
+					}
+				],
+				"config": {
+					"outerLr": 0.7
+				}
+			}
+		],
+		"resources": {
+			"cpu_millis": 4000,
+			"memory_bytes": 8589934592,
+			"scratch_bytes": 21474836480,
+			"gpu": {
+				"count": 7,
+				"models": [
+					"A100",
+					"H100"
+				]
+			}
+		},
+		"secrets": [
+			"HF_TOKEN"
+		],
+		"session": {
+			"protocol": "member-run/v3",
+			"steps": [
+				{
+					"phase": "round",
+					"step_id": "sync-model",
+					"slot": "outer",
+					"duty": "merge"
+				},
+				{
+					"phase": "round",
+					"step_id": "send-model",
+					"slot": null,
+					"duty": "send"
+				}
+			],
+			"features": [
+				"controls",
+				"config-versions",
+				"contributions-file"
+			],
+			"config_version": 0
+		},
+		"install": [
+			{
+				"object": "model",
+				"version": 0,
+				"artifact": {
+					"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+					"size_bytes": 1048576,
+					"media_type": "application/octet-stream",
+					"location": {
+						"kind": "room-object",
+						"publication_id": "btr_pub_init01",
+						"channel_id": "btr_channel_run01"
+					}
+				}
+			}
+		],
+		"log_after": 3,
+		"lease_expires_at": "2026-10-31T12:01:00Z",
+		"shape": {
+			"decision": 1,
+			"kind": "single",
+			"seats": 1,
+			"gpus": {
+				"count": 7,
+				"offset": 0,
+				"total": 7
+			},
+			"outer": "adopt"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

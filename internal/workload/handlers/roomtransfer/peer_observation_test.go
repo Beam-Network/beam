@@ -31,47 +31,14 @@ func testPeerObservation(id, address string, firstChunk int64, targetKey ed25519
 		AgentSignature: base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{7}, ed25519.SignatureSize))}
 }
 
-func observedTransfer(now time.Time, chunks int64, sourceKey, targetKey ed25519.PrivateKey) contracts.RoomTransfer {
-	return contracts.RoomTransfer{SchemaVersion: contracts.RoomTransferSchemaVersion,
-		BatchID: "batch-1", RoomID: "room-1", ChannelID: "channel-1", PublicationID: "transfer-1",
-		TransferID: "transfer-1", SnapshotVersion: 1, LaneID: "lane-1", Attempt: 1,
-		Protection:    contracts.RoomTransferProtection{Scheme: contracts.RoomTransferProtectionScheme, KeyEpoch: 1},
-		FileSizeBytes: 6 * chunks, ChunkSizeBytes: 6, ChunkCount: chunks, ChunkStart: 0, ChunkEnd: chunks - 1,
-		SourceLease: directLease("source-lease", contracts.TunnelLeaseRoleSourceRead, "", sourceKey.Public().(ed25519.PublicKey), now),
-		Targets: []contracts.RoomTransferDestination{{MemberID: "member-b",
-			Lease: directLease("target-lease", contracts.TunnelLeaseRoleTargetWrite, "member-b", targetKey.Public().(ed25519.PublicKey), now)}}}
-}
-
-func protectedChunk(transfer contracts.RoomTransfer, plaintext []byte) []byte {
-	protected := make([]byte, len(plaintext)+protectedChunkOverhead)
-	protected[0] = 1
-	binary.BigEndian.PutUint64(protected[1:9], transfer.Protection.KeyEpoch)
-	copy(protected[9:], plaintext)
-	return protected
-}
-
 func TestTargetReceiptKeepsPeerObservationsPerMember(t *testing.T) {
 	now := time.Now().UTC()
 	_, sourceKey, _ := ed25519.GenerateKey(rand.Reader)
 	_, targetKey, _ := ed25519.GenerateKey(rand.Reader)
 	_, otherKey, _ := ed25519.GenerateKey(rand.Reader)
-	transfer := observedTransfer(now, 2, sourceKey, targetKey)
-	active := &session{transfer: transfer, token: "runtime-token", now: func() time.Time { return now },
-		chunks: make(map[int64]*chunk), completed: make(map[int64]*completedChunk), expected: 0, changed: make(chan struct{}, 1),
-		hold: 200 * time.Millisecond}
-	protected := protectedChunk(transfer, []byte("abcdef"))
-	source := contracts.SourceRangeReceipt{ReceiptID: "receipt-0", TransferID: transfer.TransferID, LaneID: transfer.LaneID,
-		ChunkIndex: 0, Offset: 0, Length: 6, RangeSHA256: digest(protected), LeaseID: transfer.SourceLease.LeaseID, CompletedAt: now}
-	signSourceReceipt(&source, sourceKey)
-	encodedSource, _ := json.Marshal(source)
-	sourceRequest := httptest.NewRequest(http.MethodPost, "/source/chunks/0", bytes.NewReader(protected))
-	sourceRequest.Header.Set("Authorization", "Bearer runtime-token")
-	sourceRequest.Header.Set("X-Beam-Path-Token", "path-token-source-lease")
-	sourceRequest.Header.Set("X-Beam-Source-Receipt", base64.RawURLEncoding.EncodeToString(encodedSource))
-	sourceResponse := httptest.NewRecorder()
-	active.ServeHTTP(sourceResponse, sourceRequest, []string{"source", "chunks", "0"})
-	if sourceResponse.Code != http.StatusNoContent {
-		t.Fatalf("source chunk status=%d", sourceResponse.Code)
+	active := directTestSession(directTestTransfer(now, 2, sourceKey, targetKey), now, 1)
+	if response := postSourceChunk(t, active, sourceKey, now, 0, []byte("abcdef"), true); response.Code != http.StatusNoContent {
+		t.Fatalf("source chunk status=%d", response.Code)
 	}
 	receipt := contracts.TargetRangeReceipt{TargetMemberID: "member-b", SourceRangeReceipt: contracts.SourceRangeReceipt{
 		ReceiptID: "target-0", TransferID: "transfer-1", LaneID: "lane-1", ChunkIndex: 0, Offset: 0, Length: 6,
@@ -103,6 +70,7 @@ func TestTargetReceiptKeepsPeerObservationsPerMember(t *testing.T) {
 	if status := post(tampered, testPeerObservation("rejected", "203.0.113.1", 0, targetKey)); status != http.StatusBadRequest || len(kept()) != 0 {
 		t.Fatalf("invalid receipt status=%d kept=%v", status, kept())
 	}
+
 	foreignLease := testPeerObservation("foreign-lease", "203.0.113.1", 0, targetKey)
 	foreignLease.LeaseID = "source-lease"
 	for name, observation := range map[string]any{
@@ -118,6 +86,7 @@ func TestTargetReceiptKeepsPeerObservationsPerMember(t *testing.T) {
 			t.Fatalf("%s: status=%d kept=%v", name, status, kept())
 		}
 	}
+
 	sent := []contracts.RoomPeerObservation{
 		testPeerObservation("a-first", "203.0.113.1", 0, targetKey),
 		testPeerObservation("b", "2001:db8::2", 0, targetKey),
@@ -143,7 +112,7 @@ func observedLane(t *testing.T, observations map[int64]contracts.RoomPeerObserva
 	t.Helper()
 	now := time.Now().UTC()
 	_, sourceKey, _ := ed25519.GenerateKey(rand.Reader)
-	transfer := observedTransfer(now, 2, sourceKey, targetKey)
+	transfer := directTestTransfer(now, 2, sourceKey, targetKey)
 	payload, _ := json.Marshal(transfer)
 	handler := NewHandler(Config{ListenAddress: "127.0.0.1:0"})
 	defer handler.Close()
@@ -202,6 +171,7 @@ func observedLane(t *testing.T, observations map[int64]contracts.RoomPeerObserva
 		}
 	}
 	var checkpoints []checkpointValue
+
 	awaitCheckpoint := func(index int64) {
 		for {
 			select {
@@ -224,7 +194,10 @@ func observedLane(t *testing.T, observations map[int64]contracts.RoomPeerObserva
 	}
 	for index := int64(0); index < 2; index++ {
 		plaintext := []byte(fmt.Sprintf("chunk%d", index))
-		protected := protectedChunk(transfer, plaintext)
+		protected := make([]byte, len(plaintext)+protectedChunkOverhead)
+		protected[0] = 1
+		binary.BigEndian.PutUint64(protected[1:9], transfer.Protection.KeyEpoch)
+		copy(protected[9:], plaintext)
 		source := contracts.SourceRangeReceipt{ReceiptID: fmt.Sprintf("source-%d", index), TransferID: transfer.TransferID,
 			LaneID: transfer.LaneID, ChunkIndex: index, Offset: index * transfer.ChunkSizeBytes, Length: int64(len(plaintext)),
 			RangeSHA256: digest(protected), LeaseID: transfer.SourceLease.LeaseID, CompletedAt: now}
@@ -292,7 +265,7 @@ func TestResumedLaneReportsCheckpointedPeerObservations(t *testing.T) {
 	now := time.Now().UTC()
 	_, sourceKey, _ := ed25519.GenerateKey(rand.Reader)
 	_, targetKey, _ := ed25519.GenerateKey(rand.Reader)
-	transfer := observedTransfer(now, 2, sourceKey, targetKey)
+	transfer := directTestTransfer(now, 2, sourceKey, targetKey)
 	observation := testPeerObservation("restored", "203.0.113.9", 0, targetKey)
 	resume := checkpointValue{BatchID: transfer.BatchID, TransferID: transfer.TransferID, LaneID: transfer.LaneID,
 		TargetReceipts:   map[string]contracts.TargetRangeReceipt{},

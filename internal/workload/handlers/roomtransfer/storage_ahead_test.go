@@ -29,7 +29,10 @@ func TestStorageSourceLanePreparesTheNextRangeWhileTheCurrentOneIsDelivered(t *t
 		read   bool
 	}{
 		{"two reserved chunks read the next range ahead", contracts.RoomStorageSourceMemoryBytes, true},
-		{"one reserved chunk resolves only the next route ahead", contracts.RoomBufferMemoryBytes, false},
+
+		{"one reserved chunk resolves only the next route ahead", func(fileSize, chunkSize int64) int64 {
+			return contracts.RoomStorageSourceMemoryBytes(fileSize, chunkSize) - min(fileSize, chunkSize)
+		}, false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			now := time.Now().UTC()

@@ -1,0 +1,22 @@
+{
+	"contract": "action-run/v1",
+	"description": "AR publishes checkpoint outcomes on the runtime direction.",
+	"message_type": "action_checkpoint",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_checkpoint",
+	"payload": {
+		"type": "action_checkpoint",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_ckpt_4",
+		"run_id": "run_01HZY8K3QW",
+		"attempt_id": "att_r0_1",
+		"checkpoint_id": "ckpt_0004",
+		"step": 4,
+		"outcome": "durable",
+		"durable_at": "2026-10-29T13:55:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "bad_subject",
+		"path": ""
+	}
+}

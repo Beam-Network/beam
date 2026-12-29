@@ -1,0 +1,22 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 167 (i): what the Worker pair's relay copied each way (first end to second, second to first), cumulative; ended_at once it stopped, which makes the record final.",
+	"message_type": "relay_usage",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_usage",
+	"payload": {
+		"type": "relay_usage",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_u1",
+		"run_id": "drun_7f3a9c",
+		"relay_id": "rl_7c1e2a90d4b35f6e8a0b1c2d3e4f5a6b",
+		"started_at": "2026-11-14T12:01:00Z",
+		"ended_at": "2026-11-14T13:00:00Z",
+		"bytes": [
+			73400320,
+			1048576
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -7,7 +7,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/pion/rtp"
 	"github.com/pion/transport/v4/packetio"
+	"github.com/pion/webrtc/v4"
 )
 
 func freshBufferAt(clock *time.Time, limit int) *freshBuffer {
@@ -85,5 +87,50 @@ func TestReceiveBuffersByPacketType(t *testing.T) {
 	}
 	if _, ok := receiveBuffers(packetio.RTCPBufferPacket, 1).(*packetio.Buffer); !ok {
 		t.Fatal("an RTCP stream has no plain buffer")
+	}
+}
+
+func TestFeedPassesAVideoSlotOnlyTheLayersItReads(t *testing.T) {
+	f := newAllocFixture(t)
+	writer, _ := f.forwardingSlot()
+	q, h := f.camera.layerAt(0), f.camera.layerAt(1)
+	source := NewSource(nil)
+	keyframe := []byte{0x10, 0x00, 0x00, 0x00, 0x9d, 0x01, 0x2a, 0x40, 0x01, 0xf0, 0x00}
+	sequence := map[*Layer]uint16{}
+	feed := func(layer *Layer) {
+		sequence[layer]++
+		layer.Feed(source, &rtp.Packet{Header: rtp.Header{Version: 2, Marker: true, SequenceNumber: sequence[layer],
+			Timestamp: uint32(sequence[layer]) * 3000}, Payload: keyframe}, ExtensionIDs{}, "video/vp8")
+	}
+	reads := func(want ...bool) {
+		t.Helper()
+		for index, layer := range []*Layer{q, h} {
+			if got := f.video.reads(layer); got != want[index] {
+				t.Fatalf("slot reads layer %d: %t, want %t", layer.spatial, got, want[index])
+			}
+		}
+	}
+	reads(true, false)
+	feed(q)
+	feed(h)
+	if len(writer.headers) != 1 {
+		t.Fatalf("%d packets written while forwarding q, want the q packet only", len(writer.headers))
+	}
+	f.video.setTarget(1, 2, "bandwidth")
+	reads(true, true)
+	feed(h)
+	reads(false, true)
+	feed(q)
+	if len(writer.headers) != 2 {
+		t.Fatalf("%d packets written after the switch to h, want 2", len(writer.headers))
+	}
+	f.video.setTarget(-1, -1, "budget")
+	reads(false, false)
+	audio := f.conn.slots[0]
+	if !audio.reads(f.mic.Layer("")) {
+		t.Fatal("an audio slot skips its track's packets")
+	}
+	if audio.kind != webrtc.RTPCodecTypeAudio {
+		t.Fatal("the fixture's first slot is not audio")
 	}
 }

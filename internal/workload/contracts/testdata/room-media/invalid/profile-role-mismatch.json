@@ -1,0 +1,219 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_offer",
+  "description": "Relay role with the SFU profile.",
+  "payload": {
+    "type": "room_workload_offer",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_relay-enam-1",
+    "room_id": "mprj_test0000000000000000000000",
+    "channel_id": "msn_test0000000000000000000000",
+    "source_member_id": "media:mprj_test0000000000000000000000",
+    "destination_snapshot": {
+      "snapshot_version": 1,
+      "targets": []
+    },
+    "authorization_epoch": 1,
+    "plan_epoch": 3,
+    "unit_id": "mwl_relay-enam-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "required_capacity": {
+      "capability": "room.media.relay.v1",
+      "units": 1
+    },
+    "path_authorizations": {
+      "source": {
+        "path_id": "mwl_relay-enam-1:unit/epoch-1/attempt-1/source",
+        "role": "source",
+        "protocol": "beam.media.node/1",
+        "expires_at": "2027-01-01T01:00:00Z",
+        "coordinator_signature": "sig-fixture"
+      },
+      "targets": []
+    },
+    "offer_expires_at": "2027-01-01T00:01:00Z",
+    "details": {
+      "session_id": "msn_test0000000000000000000000",
+      "profile": "interactive-sfu-v2",
+      "node_id": "relay-enam-1",
+      "role": "relay",
+      "topology": {
+        "delivery_profile": "stage",
+        "epoch": 3,
+        "expires_at_ms": 1798765200000,
+        "ingest": null,
+        "issued_at_ms": 1798761600000,
+        "ladder": {
+          "audio": [
+            {
+              "bitrate_bps": 128000,
+              "channels": 2,
+              "codec": "aac",
+              "rendition_id": "audio",
+              "sample_rate": 48000
+            }
+          ],
+          "gop_ms": 2000,
+          "video": [
+            {
+              "bitrate_bps": 6000000,
+              "codec": "h264",
+              "fps_max": 60,
+              "height": 1080,
+              "rendition_id": "1080p",
+              "width": 1920
+            },
+            {
+              "bitrate_bps": 3000000,
+              "codec": "h264",
+              "fps_max": 60,
+              "height": 720,
+              "rendition_id": "720p",
+              "width": 1280
+            },
+            {
+              "bitrate_bps": 1200000,
+              "codec": "h264",
+              "fps_max": 30,
+              "height": 480,
+              "rendition_id": "480p",
+              "width": 854
+            },
+            {
+              "bitrate_bps": 700000,
+              "codec": "h264",
+              "fps_max": 30,
+              "height": 360,
+              "rendition_id": "360p",
+              "width": 640
+            }
+          ]
+        },
+        "links": [
+          {
+            "child": "relay-enam-1",
+            "parent": "sfu-1"
+          },
+          {
+            "child": "relay-enam-2",
+            "parent": "relay-enam-1"
+          }
+        ],
+        "nodes": [
+          {
+            "endpoints": [
+              {
+                "kind": "whip",
+                "url": "https://worker-sfu-1.edge.example.net/v1/rtc/msn_test0000000000000000000000/whip"
+              },
+              {
+                "kind": "whep",
+                "url": "https://worker-sfu-1.edge.example.net/v1/rtc/msn_test0000000000000000000000/whep"
+              }
+            ],
+            "hostname": "worker-sfu-1.edge.example.net",
+            "node_id": "sfu-1",
+            "node_key": "okFyznCxHJl5oLRpPCLuqoohRr6hO__P75nfKN32fNE",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "interactive-sfu-v2",
+            "region": "weur",
+            "role": "sfu",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-sfu-1",
+            "workload_id": "mwl_sfu-1"
+          },
+          {
+            "endpoints": [
+              {
+                "kind": "whep",
+                "url": "https://worker-relay-enam-1.edge.example.net/v1/rtc/msn_test0000000000000000000000/whep"
+              }
+            ],
+            "hostname": "worker-relay-enam-1.edge.example.net",
+            "node_id": "relay-enam-1",
+            "node_key": "f3z5WUjg2B5uCPGylitr19K16mne-x3DZlxRyJEWGt0",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "relay-v1",
+            "region": "enam",
+            "role": "relay",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-relay-enam-1",
+            "workload_id": "mwl_relay-enam-1"
+          },
+          {
+            "endpoints": [],
+            "hostname": "worker-relay-enam-2.edge.example.net",
+            "node_id": "relay-enam-2",
+            "node_key": "BKZjglqOxqTlRcddgtdOhzPbMv1OeswJF2laRQwvvPY",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "relay-v1",
+            "region": "enam",
+            "role": "relay",
+            "state": "starting",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-relay-enam-2",
+            "workload_id": "mwl_relay-enam-2"
+          }
+        ],
+        "packaging": {
+          "dvr_window_s": 7200,
+          "part_ms": 500,
+          "recording": true,
+          "segment_ms": 2000
+        },
+        "project_id": "mprj_test0000000000000000000000",
+        "protection": {
+          "frame_scheme": null,
+          "key_provider": null,
+          "mode": "public",
+          "segment_encryption": null
+        },
+        "revision": 7,
+        "room": null,
+        "schema_version": "media-topology/v1",
+        "session_id": "msn_test0000000000000000000000",
+        "tokens": {
+          "audience": "beam-media",
+          "deny": {
+            "identities": [],
+            "nonces": [
+              {
+                "exp": 1798762200,
+                "nonce": "n0nce-revoked-00009"
+              }
+            ]
+          },
+          "keys": [
+            {
+              "kid": "test-k1",
+              "max_role": "subscribe",
+              "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A"
+            },
+            {
+              "kid": "beam-svc-1",
+              "public_key": "StZypS2Q8j61hx_TizYHe4Xj5MaFoTcWBPY9xz4QheA"
+            }
+          ]
+        },
+        "view": {
+          "node_id": "relay-enam-1"
+        }
+      },
+      "service_token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoiYmVhbS1zdmMtMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6Im5vZGU6cmVsYXktZW5hbS0xIiwiaWF0IjoxNzk4NzYxNTQwLCJleHAiOjE3OTg3NjUxNDAsIm5vbmNlIjoic3ZjLXJlbGF5LWVuYW0tMS0wMDAwMDAwMDAwIn0.Aks6XxJavt98c8eBsZ9E9k0-Ys_PuKpf4Nqccpi_McbyH3iais9MOodiw4f1hTKgtJW4BmHUhZDlJm43HGAlAg",
+      "content_keys": null,
+      "playback_secret": null,
+      "recording": null,
+      "resume_from_sequence": 0,
+      "replay": false,
+      "heartbeat_timeout_ms": 30000
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "details.profile"
+  }
+}

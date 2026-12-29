@@ -1,0 +1,41 @@
+{
+  "schema": "room.net",
+  "message": "room_workload_result",
+  "description": "The relay ended: no member was connected for heartbeat_timeout_ms.",
+  "payload": {
+    "type": "room_workload_result",
+    "schema_version": "room-workload/v1",
+    "kind": "room.net",
+    "workload_id": "rnet_0f3a9c2b7d14e6a8",
+    "unit_id": "rnet_0f3a9c2b7d14e6a8:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "worker_id": "worker-weur-1",
+    "result_id": "rnet_0f3a9c2b7d14e6a8:unit/epoch-1/attempt-1/result",
+    "reported_at": "2027-01-01T00:40:00Z",
+    "details": {
+      "source_to_target": {
+        "packets": 1200,
+        "bytes": 1048576,
+        "dropped": 3
+      },
+      "target_to_source": {
+        "packets": 800,
+        "bytes": 524288,
+        "dropped": 0
+      },
+      "targets": [
+        {
+          "target_member_id": "btr_member_bob9c2b",
+          "state": "completed",
+          "reason": null
+        }
+      ],
+      "terminal_reason": "ended"
+    },
+    "failures": []
+  },
+  "expect": {
+    "valid": true
+  }
+}

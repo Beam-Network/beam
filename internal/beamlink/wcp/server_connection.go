@@ -2,8 +2,10 @@ package wcp
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/subtle"
 	"crypto/tls"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -65,8 +67,10 @@ func (s *Server) handle(parent context.Context, connection net.Conn) {
 	if err != nil {
 		return
 	}
+
+	nodeKey, _ := base64.RawURLEncoding.DecodeString(hello.PublicKey)
 	session := &Session{
-		workerID: hello.Identity.WorkerID, identity: hello.Identity, connection: connection,
+		workerID: hello.Identity.WorkerID, identity: hello.Identity, nodeKey: ed25519.PublicKey(nodeKey), connection: connection,
 		framed: framed, server: s, done: make(chan struct{}),
 	}
 	session.lastRead.Store(envelope.Sequence)
@@ -149,8 +153,9 @@ func (s *Server) handleHeartbeat(session *Session, envelope Envelope) error {
 	if heartbeat.Identity.WorkerID != session.workerID || heartbeat.Identity.NodeID != session.identity.NodeID {
 		return errors.New("heartbeat identity changed within session")
 	}
-	if err := s.control.Heartbeat(heartbeat.Identity, heartbeat.Status, heartbeat.Region, heartbeat.CircuitEndpoint,
-		heartbeat.Capabilities, heartbeat.CapabilityManifest, heartbeat.Total, heartbeat.Available, heartbeat.PlanVersion, heartbeat.Media); err != nil {
+	if err := s.control.Heartbeat(heartbeat.Identity, session.nodeKey, heartbeat.Status, heartbeat.Region, heartbeat.CircuitEndpoint,
+		heartbeat.Capabilities, heartbeat.CapabilityManifest, heartbeat.Total, heartbeat.Available, heartbeat.PlanVersion,
+		orchestratorcontrol.Measurements{Declared: heartbeat.Declared, Usage: heartbeat.Usage, Media: heartbeat.Media}); err != nil {
 		return err
 	}
 	session.storageProbeRelay.Store(advertisesStorageProbeRelay(heartbeat.CapabilityManifest))
@@ -181,9 +186,11 @@ func (s *Server) handleResult(session *Session, envelope Envelope) error {
 		return err
 	}
 	select {
-	case s.results <- ResultEvent{WorkerID: session.workerID, Result: result}:
+	case s.results <- ResultEvent{WorkerID: session.workerID, Result: result, ReceivedAt: time.Now().UTC()}:
 		return nil
 	default:
+
+		session.close()
 		return errors.New("Orchestrator result queue is full")
 	}
 }
@@ -193,9 +200,7 @@ func (s *Server) handleProgress(session *Session, envelope Envelope) error {
 	if err != nil {
 		return err
 	}
-	// Progress is advisory and continuously refreshed. Persisting every sample
-	// forced an fsync on the WCP read loop and let historical telemetry delay a
-	// new workload's runtime endpoint beyond the publisher handshake deadline.
+
 	select {
 	case s.progress <- ProgressEvent{WorkerID: session.workerID, Progress: progress}:
 		return nil
@@ -216,6 +221,8 @@ func (s *Server) handleCheckpoint(session *Session, envelope Envelope) error {
 	case s.checkpoints <- CheckpointEvent{WorkerID: session.workerID, Checkpoint: checkpoint}:
 		return nil
 	default:
+
+		session.close()
 		return errors.New("Orchestrator checkpoint queue is full")
 	}
 }
@@ -228,9 +235,7 @@ func (s *Server) handleReceipt(session *Session, envelope Envelope) error {
 	if err := receipt.Verify(); err != nil {
 		return err
 	}
-	// instance_id identifies the process that produced the evidence and may
-	// legitimately differ after a restart. The persistent node key is the
-	// authority used to verify replayed receipts.
+
 	if receipt.OrchestratorID != s.orchestratorID || receipt.WorkerID != session.workerID || receipt.NodeID != session.identity.NodeID {
 		return errors.New("receipt identity does not match its authenticated WCP session")
 	}
@@ -247,17 +252,20 @@ func (s *Server) handleReceipt(session *Session, envelope Envelope) error {
 }
 
 type Session struct {
-	workerID   string
-	identity   domain.Identity
+	workerID string
+	identity domain.Identity
+
+	nodeKey    ed25519.PublicKey
 	connection net.Conn
 	framed     *framedConn
 	server     *Server
 	done       chan struct{}
 	closeOnce  sync.Once
 	lastRead   atomic.Uint64
-	// storageProbeRelay reports whether the Worker's manifest advertises storage.probe.relay.v2.
+
 	storageProbeRelay atomic.Bool
-	media             atomic.Bool
+
+	media atomic.Bool
 }
 
 func (s *Session) send(messageType, replyTo string, value any) (Envelope, error) {

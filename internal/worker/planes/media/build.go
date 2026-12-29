@@ -21,8 +21,9 @@ import (
 
 type Plane struct {
 	Handler runtime.Handler
-	Fleet   *mediafleet.Fleet
-	media   *roommediahandler.Handler
+
+	Fleet *mediafleet.Fleet
+	media *roommediahandler.Handler
 }
 
 func (p *Plane) Close() error {
@@ -56,11 +57,13 @@ func Build(config Config) (*Plane, error) {
 			removeTranscoderLeftovers(config.WorkerID, fleet)
 		}
 	}
+
 	plane.media = roommediahandler.NewHandler(withMediaFleet(roommediahandler.Config{ListenAddress: config.ListenAddress,
 		AdvertiseURL: config.AdvertiseURL, PublicIP: config.PublicIP, UDPPortMin: config.UDPPortMin,
 		UDPPortMax: config.UDPPortMax, ICEServers: config.ICEServers, TURNSecret: config.TURNSecret,
 		TURNCredentialTTL: config.TURNCredentialTTL, TURNUsernamePrefix: config.TURNUsernamePrefix,
 		MaxViewers: config.MaxViewers, PublisherReconnectGrace: config.PublisherReconnectGrace}, plane.Fleet))
+
 	if config.WebRTC {
 		if err := plane.media.PrepareListener(); err != nil {
 			_ = plane.Close()
@@ -73,11 +76,13 @@ func Build(config Config) (*Plane, error) {
 			return nil, err
 		}
 	}
+
 	if fleetConfig.Has(mediacontracts.RoleSFU) || fleetConfig.Has(mediacontracts.RoleRelay) {
 		if err := plane.media.PrepareRealtime(); err != nil {
 			log.Printf("warning: media roles: the WebRTC UDP mux did not bind at start (%v); sfu and relay nodes bind it on first use", err)
 		}
 	}
+
 	var legacy runtime.Handler = roomhandler.NewHandler(roomhandler.Config{AllowPublicListeners: config.AllowPublicListeners})
 	if config.LegacyProcess {
 		isolated, err := subsystem.NewProcessHandler(legacy, config.legacySubsystem())

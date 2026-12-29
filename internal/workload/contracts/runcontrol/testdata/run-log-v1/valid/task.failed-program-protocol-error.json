@@ -1,0 +1,36 @@
+{
+	"contract": "run-log/v1",
+	"description": "A task that failed with program_protocol_error.",
+	"message_type": "task.failed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_task_failed",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_client_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "task.failed",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "train",
+			"invocation_id": "inv_3",
+			"seat_id": "seat_client_1",
+			"failure": {
+				"code": "program_protocol_error",
+				"detail": null,
+				"retryable": true
+			},
+			"wall_seconds": 1.5
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

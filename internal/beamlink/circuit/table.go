@@ -103,10 +103,14 @@ func (t *Table) Upsert(plan Plan) error {
 		return errors.New("circuit plan version rolled back")
 	}
 	if plan.PlanVersion == version {
-		if existing, ok := t.plans[plan.CircuitID]; ok && plansEqual(existing, plan) {
+		existing, ok := t.plans[plan.CircuitID]
+		if ok && plansEqual(existing, plan) {
 			return nil
 		}
-		return errors.New("circuit plan version conflicts with persisted state")
+		if !ok || !RelaysRefresh(existing, plan) {
+			return errors.New("circuit plan version conflicts with persisted state")
+		}
+
 	}
 	previous, existed := t.plans[plan.CircuitID]
 	previousVersion := version

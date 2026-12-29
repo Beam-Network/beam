@@ -1,0 +1,61 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A reservation is a lowercase name of 1 to 32 characters.",
+	"message_type": "seat_offer",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_offer",
+	"payload": {
+		"type": "seat_offer",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_1-r",
+		"run_id": "drun_7f3a9c",
+		"offer_id": "off_1",
+		"group_id": "grp_client_1",
+		"role": "client",
+		"lifetime": "task",
+		"runtime": "oci",
+		"trust_level": "external",
+		"resources": {
+			"cpu_millis": 4000,
+			"memory_bytes": 8589934592,
+			"scratch_bytes": 21474836480
+		},
+		"slots": [
+			{
+				"slot": "train",
+				"package": "@acme/fedavg-train",
+				"version": "1.2.0",
+				"artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		],
+		"offer_expires_at": "2026-10-31T12:01:00Z",
+		"seats": [
+			{
+				"seat_id": "seat_client_1",
+				"execution_id": "exe_1",
+				"attempt_id": "att_1",
+				"attempt": 1,
+				"rank": 0
+			},
+			{
+				"seat_id": "seat_client_2",
+				"execution_id": "exe_2",
+				"attempt_id": "att_2",
+				"attempt": 1,
+				"rank": 1
+			},
+			{
+				"seat_id": "seat_client_3",
+				"execution_id": "exe_3",
+				"attempt_id": "att_3",
+				"attempt": 1,
+				"rank": 2
+			}
+		],
+		"reservation": "Beamify"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "reservation"
+	}
+}

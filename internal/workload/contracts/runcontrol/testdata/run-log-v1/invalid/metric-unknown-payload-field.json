@@ -1,0 +1,34 @@
+{
+	"contract": "run-log/v1",
+	"description": "Payloads are strict.",
+	"message_type": "metric",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_metric",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_client_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "metric",
+		"payload": {
+			"seat_id": "seat_client_1",
+			"round": 3,
+			"metrics": {
+				"loss": 0.4,
+				"tokensPerSecond": 15000
+			},
+			"gpu": 1
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "unknown_field",
+		"path": "payload.gpu"
+	}
+}

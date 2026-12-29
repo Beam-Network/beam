@@ -53,11 +53,13 @@ type recorder struct {
 	every       time.Duration
 	order       []string
 	index       *broadcast.RecordingIndex
-	key         string
-	master      func() ([]byte, error)
 
-	queue       chan upload
-	done        chan struct{}
+	key    string
+	master func() ([]byte, error)
+
+	queue chan upload
+	done  chan struct{}
+
 	queueMu     sync.Mutex
 	queueClosed bool
 
@@ -94,6 +96,7 @@ func (r *recorder) open(ctx context.Context, env *broadcast.Env) error {
 			r.recordingID, r.generation)
 		return nil
 	}
+
 	index, err := broadcast.OpenRecordingIndex(env.StateDir, r.generation, env.Resumed)
 	if errors.Is(err, broadcast.ErrRecordingStateLost) {
 		log.Printf("media recording %s g%d: the local index is lost: the generation ends here", r.recordingID, r.generation)
@@ -201,6 +204,7 @@ func (r *recorder) run(ctx context.Context) {
 				delete(r.inits, item.rendition+"/"+item.init.uri)
 			}
 			if item.segment != nil {
+
 				r.resumed[item.rendition] = true
 			}
 			r.mu.Unlock()
@@ -213,6 +217,7 @@ func (r *recorder) run(ctx context.Context) {
 		} else if item.init != nil {
 			entry.Kind, entry.URI, entry.SHA256 = "init", item.init.uri, item.init.sha
 		}
+
 		if r.index != nil {
 			if err := r.index.Append(entry); err != nil {
 				log.Printf("media recording %s g%d: local index: %v", r.recordingID, r.generation, err)
@@ -250,6 +255,7 @@ func (r *recorder) checkpoints(ctx context.Context) {
 func (r *recorder) checkpoint(ctx context.Context, complete bool, master func() ([]byte, error)) (int64, int64, []string, error) {
 	r.checkpointMu.Lock()
 	defer r.checkpointMu.Unlock()
+
 	if err := r.index.Sync(); err != nil {
 		log.Printf("media recording %s g%d: sync the local index: %v", r.recordingID, r.generation, err)
 	}

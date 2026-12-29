@@ -1,0 +1,34 @@
+{
+	"contract": "member-host/v1",
+	"description": "AR has the clone, an org agent seat, import the state its source on another agent handed over as a room object on the run's channel.",
+	"message_type": "clone_import",
+	"payload": {
+		"type": "clone_import",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ci_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1b",
+		"epoch": 3,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_stage_1b",
+			"backend": "org-agents"
+		},
+		"request_id": "cl_4f1d2a",
+		"from_seat": "seat_stage_1",
+		"path": "inputs/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+		"artifact": {
+			"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"size_bytes": 268435456,
+			"media_type": "application/octet-stream",
+			"location": {
+				"kind": "room-object",
+				"publication_id": "btr_pub_state01",
+				"channel_id": "btr_channel_run7f3a9c"
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

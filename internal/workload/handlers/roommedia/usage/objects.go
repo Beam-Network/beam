@@ -46,6 +46,7 @@ func (o *objectLog) classMS(connected []mediacontracts.UsageInterval, targetMS i
 	var amounts mediacontracts.ClassAmounts
 	target := targetMS / 1000
 	for _, interval := range connected {
+
 		next := 0
 		lastVideo, lastAudio := none, none
 		class := ""

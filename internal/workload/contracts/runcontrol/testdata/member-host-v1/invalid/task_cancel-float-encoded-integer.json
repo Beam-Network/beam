@@ -1,0 +1,12 @@
+{
+	"contract": "member-host/v1",
+	"description": "grace_seconds sent as the msgpack float 10.0: an integer field refuses a float encoding.",
+	"message_type": "task_cancel",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.task_cancel",
+	"payload_msgpack_hex": "88a474797065ab7461736b5f63616e63656cae736368656d615f76657273696f6eae6d656d6265722d686f73742f7631aa6d6573736167655f6964a66d73675f6366a672756e5f6964ab6472756e5f376633613963a7736561745f6964ad736561745f636c69656e745f31ae696e766f636174696f6e5f69647391a5696e765f31a6726561736f6eaa73757065727365646564ad67726163655f7365636f6e6473cb4024000000000000",
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "grace_seconds"
+	}
+}

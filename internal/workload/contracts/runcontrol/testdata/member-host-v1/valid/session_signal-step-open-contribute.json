@@ -1,0 +1,54 @@
+{
+	"contract": "member-host/v1",
+	"description": "A contribute duty naming the object its step gathers (item 171), with the deliveries of the contribution on that port.",
+	"message_type": "session_signal",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.session_signal",
+	"payload": {
+		"type": "session_signal",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_learner_1",
+		"epoch": 3,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_learner_1",
+			"backend": "external-workers",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+		},
+		"frame": {
+			"type": "step.open",
+			"phase": "round",
+			"round": 2,
+			"step_id": "gather-trunk",
+			"slot": null,
+			"duty": "contribute",
+			"inputs": [],
+			"deadline_at": null,
+			"config_version": 0,
+			"object": "trunk-update"
+		},
+		"artifacts": [],
+		"outputs": [
+			{
+				"port": "trunk-update",
+				"deliveries": [
+					{
+						"transport": "exchange",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_learner_2",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

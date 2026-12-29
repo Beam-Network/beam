@@ -1,0 +1,18 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "A room object its producer published to the reader: no publication id, the reader takes the object with this digest on the run's object channel.",
+	"message_type": "artifact_ref",
+	"payload": {
+		"sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+		"size_bytes": 1048576,
+		"media_type": "application/octet-stream",
+		"location": {
+			"kind": "room-object",
+			"publication_id": null,
+			"channel_id": "btr_channel_run7f3a"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

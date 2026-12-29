@@ -1,0 +1,27 @@
+{
+	"contract": "action-run/v1",
+	"description": "The second and last page of a paginated reconcile answer.",
+	"message_type": "action_reconcile_report",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_reconcile_report",
+	"payload": {
+		"type": "action_reconcile_report",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_rr_3",
+		"reconcile_message_id": "msg_rec_1",
+		"reported_at": "2026-10-29T14:10:02Z",
+		"page": 2,
+		"last_page": true,
+		"attempts": [
+			{
+				"run_id": "run_01HZY8K3QW",
+				"attempt_id": "att_r2_1",
+				"rank": 2,
+				"worker_id": "worker-gpu-2",
+				"status": "running"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

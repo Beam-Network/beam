@@ -1,0 +1,26 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision member.admitted.",
+	"message_type": "member.admitted",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_admitted",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.admitted",
+		"payload": {
+			"seat_id": "seat_client_9",
+			"epoch": 2,
+			"from_round": 4
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

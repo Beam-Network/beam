@@ -1,0 +1,33 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision step.closed.",
+	"message_type": "step.closed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_step_closed",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "step.closed",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"outcome": "barrier",
+			"admitted": {
+				"count": 8,
+				"through_sequence": 311,
+				"digest": "6666666666666666666666666666666666666666666666666666666666666666"
+			},
+			"refused": 0
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

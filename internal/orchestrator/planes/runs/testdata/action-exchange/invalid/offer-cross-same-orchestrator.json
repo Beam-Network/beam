@@ -1,0 +1,85 @@
+{
+	"schema": "action.exchange",
+	"message": "offer",
+	"description": "A cross peer is on another orchestrator than the session's.",
+	"payload": {
+		"type": "room_workload_offer",
+		"schema_version": "room-workload/v1",
+		"kind": "action.exchange",
+		"workload_id": "xs-drun_7f3a9c-a",
+		"room_id": "room_7f3a9c",
+		"channel_id": "drun_7f3a9c",
+		"source_member_id": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+		"destination_snapshot": {
+			"snapshot_version": 1,
+			"targets": []
+		},
+		"authorization_epoch": 1,
+		"plan_epoch": 1,
+		"unit_id": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+		"epoch": 1,
+		"attempt": 1,
+		"required_capacity": {
+			"capability": "action.exchange",
+			"units": 2
+		},
+		"path_authorizations": {
+			"source": {
+				"path_id": "xs-drun_7f3a9c-a",
+				"role": "source",
+				"protocol": "beam.run.exchange/1",
+				"expires_at": "2026-10-31T18:00:00Z",
+				"coordinator_signature": "dhJpKOEe4McTa3aYBYb7WTfDYdD4VxBBEEd1XGWg4U0"
+			},
+			"targets": []
+		},
+		"offer_expires_at": "2026-10-31T12:00:15.000Z",
+		"details": {
+			"run_id": "drun_7f3a9c",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"seats": [
+				{
+					"seat_id": "seat_stage_0",
+					"attempt_id": "att_stage_0",
+					"group_id": "grp_stage_1",
+					"rank": 0
+				},
+				{
+					"seat_id": "seat_stage_1",
+					"attempt_id": "att_stage_1",
+					"group_id": "grp_stage_1",
+					"rank": 1
+				}
+			],
+			"limits": {
+				"max_file_bytes": 1073741824,
+				"total_bytes_budget": 68719476736,
+				"inbox_max_bytes": 4294967296
+			},
+			"expires_at": "2026-10-31T18:00:00Z",
+			"protocols": [
+				"beam.run.exchange/1",
+				"beam.run.stream/1"
+			],
+			"cross": {
+				"token": "_d_4S13JRJI1N0a5Y57Za0OZIRHda8DYo8n03svLkbg",
+				"plan_version": 1,
+				"peers": [
+					{
+						"seat_id": "seat_stage_1",
+						"attempt_id": "att_stage_2",
+						"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+						"worker_id": "worker-b0",
+						"node_id": "node_uoS4ha_0RtHx6k2W09bbCJcPy4A",
+						"endpoint": "198.51.100.20:7443",
+						"lane_key": "h4C/S/51hazP1ASQ+/d4QQjaOuQn3uCenYIg/fIOnBY="
+					}
+				]
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"path": "details.cross.peers.0.hotkey"
+	}
+}

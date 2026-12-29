@@ -1,0 +1,24 @@
+{
+	"contract": "action-run/v1",
+	"description": "AR asked TR for the checkpoint transfer; the Worker sources it.",
+	"message_type": "action_progress_ack",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_progress_ack",
+	"payload": {
+		"type": "action_progress_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_prog_12",
+		"accepted": true,
+		"error": null,
+		"run_id": "run_01HZY8K3QW",
+		"attempt_id": "att_r0_1",
+		"sequence": 12,
+		"checkpoint": {
+			"checkpoint_id": "ckpt_0004",
+			"accepted": true,
+			"transfer_id": "tr_ckpt_4"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

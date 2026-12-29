@@ -49,8 +49,6 @@ const (
 	TypeDrain         = "worker.drain"
 	TypeError         = "error"
 
-	// Storage probe relay messages carry the BeamCore relay fields unchanged.
-	// Orchestrator to Worker: open, data, close. Worker to Orchestrator: opened, data, close.
 	TypeStorageProbeRelayOpen   = "storage_probe_relay.open"
 	TypeStorageProbeRelayOpened = "storage_probe_relay.opened"
 	TypeStorageProbeRelayData   = "storage_probe_relay.data"
@@ -90,7 +88,7 @@ type Hello struct {
 
 type Welcome struct {
 	OrchestratorID string `json:"orchestrator_id"`
-	// OrchestratorHotkey is the BeamCore hotkey whose relay intents this session may carry.
+
 	OrchestratorHotkey string        `json:"orchestrator_hotkey,omitempty"`
 	SessionID          string        `json:"session_id"`
 	HeartbeatInterval  time.Duration `json:"heartbeat_interval"`
@@ -99,17 +97,21 @@ type Welcome struct {
 }
 
 type Heartbeat struct {
-	Identity           domain.Identity                `json:"identity"`
-	Status             string                         `json:"status"`
-	Region             string                         `json:"region,omitempty"`
-	Capabilities       []string                       `json:"capabilities"`
-	CapabilityManifest *contracts.CapabilityManifest  `json:"capability_manifest,omitempty"`
-	Total              domain.Resources               `json:"total"`
-	Available          domain.Resources               `json:"available"`
-	PlanVersion        uint64                         `json:"plan_version"`
-	EventCursor        uint64                         `json:"event_cursor"`
-	CircuitEndpoint    string                         `json:"circuit_endpoint,omitempty"`
-	Media              *mediacontracts.WorkerCapacity `json:"media,omitempty"`
+	Identity           domain.Identity               `json:"identity"`
+	Status             string                        `json:"status"`
+	Region             string                        `json:"region,omitempty"`
+	Capabilities       []string                      `json:"capabilities"`
+	CapabilityManifest *contracts.CapabilityManifest `json:"capability_manifest,omitempty"`
+	Total              domain.Resources              `json:"total"`
+	Available          domain.Resources              `json:"available"`
+	PlanVersion        uint64                        `json:"plan_version"`
+	EventCursor        uint64                        `json:"event_cursor"`
+	CircuitEndpoint    string                        `json:"circuit_endpoint,omitempty"`
+
+	Declared *domain.DeclaredCapacity `json:"declared,omitempty"`
+	Usage    *domain.Usage            `json:"usage,omitempty"`
+
+	Media *mediacontracts.WorkerCapacity `json:"media,omitempty"`
 }
 
 type Cancel struct {
@@ -216,7 +218,6 @@ func decodePayload[T any](envelope Envelope) (T, error) {
 	return result, nil
 }
 
-// decodeStrictPayload rejects unknown fields, as relay messages require.
 func decodeStrictPayload[T any](envelope Envelope) (T, error) {
 	var result T
 	decoder := json.NewDecoder(bytes.NewReader(envelope.Payload))

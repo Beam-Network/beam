@@ -32,7 +32,7 @@ func TestStorageFailureClassIsBoundedAndNeverCarriesTheURL(t *testing.T) {
 		{transportFault("transport", "storage destination write failed", timeoutError{}), "transport_timeout"},
 		{transportFault("transport", "storage destination write failed", &net.OpError{Op: "dial", Err: errors.New("refused " + signed)}), "transport_dial"},
 		{transportFault("source_transport", "storage source read failed", context.DeadlineExceeded), "source_transport_timeout"},
-		{transportFault("transport", "storage destination write failed", errors.New("unexpected " + signed)), "transport_other"},
+		{transportFault("transport", "storage destination write failed", errors.New("unexpected "+signed)), "transport_other"},
 		{context.Canceled, "cancelled"},
 		{errors.New("unclassified " + signed), "other"},
 	} {

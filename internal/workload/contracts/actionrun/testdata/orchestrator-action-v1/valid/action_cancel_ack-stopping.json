@@ -1,0 +1,27 @@
+{
+	"contract": "action-run/v1",
+	"description": "The orchestrator is stopping the attempts.",
+	"message_type": "action_cancel_ack",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_cancel_ack",
+	"payload": {
+		"type": "action_cancel_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_cancel_1",
+		"accepted": true,
+		"error": null,
+		"run_id": "run_01HZY8K3QW",
+		"attempts": [
+			{
+				"attempt_id": "att_r0_1",
+				"outcome": "stopping"
+			},
+			{
+				"attempt_id": "att_r1_1",
+				"outcome": "already_terminal"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

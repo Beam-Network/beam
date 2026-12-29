@@ -28,30 +28,39 @@ type writer struct {
 	every       time.Duration
 	index       *broadcast.RecordingIndex
 	now         func() time.Time
-	egress      *atomic.Int64
-	putObject   func(ctx context.Context, bucket broadcast.Bucket, key string, body []byte) error
-	uploadCtx   context.Context
-	stop        context.CancelFunc
-	done        chan struct{}
-	loopStop    context.CancelFunc
-	loopDone    chan struct{}
 
-	mu          sync.Mutex
-	cond        *sync.Cond
-	jobs        []job
-	queued      int64
-	closed      bool
-	started     bool
-	failure     string
-	filling     map[string]*openChunk
-	known       map[string]bool
-	lastUS      map[string]uint64
-	gapNext     map[string]bool
-	live        roster
-	stated      bool
-	pending     []mc.RecordTimelineEvent
-	lastAtMS    int64
-	speakers    string
+	egress *atomic.Int64
+
+	putObject func(ctx context.Context, bucket broadcast.Bucket, key string, body []byte) error
+
+	uploadCtx context.Context
+	stop      context.CancelFunc
+	done      chan struct{}
+	loopStop  context.CancelFunc
+	loopDone  chan struct{}
+
+	mu   sync.Mutex
+	cond *sync.Cond
+	jobs []job
+
+	queued int64
+	closed bool
+
+	started bool
+	failure string
+
+	filling map[string]*openChunk
+	known   map[string]bool
+	lastUS  map[string]uint64
+
+	gapNext map[string]bool
+
+	live     roster
+	stated   bool
+	pending  []mc.RecordTimelineEvent
+	lastAtMS int64
+	speakers string
+
 	startedAtMS int64
 	stored      map[string]int64
 	order       []string
@@ -72,10 +81,11 @@ const (
 )
 
 type job struct {
-	kind     jobKind
-	track    string
-	body     []byte
-	lastUS   uint64
+	kind   jobKind
+	track  string
+	body   []byte
+	lastUS uint64
+
 	all      bool
 	complete bool
 	result   chan error
@@ -103,9 +113,11 @@ type indexLine struct {
 }
 
 const (
-	uploadBacklog    = 256 << 20
+	uploadBacklog = 256 << 20
+
 	chunkFlagsOffset = 4 + 17
-	finishWait       = 3 * time.Minute
+
+	finishWait = 3 * time.Minute
 )
 
 func newWriter(env *broadcast.Env, recording mc.NodeRecording) *writer {
@@ -480,6 +492,7 @@ func (w *writer) storeChunk(item job) {
 		return
 	}
 	entry := mc.RecordIndexEntry{URI: uri, SHA256: sha256Hex(item.body), Bytes: int64(len(item.body))}
+
 	w.appendIndex(indexLine{Kind: "chunk", URI: uri, SHA256: entry.SHA256, Bytes: entry.Bytes, TrackID: item.track, LastUS: item.lastUS})
 	if w.stored[item.track] == 0 {
 		w.order = append(w.order, item.track)
@@ -507,6 +520,7 @@ func (w *writer) storeTimeline(all bool) {
 			_, err = mc.ValidateRecordTimelinePageJSON(body)
 		}
 		if err != nil {
+
 			log.Printf("media record %s g%d: timeline page %d is invalid (%v): %d events dropped", w.recordingID, w.generation,
 				w.pages, err, count)
 			w.mu.Lock()
@@ -544,6 +558,7 @@ func (w *writer) durationMS() int64 {
 }
 
 func (w *writer) checkpoint(complete bool) error {
+
 	if err := w.index.Sync(); err != nil {
 		log.Printf("media record %s g%d: sync the local index: %v", w.recordingID, w.generation, err)
 	}
@@ -617,6 +632,7 @@ func (w *writer) finish() {
 	w.stop()
 	<-w.done
 	w.index.Close()
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	w.mu.Lock()

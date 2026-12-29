@@ -31,9 +31,6 @@ func NewRecorder(identity domain.Identity, privateKey ed25519.PrivateKey, journa
 	return &Recorder{identity: identity, privateKey: privateKey, journal: journal, workloads: workloads}, nil
 }
 
-// Run watches terminal results and also reconciles the durable workload store.
-// The periodic pass closes the crash window between persisting a result and
-// persisting its receipt.
 func (r *Recorder) Run(ctx context.Context, results <-chan domain.Result) error {
 	if err := r.ReconcileWorkloads(); err != nil {
 		return err

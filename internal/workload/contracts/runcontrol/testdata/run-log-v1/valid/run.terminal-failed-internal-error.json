@@ -1,0 +1,31 @@
+{
+	"contract": "run-log/v1",
+	"description": "A run that failed with internal_error.",
+	"message_type": "run.terminal",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_run_terminal",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "run.terminal",
+		"payload": {
+			"status": "failed",
+			"failure": {
+				"code": "internal_error",
+				"detail": null
+			},
+			"versions": {
+				"model": 7
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

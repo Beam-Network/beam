@@ -1,0 +1,29 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision deadline.passed.",
+	"message_type": "deadline.passed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_deadline_passed",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "deadline.passed",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"count": 5,
+			"required": 6,
+			"on_below": "merge"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"contract": "action-run/v1",
+	"description": "An accepted ack echoes the checkpoint it answers.",
+	"message_type": "action_checkpoint_ack",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_checkpoint_ack",
+	"payload": {
+		"type": "action_checkpoint_ack",
+		"schema_version": "action-run/v1",
+		"acked_message_id": "msg_ckpt_4",
+		"accepted": true,
+		"error": null,
+		"run_id": "run_01HZY8K3QW",
+		"attempt_id": "att_r0_1",
+		"checkpoint_id": null
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "checkpoint_id"
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"contract": "member-run/v3",
+	"description": "A v2 program is refused.",
+	"message_type": "ready",
+	"direction": "program",
+	"payload": {
+		"type": "ready",
+		"protocol": "member-run/v2"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "protocol"
+	}
+}

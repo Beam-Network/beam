@@ -90,6 +90,7 @@ func (s *msnStore) reserve(marks map[string]int64, rendition string, value, bloc
 	}
 	marks[rendition] = value + block - 1
 	if err := s.write(); err != nil && s.path != "" {
+
 		log.Printf("media package: persist sequences: %v", err)
 		_ = os.Remove(s.path)
 	}

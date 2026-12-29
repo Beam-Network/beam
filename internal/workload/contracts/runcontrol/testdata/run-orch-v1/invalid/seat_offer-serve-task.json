@@ -1,0 +1,77 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A serve seat is a session seat.",
+	"message_type": "seat_offer",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_offer",
+	"payload": {
+		"type": "seat_offer",
+		"schema_version": "run-orch/v1",
+		"message_id": "of-serve-1-m",
+		"run_id": "drun_serve_1",
+		"offer_id": "of-serve-1",
+		"group_id": "g-serve-1",
+		"role": "serve",
+		"lifetime": "task",
+		"runtime": "oci",
+		"trust_level": "verified",
+		"resources": {
+			"cpu_millis": 2000,
+			"memory_bytes": 1610612736,
+			"scratch_bytes": 2147483648
+		},
+		"slots": [
+			{
+				"slot": "serve",
+				"package": "@beam/predict-llamacpp",
+				"version": "0.2.1",
+				"artifact_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+			}
+		],
+		"offer_expires_at": "2026-11-12T12:00:15Z",
+		"seats": [
+			{
+				"seat_id": "seat_serve_1",
+				"execution_id": "x-seat_serve_1",
+				"attempt_id": "seat_serve_1-a1",
+				"attempt": 1,
+				"rank": 0,
+				"serve_ticket": {
+					"ticket_id": "stk_seat_serve_1_a1",
+					"sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+					"expires_at": "2026-11-13T00:00:00Z"
+				}
+			}
+		],
+		"serve": {
+			"protocol": "beam-predict-program/v2",
+			"slot": "serve",
+			"model": {
+				"source": "huggingface",
+				"repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+				"revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+				"format": "gguf",
+				"entry": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+				"files": [
+					{
+						"path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+						"size_bytes": 491400032,
+						"sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+					},
+					{
+						"path": "README.md",
+						"size_bytes": 5340
+					}
+				]
+			},
+			"options": {
+				"contextTokens": 4096
+			},
+			"predict_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "lifetime_mismatch",
+		"path": "lifetime"
+	}
+}

@@ -1,0 +1,22 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A Worker seat's signed entry relayed to AR.",
+	"message_type": "log_relay",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.log_relay",
+	"payload": {
+		"type": "log_relay",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_1",
+		"run_id": "drun_7f3a9c",
+		"entries": [
+			{
+				"body_base64": "eyJzY2hlbWFfdmVyc2lvbiI6InJ1bi1sb2cvdjEiLCJydW5faWQiOiJkcnVuXzdmM2E5YyIsInBsYW5faGFzaCI6Ijk0YWFhNDlmN2ZiYTkyMzBlYjVjYmUwZjM1MTMwMWVmOTI3YjZiMmNjMDc2M2YxYzVhYjRlZTM5ZjU0NDJlMGMiLCJlbnRyeV9pZCI6ImVfNSIsImF1dGhvciI6eyJraW5kIjoib3JjaGVzdHJhdG9yIiwic2VhdF9pZCI6InNlYXRfY2xpZW50XzEiLCJob3RrZXkiOiI1ZmhuZXc0NnhneGdzNW11aXZldTRzYnR5Z2J6bXN0dXNwemM5MnVoamptNjk0dHkiLCJrZXlfaWQiOiJvcmNoX2tleV8xIn0sImVwb2NoIjoxLCJhdXRob3JlZF9hdCI6IjIwMjYtMTAtMzFUMTI6MDA6MDBaIiwia2luZCI6InRhc2suY29tcGxldGVkIiwicGF5bG9hZCI6eyJwaGFzZSI6InJvdW5kIiwicm91bmQiOjMsInN0ZXBfaWQiOiJ0cmFpbiIsImludm9jYXRpb25faWQiOiJpbnZfMSIsInNlYXRfaWQiOiJzZWF0X2NsaWVudF8xIiwib3V0cHV0cyI6W3sicG9ydCI6InVwZGF0ZSIsImFydGlmYWN0Ijp7InNoYTI1NiI6Ijk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTkiLCJzaXplX2J5dGVzIjoxMDQ4NTc2LCJtZWRpYV90eXBlIjoiYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtIn19LHsicG9ydCI6InJlcG9ydCIsImFydGlmYWN0Ijp7InNoYTI1NiI6ImFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEiLCJzaXplX2J5dGVzIjoxMDQ4NTc2LCJtZWRpYV90eXBlIjoiYXBwbGljYXRpb24vanNvbiJ9fV0sIm1ldHJpY3MiOnsicmVwb3J0Lmxvc3MiOjAuNDIsImxvc3MiOjAuNDJ9LCJ1bml0cyI6MjA0OCwid2FsbF9zZWNvbmRzIjozOC41fX0=",
+				"body_hash": "1e9ef8fdcec6aa5a806fc8914c4c9cf35d4bac64b4b7d0d9320814141e974d62",
+				"signature": "Y+Vcdfr1UVySXBZET2XadKQkCuTY/p+c18t2rIWLRteP2AWQlusgIsR1xheLOeW/D569+rMQyMjzTgt8sU37Cw=="
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

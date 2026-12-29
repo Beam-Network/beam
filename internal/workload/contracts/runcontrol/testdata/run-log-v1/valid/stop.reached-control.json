@@ -1,0 +1,27 @@
+{
+	"contract": "run-log/v1",
+	"description": "A stop control ended the rounds.",
+	"message_type": "stop.reached",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stop_reached",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "stop.reached",
+		"payload": {
+			"reason": "control",
+			"round": 12,
+			"clock": 4096,
+			"control_sequence": 140
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

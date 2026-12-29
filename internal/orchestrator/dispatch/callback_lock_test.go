@@ -14,20 +14,6 @@ type callbackSink struct {
 	call func(context.Context, Record) error
 }
 
-func callbackService(t *testing.T) (*Service, Record) {
-	t.Helper()
-	store := NewMemoryStore()
-	service := storeServiceForTest(time.Now().UTC(), store)
-	service.control = &cancelControl{}
-	spec := domain.Spec{WorkloadID: "workload", AttemptID: "attempt", Kind: domain.KindActionExecute}
-	record := Record{Source: SourceStudio, ExternalID: "event", WorkloadKey: spec.Key(),
-		WorkerID: "worker", State: StateCommitted, Spec: spec}
-	if err := store.Put(record); err != nil {
-		t.Fatal(err)
-	}
-	return service, record
-}
-
 func (s callbackSink) DeliverResult(ctx context.Context, record Record, _ domain.Result) error {
 	return s.call(ctx, record)
 }
@@ -38,12 +24,15 @@ func (s callbackSink) DeliverProgress(ctx context.Context, record Record, _ doma
 func TestCallbacksPermitDispatchReplayAndPreserveCancellation(t *testing.T) {
 	for _, event := range []string{"progress", "result"} {
 		t.Run(event, func(t *testing.T) {
-			service, record := callbackService(t)
-			request := DispatchRequest{Source: SourceStudio, ExternalID: record.ExternalID, Spec: record.Spec}
+			now := time.Now().UTC()
+			service := newTestService(t, now, &fakeControl{connected: true}, NewMemoryStore())
+			request := DispatchRequest{Source: SourceStudio, ExternalID: "event", Spec: testSpec(now)}
+			record, err := service.Dispatch(context.Background(), request)
+			if err != nil {
+				t.Fatal(err)
+			}
 			service.RegisterSink(SourceStudio, callbackSink{call: func(ctx context.Context, current Record) error {
-				// Room replay holds the room lock and enters Dispatch while a
-				// callback waits for that same room lock. This reentry exercises
-				// the dispatch side of the verified lock-order cycle.
+
 				if _, err := service.Dispatch(ctx, request); err != nil {
 					return err
 				}
@@ -80,7 +69,12 @@ func TestCallbacksPermitDispatchReplayAndPreserveCancellation(t *testing.T) {
 }
 
 func TestConcurrentResultReplayDeliversOnce(t *testing.T) {
-	service, record := callbackService(t)
+	now := time.Now().UTC()
+	service := newTestService(t, now, &fakeControl{connected: true}, NewMemoryStore())
+	record, err := service.Dispatch(context.Background(), DispatchRequest{Source: SourceStudio, ExternalID: "event", Spec: testSpec(now)})
+	if err != nil {
+		t.Fatal(err)
+	}
 	var calls atomic.Int32
 	service.RegisterSink(SourceStudio, callbackSink{call: func(context.Context, Record) error { calls.Add(1); return nil }})
 	result := domain.Result{WorkloadID: record.Spec.WorkloadID, AttemptID: record.Spec.AttemptID, State: domain.StateCompleted}

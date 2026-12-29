@@ -1,0 +1,20 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Key refused.",
+	"message_type": "run_key_register_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.run_key_register_ack",
+	"payload": {
+		"type": "run_key_register_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "om_1",
+		"accepted": false,
+		"error": {
+			"code": "key_unknown",
+			"detail": null
+		},
+		"key_id": "orch_key_1"
+	},
+	"expect": {
+		"valid": true
+	}
+}

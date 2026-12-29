@@ -1,9 +1,3 @@
-// Package storageprobe is the worker side of the storage probe relay
-// (`storage.probe.relay.v2`). For each BeamCore-signed intent it opens one TCP
-// connection to a vetted public address of the storage host on the intent's
-// port and copies opaque bytes in sequenced, capped frames. BeamCore runs TLS
-// end to end over the relay; the worker never terminates, inspects, logs or
-// modifies relayed bytes.
 package storageprobe
 
 import (
@@ -11,9 +5,11 @@ import (
 	"crypto/ed25519"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/netip"
+	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -23,19 +19,19 @@ import (
 )
 
 const (
-	// DefaultMaxConcurrent bounds concurrent relays per worker.
 	DefaultMaxConcurrent = 4
 	connectTimeout       = 10 * time.Second
 )
 
-// BeamCorePublicKey is BeamCore's relay intent signing key (raw Ed25519,
-// base64url). It ships with the participant runtime.
-const BeamCorePublicKey = "zV-FjN_CkYuuNQrT6uarJ8F9OJqwHGeRsgomZijSuKc"
+var pinnedPublicKeys = map[string][]string{
+	"dev":  {"ZQEOHPP2QKl2qws-NJSYyMWIZ8x1-Vft-rX6Eaimfk4"},
+	"prod": {"zV-FjN_CkYuuNQrT6uarJ8F9OJqwHGeRsgomZijSuKc"},
+}
 
-// beamCoreEnvironment is the environment BeamCore names in the intents it signs.
-const beamCoreEnvironment = "prod"
+func PinnedPublicKeys(environment string) []string {
+	return append([]string(nil), pinnedPublicKeys[environment]...)
+}
 
-// Emitter carries relay messages back to the orchestrator link.
 type Emitter interface {
 	Opened(contracts.StorageProbeRelayOpened) error
 	Data(contracts.StorageProbeRelayData) error
@@ -43,10 +39,11 @@ type Emitter interface {
 }
 
 type Config struct {
-	// WorkerID is the worker's BeamCore worker_id.
+	Environment string
+
 	WorkerID string
-	// PublicKey verifies intents; it defaults to BeamCorePublicKey (tests set their own).
-	PublicKey     string
+
+	PublicKeys    []string
 	MaxConcurrent int
 
 	Now     func() time.Time
@@ -55,9 +52,9 @@ type Config struct {
 }
 
 type Service struct {
+	environment   string
 	workerID      string
-	key           ed25519.PublicKey
-	keyID         string
+	keys          map[string]ed25519.PublicKey
 	maxConcurrent int
 	now           func() time.Time
 	resolve       func(context.Context, string) ([]netip.Addr, error)
@@ -69,20 +66,28 @@ type Service struct {
 }
 
 func New(config Config) (*Service, error) {
+	environment := strings.TrimSpace(config.Environment)
 	workerID := strings.TrimSpace(config.WorkerID)
-	if workerID == "" {
-		return nil, errors.New("storage probe relay requires the worker_id")
+	if environment == "" || workerID == "" {
+		return nil, errors.New("storage probe relay requires the BeamCore environment and worker_id")
 	}
-	encodedKey := config.PublicKey
-	if encodedKey == "" {
-		encodedKey = BeamCorePublicKey
+	encodedKeys := config.PublicKeys
+	if len(encodedKeys) == 0 {
+		encodedKeys = PinnedPublicKeys(environment)
 	}
-	key, err := contracts.ParseStorageProbeRelayPublicKey(encodedKey)
-	if err != nil {
-		return nil, err
+	if len(encodedKeys) == 0 {
+		return nil, fmt.Errorf("no storage probe relay public key is pinned for environment %q", environment)
+	}
+	keys := make(map[string]ed25519.PublicKey, len(encodedKeys))
+	for _, encoded := range encodedKeys {
+		key, err := contracts.ParseStorageProbeRelayPublicKey(encoded)
+		if err != nil {
+			return nil, err
+		}
+		keys[contracts.StorageProbeRelayKeyID(key)] = key
 	}
 	service := &Service{
-		workerID: workerID, key: key, keyID: contracts.StorageProbeRelayKeyID(key), maxConcurrent: config.MaxConcurrent,
+		environment: environment, workerID: workerID, keys: keys, maxConcurrent: config.MaxConcurrent,
 		now: config.Now, resolve: config.Resolve, dial: config.Dial, seen: make(map[string]time.Time),
 	}
 	if service.maxConcurrent <= 0 {
@@ -105,13 +110,19 @@ func New(config Config) (*Service, error) {
 	return service, nil
 }
 
-// Bind attaches the service to one orchestrator link session. Relays opened on
-// a link end with it.
+func (s *Service) KeyIDs() []string {
+	ids := make([]string, 0, len(s.keys))
+	for id := range s.keys {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	return ids
+}
+
 func (s *Service) Bind(orchestratorHotkey string, emitter Emitter) *Link {
 	return &Link{service: s, hotkey: strings.TrimSpace(orchestratorHotkey), emitter: emitter, relays: make(map[string]*relay)}
 }
 
-// Link is the set of relays of one orchestrator link session.
 type Link struct {
 	service *Service
 	hotkey  string
@@ -122,8 +133,6 @@ type Link struct {
 	closed bool
 }
 
-// Open validates an open request and starts the relay. It never blocks on
-// network I/O; the dial and copy run in their own goroutines.
 func (l *Link) Open(open contracts.StorageProbeRelayOpen) {
 	if !contracts.ValidStorageProbeRelayID(open.RelayID) {
 		return
@@ -145,21 +154,18 @@ func (l *Link) Open(open contracts.StorageProbeRelayOpen) {
 	current.start()
 }
 
-// Data queues one BeamCore frame for the storage connection.
 func (l *Link) Data(frame contracts.StorageProbeRelayData) {
 	if current := l.relay(frame.RelayID); current != nil {
 		current.receive(frame)
 	}
 }
 
-// Close ends a relay on request without sending further frames.
 func (l *Link) Close(request contracts.StorageProbeRelayClose) {
 	if current := l.relay(request.RelayID); current != nil {
 		current.finish("", false)
 	}
 }
 
-// CloseAll ends every relay of a link whose session has gone.
 func (l *Link) CloseAll() {
 	l.mu.Lock()
 	l.closed = true
@@ -191,18 +197,16 @@ func (l *Link) refuse(relayID, reason string) {
 	_ = l.emitter.Close(contracts.StorageProbeRelayClose{RelayID: relayID, Reason: reason})
 }
 
-// authorize applies the worker rules in contract order and reserves a
-// concurrency slot. It returns the relay's remaining lifetime; a non-empty
-// reason refuses the relay without dialing.
 func (s *Service) authorize(orchestratorHotkey string, open contracts.StorageProbeRelayOpen) (contracts.StorageProbeRelayIntent, time.Duration, string) {
 	intent, err := contracts.ParseStorageProbeRelayIntent(open.Intent)
 	if err != nil {
 		return intent, 0, contracts.StorageProbeRelayIntentInvalid
 	}
-	if intent.KeyID != s.keyID || !contracts.VerifyStorageProbeRelayIntent(s.key, intent, open.Signature) {
+	key, ok := s.keys[intent.KeyID]
+	if !ok || !contracts.VerifyStorageProbeRelayIntent(key, intent, open.Signature) {
 		return intent, 0, contracts.StorageProbeRelayIntentInvalid
 	}
-	if intent.ValidateFields() != nil || intent.RelayID != open.RelayID || intent.Environment != beamCoreEnvironment ||
+	if intent.ValidateFields() != nil || intent.RelayID != open.RelayID || intent.Environment != s.environment ||
 		intent.WorkerID != s.workerID || orchestratorHotkey == "" || intent.OrchestratorHotkey != orchestratorHotkey {
 		return intent, 0, contracts.StorageProbeRelayIntentInvalid
 	}
@@ -257,13 +261,11 @@ type relay struct {
 	pending []byte
 }
 
-// newRelay bounds every step of the relay by the intent's remaining lifetime.
 func newRelay(link *Link, intent contracts.StorageProbeRelayIntent, lifetime time.Duration) *relay {
 	ctx, cancel := context.WithTimeout(context.Background(), lifetime)
 	return &relay{link: link, intent: intent, lifetime: lifetime, ctx: ctx, cancel: cancel, wake: make(chan struct{}, 1)}
 }
 
-// start runs the relay and closes it with timeout when its lifetime ends.
 func (r *relay) start() {
 	context.AfterFunc(r.ctx, func() {
 		if errors.Is(r.ctx.Err(), context.DeadlineExceeded) {
@@ -273,9 +275,6 @@ func (r *relay) start() {
 	go r.run()
 }
 
-// run vets every address of the target, dials one vetted address on the
-// intent's port and then copies bytes from the storage host into sequenced
-// frames.
 func (r *relay) run() {
 	service := r.link.service
 	addresses, err := r.addresses()
@@ -290,7 +289,7 @@ func (r *relay) run() {
 		}
 	}
 	dialCtx, cancelDial := context.WithTimeout(r.ctx, connectTimeout)
-	// ValidateFields bounds the port to 1..65535.
+
 	conn, err := service.dial(dialCtx, netip.AddrPortFrom(preferredAddress(addresses), uint16(r.intent.Port)))
 	cancelDial()
 	if err != nil {
@@ -315,8 +314,6 @@ func (r *relay) run() {
 	r.readDownstream(conn)
 }
 
-// addresses returns the target's addresses: an IP literal is its own single
-// address; a hostname is resolved once.
 func (r *relay) addresses() ([]netip.Addr, error) {
 	if address, literal := contracts.StorageProbeRelayIPLiteral(r.intent.Host); literal {
 		return []netip.Addr{address}, nil
@@ -326,7 +323,6 @@ func (r *relay) addresses() ([]netip.Addr, error) {
 	return r.link.service.resolve(ctx, r.intent.Host)
 }
 
-// failure reports timeout when the relay's lifetime ended during the step.
 func (r *relay) failure(reason string) string {
 	if errors.Is(r.ctx.Err(), context.DeadlineExceeded) {
 		return contracts.StorageProbeRelayTimeout
@@ -334,7 +330,6 @@ func (r *relay) failure(reason string) string {
 	return reason
 }
 
-// preferredAddress dials IPv4 first because many hosts have no IPv6 route.
 func preferredAddress(addresses []netip.Addr) netip.Addr {
 	for _, address := range addresses {
 		if address.Unmap().Is4() {
@@ -398,7 +393,6 @@ func (r *relay) writeUpstream(conn net.Conn) {
 	}
 }
 
-// receive validates and queues one frame without blocking the link.
 func (r *relay) receive(frame contracts.StorageProbeRelayData) {
 	r.mu.Lock()
 	if r.done.Load() {
@@ -426,7 +420,6 @@ func (r *relay) receive(frame contracts.StorageProbeRelayData) {
 	}
 }
 
-// emit sends one frame unless the relay has finished; frames never follow a close.
 func (r *relay) emit(send func(Emitter) error) bool {
 	r.emitMu.Lock()
 	defer r.emitMu.Unlock()
@@ -440,8 +433,6 @@ func (r *relay) emit(send func(Emitter) error) bool {
 	return true
 }
 
-// finish ends the relay once: it closes the storage connection, releases the
-// concurrency slot and, when notify is set, sends close with reason.
 func (r *relay) finish(reason string, notify bool) {
 	if !r.done.CompareAndSwap(false, true) {
 		return

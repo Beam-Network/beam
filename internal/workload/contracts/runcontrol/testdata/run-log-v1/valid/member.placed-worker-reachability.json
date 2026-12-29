@@ -1,0 +1,36 @@
+{
+	"contract": "run-log/v1",
+	"description": "member.placed of a Worker seat (item 167, lot R1): reachability is the class its orchestrator verified for the seat's Worker (seat_provisioned), here relay_only (a home Worker that only dials out); a log written before carries none.",
+	"message_type": "member.placed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_placed_reach",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.placed",
+		"payload": {
+			"seat_id": "seat_stage_0",
+			"role": "stage",
+			"lifetime": "session",
+			"holder": {
+				"kind": "orchestrator",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"attempt_id": "att_1"
+			},
+			"key_id": "orch_key_1",
+			"public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+			"replaces": null,
+			"lane_key": "ygkiv7yG4tcLDqbLt5rn2ptZqAzcWTrhApj12EC/9B8=",
+			"reachability": "relay_only"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

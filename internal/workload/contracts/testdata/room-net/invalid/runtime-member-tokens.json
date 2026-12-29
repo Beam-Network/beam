@@ -1,0 +1,45 @@
+{
+  "schema": "room.net",
+  "message": "room_workload_runtime",
+  "description": "Tokens are source_access_token and target_access_tokens, as for a stream.",
+  "payload": {
+    "type": "room_workload_runtime",
+    "schema_version": "room-workload/v1",
+    "kind": "room.net",
+    "workload_id": "rnet_0f3a9c2b7d14e6a8",
+    "unit_id": "rnet_0f3a9c2b7d14e6a8:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "worker_id": "worker-weur-1",
+    "runtime": {
+      "schema_version": "room-net-runtime/v1",
+      "workload_id": "rnet_0f3a9c2b7d14e6a8",
+      "unit_id": "rnet_0f3a9c2b7d14e6a8:unit",
+      "epoch": 1,
+      "attempt": 1,
+      "worker_id": "worker-weur-1",
+      "capability": "room.net.direct.v1",
+      "transport": "worker_quic",
+      "quic_address": "203.0.113.10:4433",
+      "alpn": "beam-room-net/1",
+      "tls_certificate_sha256": "b76de2b40a59b94b8eea1a4c819a309868664112aba44c9122501b95e1f5c3ad",
+      "max_datagram_bytes": 1313,
+      "expires_at": "2027-01-01T01:00:00Z",
+      "member_tokens": [
+        {
+          "member_id": "btr_member_alice7f3a",
+          "access_token": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+        },
+        {
+          "member_id": "btr_member_bob9c2b",
+          "access_token": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI"
+        }
+      ]
+    },
+    "reported_at": "2027-01-01T00:00:03Z"
+  },
+  "expect": {
+    "valid": false,
+    "path": "runtime"
+  }
+}

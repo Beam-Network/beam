@@ -1,0 +1,46 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "A session scatter part (occurrence and part) to Worker seats of another orchestrator.",
+	"message_type": "delivery_request",
+	"payload": {
+		"transfer_request_id": "trq_d2",
+		"run_id": "drun_7f3a9c",
+		"source": {
+			"from": {
+				"kind": "seat",
+				"seat_id": "seat_client_1",
+				"backend": "external-workers",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+			},
+			"occurrence": {
+				"phase": "round",
+				"round": 3,
+				"step_id": "shard-eval"
+			},
+			"port": "scores",
+			"part": {
+				"index": 5,
+				"count": 12
+			}
+		},
+		"to": [
+			{
+				"kind": "seat",
+				"seat_id": "seat_client_7",
+				"backend": "external-workers",
+				"hotkey": "5grwvaef5zxb26fz9rcqpdws57cterhpnehxcpcnohgkutqy"
+			},
+			{
+				"kind": "seat",
+				"seat_id": "seat_client_8",
+				"backend": "external-workers",
+				"hotkey": "5grwvaef5zxb26fz9rcqpdws57cterhpnehxcpcnohgkutqy"
+			}
+		],
+		"transport": "tr-transfer",
+		"deadline_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

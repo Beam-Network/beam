@@ -1,0 +1,29 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision quorum.reached.",
+	"message_type": "quorum.reached",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_quorum_reached",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "quorum.reached",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"count": 6,
+			"required": 6,
+			"at_sequence": 305
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

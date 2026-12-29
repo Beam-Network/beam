@@ -1,0 +1,25 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 162: a relay's endpoint is a run-relays/v1 runtime.",
+	"message_type": "relay_provisioned",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_provisioned",
+	"payload": {
+		"type": "relay_provisioned",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_r1",
+		"run_id": "drun_7f3a9c",
+		"relay_id": "rl_2be0574ec30aae89b39b8267af865766",
+		"provisioned_at": "2026-11-14T12:00:28Z",
+		"runtime": {
+			"protocol": "run-streams/v1",
+			"base_url": "https://172.18.0.21:7443",
+			"tls_certificate_sha256": "d9ecdebe637f9cca45f0fd691ecb268d5933ec9feecb2ca89b423c0927f164f3",
+			"expires_at": "2026-11-15T12:00:00Z"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "runtime.protocol"
+	}
+}

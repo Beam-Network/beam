@@ -1,0 +1,1761 @@
+{
+  "description": "The measures of section 11.5. video_classes: videoClass / VideoClass. second_classes: secondClass / SecondClass (class null: idle). rendition_classes: renditionClass / RenditionClass on `ladder` (resolution null: the ladder's size; class null: unknown rendition). rtp_packets: rtpPacketBytes / RTPPacketBytes of one packet before SRTP (expect null: not RTP). hour_cuts: splitAtHours / SplitAtHours. unions: unionMs / UnionMS. rtc_intervals: rtcConnectedIntervals / RTCConnectedIntervals of the time ICE was connected and of the time the node sent media. hls_players: hlsPlayerIntervals / HLSPlayerIntervals of one player's requests with a target duration and the node's period ends. hls_classes: hlsClassMs / HLSClassMS of connected intervals and the segments and parts answered (done_ms: end of the answer).",
+  "hls_classes": [
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 0,
+        "hd": 20000,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "One 4 s segment every 4 s: no idle second.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761620000
+        ]
+      ],
+      "name": "steady-720",
+      "objects": [
+        {
+          "done_ms": 1798761600500,
+          "class": "hd"
+        },
+        {
+          "done_ms": 1798761604500,
+          "class": "hd"
+        },
+        {
+          "done_ms": 1798761608500,
+          "class": "hd"
+        },
+        {
+          "done_ms": 1798761612500,
+          "class": "hd"
+        },
+        {
+          "done_ms": 1798761616500,
+          "class": "hd"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 8000,
+        "hd": 0,
+        "fhd": 4000,
+        "uhd": 0
+      },
+      "description": "The last video object decides as soon as it is answered.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761612000
+        ]
+      ],
+      "name": "switch-down",
+      "objects": [
+        {
+          "done_ms": 1798761600500,
+          "class": "fhd"
+        },
+        {
+          "done_ms": 1798761604500,
+          "class": "sd"
+        },
+        {
+          "done_ms": 1798761608500,
+          "class": "sd"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 1000,
+        "hd": 0,
+        "fhd": 1000,
+        "uhd": 0
+      },
+      "description": "Two renditions answered in one second: the most demanding.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761602000
+        ]
+      ],
+      "name": "same-second",
+      "objects": [
+        {
+          "done_ms": 1798761600300,
+          "class": "fhd"
+        },
+        {
+          "done_ms": 1798761600700,
+          "class": "sd"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 0,
+        "hd": 4000,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "Audio objects do not lower the class.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761604000
+        ]
+      ],
+      "name": "audio-with-video",
+      "objects": [
+        {
+          "done_ms": 1798761600200,
+          "class": "hd"
+        },
+        {
+          "done_ms": 1798761601200,
+          "class": "audio"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 6000,
+        "sd": 0,
+        "hd": 0,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "An audio rendition alone.",
+      "intervals": [
+        [
+          1798761600500,
+          1798761606500
+        ]
+      ],
+      "name": "audio-only",
+      "objects": [
+        {
+          "done_ms": 1798761600600,
+          "class": "audio"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 0,
+        "hd": 7000,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "Nothing answered for longer than a target duration: idle.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761620000
+        ]
+      ],
+      "name": "stalled",
+      "objects": [
+        {
+          "done_ms": 1798761600900,
+          "class": "hd"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 1000,
+        "hd": 7000,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "An object answered exactly one target duration before the second counts for it, one ms earlier does not; one answered at the next second belongs to that one.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761609000
+        ]
+      ],
+      "name": "window-edges",
+      "objects": [
+        {
+          "done_ms": 1798761600000,
+          "class": "hd"
+        },
+        {
+          "done_ms": 1798761608000,
+          "class": "sd"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 0,
+        "hd": 0,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "1 ms before the window of the second.",
+      "intervals": [
+        [
+          1798761607000,
+          1798761608000
+        ]
+      ],
+      "name": "window-missed",
+      "objects": [
+        {
+          "done_ms": 1798761600999,
+          "class": "hd"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 0,
+        "hd": 1000,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "Answered exactly at a second: it decides that second, not the one before.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761602000
+        ]
+      ],
+      "name": "at-the-second",
+      "objects": [
+        {
+          "done_ms": 1798761601000,
+          "class": "hd"
+        },
+        {
+          "done_ms": 1798761601500,
+          "class": "sd"
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "class_ms": {
+        "audio": 0,
+        "sd": 0,
+        "hd": 0,
+        "fhd": 0,
+        "uhd": 0
+      },
+      "description": "Connected without any object: idle.",
+      "intervals": [
+        [
+          1798761600000,
+          1798761605000
+        ]
+      ],
+      "name": "playlists-only",
+      "objects": [],
+      "target_ms": 6000
+    }
+  ],
+  "hls_players": [
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761662800
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "A request every 4 s: one connection, ended at the last answer plus one target duration.",
+      "name": "steady",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761600800
+        },
+        {
+          "start_ms": 1798761604000,
+          "end_ms": 1798761604800
+        },
+        {
+          "start_ms": 1798761608000,
+          "end_ms": 1798761608800
+        },
+        {
+          "start_ms": 1798761612000,
+          "end_ms": 1798761612800
+        },
+        {
+          "start_ms": 1798761616000,
+          "end_ms": 1798761616800
+        },
+        {
+          "start_ms": 1798761620000,
+          "end_ms": 1798761620800
+        },
+        {
+          "start_ms": 1798761624000,
+          "end_ms": 1798761624800
+        },
+        {
+          "start_ms": 1798761628000,
+          "end_ms": 1798761628800
+        },
+        {
+          "start_ms": 1798761632000,
+          "end_ms": 1798761632800
+        },
+        {
+          "start_ms": 1798761636000,
+          "end_ms": 1798761636800
+        },
+        {
+          "start_ms": 1798761640000,
+          "end_ms": 1798761640800
+        },
+        {
+          "start_ms": 1798761644000,
+          "end_ms": 1798761644800
+        },
+        {
+          "start_ms": 1798761648000,
+          "end_ms": 1798761648800
+        },
+        {
+          "start_ms": 1798761652000,
+          "end_ms": 1798761652800
+        },
+        {
+          "start_ms": 1798761656000,
+          "end_ms": 1798761656800
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761617000
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "A pause of 10 s (below three target durations) is connected.",
+      "name": "bursts",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761600800
+        },
+        {
+          "start_ms": 1798761610800,
+          "end_ms": 1798761611000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761607000
+          ]
+        ],
+        [
+          [
+            1798761619001,
+            1798761626000
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "A pause of 18.001 s ends the connection at its last answer plus one target duration; the next request starts another.",
+      "name": "left-and-back",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761601000
+        },
+        {
+          "start_ms": 1798761619001,
+          "end_ms": 1798761620000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761626000
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "A pause of exactly three target durations is connected.",
+      "name": "long-pause-limit",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761601000
+        },
+        {
+          "start_ms": 1798761619000,
+          "end_ms": 1798761620000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761633500
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "An answer that ends before an earlier one: the last end counts (10 s, then a pause of 17 s).",
+      "name": "parallel-requests",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761610000
+        },
+        {
+          "start_ms": 1798761601000,
+          "end_ms": 1798761602000
+        },
+        {
+          "start_ms": 1798761627000,
+          "end_ms": 1798761627500
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761650000,
+            1798761657000
+          ],
+          [
+            1798761657000,
+            1798761670000
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761657000
+      ],
+      "description": "A cut exactly at the last answer plus one target duration: the pause closes inside the next period and is connected.",
+      "name": "cut-at-the-known-end",
+      "requests": [
+        {
+          "start_ms": 1798761650000,
+          "end_ms": 1798761651000
+        },
+        {
+          "start_ms": 1798761663000,
+          "end_ms": 1798761664000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761650000,
+            1798761657000
+          ],
+          [
+            1798761663000,
+            1798761670000
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761663000
+      ],
+      "description": "A cut exactly at the next request falls in the pause.",
+      "name": "cut-at-the-next-request",
+      "requests": [
+        {
+          "start_ms": 1798761650000,
+          "end_ms": 1798761651000
+        },
+        {
+          "start_ms": 1798761663000,
+          "end_ms": 1798761664000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761606000
+          ]
+        ],
+        [
+          [
+            1798761606000,
+            1798761616500
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "A request that opens a connection of its own replaces the current one, which ends at its arrival.",
+      "name": "replaced",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761601000
+        },
+        {
+          "start_ms": 1798761604000,
+          "end_ms": 1798761604500
+        },
+        {
+          "start_ms": 1798761606000,
+          "end_ms": 1798761606500,
+          "opens": true
+        },
+        {
+          "start_ms": 1798761610000,
+          "end_ms": 1798761610500
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761607000
+          ]
+        ],
+        [
+          [
+            1798761612000,
+            1798761618500
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "The current connection had ended before the opening request: at its last answer plus one target duration.",
+      "name": "replaced-after-its-end",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761601000
+        },
+        {
+          "start_ms": 1798761612000,
+          "end_ms": 1798761612500,
+          "opens": true
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761605000
+          ]
+        ],
+        [
+          [
+            1798761605000,
+            1798761616000
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "An answer in flight at the opening counts on the new connection.",
+      "name": "replaced-in-flight",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761610000
+        },
+        {
+          "start_ms": 1798761605000,
+          "end_ms": 1798761605500,
+          "opens": true
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761650000,
+            1798761657000
+          ]
+        ],
+        [
+          [
+            1798761663000,
+            1798761674500
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761660000
+      ],
+      "description": "Replaced in a pause with a cut in it.",
+      "name": "replaced-across-a-cut",
+      "requests": [
+        {
+          "start_ms": 1798761650000,
+          "end_ms": 1798761651000
+        },
+        {
+          "start_ms": 1798761663000,
+          "end_ms": 1798761664000,
+          "opens": true
+        },
+        {
+          "start_ms": 1798761668000,
+          "end_ms": 1798761668500
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761607000
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "The first request opens.",
+      "name": "first-opens",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761601000,
+          "opens": true
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761656000,
+            1798761660000
+          ],
+          [
+            1798761660000,
+            1798761670000
+          ],
+          [
+            1798761670000,
+            1798761674500
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761670000,
+        1798761660000
+      ],
+      "description": "Requests and cuts in any order.",
+      "name": "unsorted",
+      "requests": [
+        {
+          "start_ms": 1798761664000,
+          "end_ms": 1798761664500
+        },
+        {
+          "start_ms": 1798761656000,
+          "end_ms": 1798761656500
+        },
+        {
+          "start_ms": 1798761660000,
+          "end_ms": 1798761660500
+        },
+        {
+          "start_ms": 1798761668000,
+          "end_ms": 1798761668500
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761607000
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761607000
+      ],
+      "description": "A cut exactly at the end of the connection adds no empty row.",
+      "name": "cut-at-the-end",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761601000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [],
+      "cuts": [],
+      "description": "No request, no connection.",
+      "name": "no-request",
+      "requests": [],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761600000,
+            1798761621500
+          ]
+        ]
+      ],
+      "cuts": [],
+      "description": "A blocking request held 15 s is connected while it is held.",
+      "name": "held-request",
+      "requests": [
+        {
+          "start_ms": 1798761600000,
+          "end_ms": 1798761600500
+        },
+        {
+          "start_ms": 1798761600500,
+          "end_ms": 1798761615500
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761652000,
+            1798761660000
+          ],
+          [
+            1798761660000,
+            1798761670800
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761660000
+      ],
+      "description": "A period cut inside continuous requests: two rows, nothing lost.",
+      "name": "cut-while-steady",
+      "requests": [
+        {
+          "start_ms": 1798761652000,
+          "end_ms": 1798761652800
+        },
+        {
+          "start_ms": 1798761656000,
+          "end_ms": 1798761656800
+        },
+        {
+          "start_ms": 1798761660000,
+          "end_ms": 1798761660800
+        },
+        {
+          "start_ms": 1798761664000,
+          "end_ms": 1798761664800
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761650000,
+            1798761657000
+          ],
+          [
+            1798761663000,
+            1798761670000
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761660000
+      ],
+      "description": "A cut inside a pause, after the last answer plus one target duration: the rest of the pause is not counted, the connection goes on.",
+      "name": "cut-in-a-pause",
+      "requests": [
+        {
+          "start_ms": 1798761650000,
+          "end_ms": 1798761651000
+        },
+        {
+          "start_ms": 1798761663000,
+          "end_ms": 1798761664000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761657000,
+            1798761660000
+          ],
+          [
+            1798761660000,
+            1798761675000
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761660000
+      ],
+      "description": "A cut before the last answer plus one target duration: the pause closes inside the next period and is connected.",
+      "name": "cut-before-the-pause-is-long",
+      "requests": [
+        {
+          "start_ms": 1798761657000,
+          "end_ms": 1798761658000
+        },
+        {
+          "start_ms": 1798761668000,
+          "end_ms": 1798761669000
+        }
+      ],
+      "target_ms": 6000
+    },
+    {
+      "connections": [
+        [
+          [
+            1798761650000,
+            1798761660000
+          ],
+          [
+            1798761660000,
+            1798761662000
+          ]
+        ]
+      ],
+      "cuts": [
+        1798761660000
+      ],
+      "description": "The player left at 55 s: the row of its period ends at its last answer plus one target duration, after the cut at 60 s.",
+      "name": "cut-after-leaving",
+      "requests": [
+        {
+          "start_ms": 1798761650000,
+          "end_ms": 1798761656000
+        }
+      ],
+      "target_ms": 6000
+    }
+  ],
+  "hour_cuts": [
+    {
+      "interval": [
+        1798761601000,
+        1798761602000
+      ],
+      "name": "inside",
+      "parts": [
+        [
+          1798761601000,
+          1798761602000
+        ]
+      ]
+    },
+    {
+      "interval": [
+        1798765175000,
+        1798765235000
+      ],
+      "name": "across-one-hour",
+      "parts": [
+        [
+          1798765175000,
+          1798765200000
+        ],
+        [
+          1798765200000,
+          1798765235000
+        ]
+      ]
+    },
+    {
+      "interval": [
+        1798765199999,
+        1798765200000
+      ],
+      "name": "ends-at-the-hour",
+      "parts": [
+        [
+          1798765199999,
+          1798765200000
+        ]
+      ]
+    },
+    {
+      "interval": [
+        1798765199000,
+        1798768801000
+      ],
+      "name": "across-two-hours",
+      "parts": [
+        [
+          1798765199000,
+          1798765200000
+        ],
+        [
+          1798765200000,
+          1798768800000
+        ],
+        [
+          1798768800000,
+          1798768801000
+        ]
+      ]
+    },
+    {
+      "interval": [
+        1798765200000,
+        1798765200000
+      ],
+      "name": "empty",
+      "parts": []
+    }
+  ],
+  "ladder": {
+    "video": [
+      {
+        "rendition_id": "1080p",
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "fps_max": 60,
+        "bitrate_bps": 6000000
+      },
+      {
+        "rendition_id": "720p",
+        "codec": "h264",
+        "width": 1280,
+        "height": 720,
+        "fps_max": 60,
+        "bitrate_bps": 3000000
+      },
+      {
+        "rendition_id": "480p",
+        "codec": "h264",
+        "width": 854,
+        "height": 480,
+        "fps_max": 30,
+        "bitrate_bps": 1200000
+      }
+    ],
+    "audio": [
+      {
+        "rendition_id": "audio",
+        "codec": "aac",
+        "bitrate_bps": 128000,
+        "channels": 2,
+        "sample_rate": 48000
+      }
+    ],
+    "gop_ms": 2000
+  },
+  "rendition_classes": [
+    {
+      "class": "fhd",
+      "rendition_id": "1080p",
+      "resolution": null
+    },
+    {
+      "class": "hd",
+      "rendition_id": "720p",
+      "resolution": null
+    },
+    {
+      "class": "sd",
+      "rendition_id": "480p",
+      "resolution": null
+    },
+    {
+      "class": "audio",
+      "rendition_id": "audio",
+      "resolution": null
+    },
+    {
+      "class": "hd",
+      "rendition_id": "1080p",
+      "resolution": {
+        "width": 720,
+        "height": 1280
+      }
+    },
+    {
+      "class": null,
+      "rendition_id": "4k",
+      "resolution": null
+    }
+  ],
+  "rtc_intervals": [
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761660000
+        ]
+      ],
+      "description": "ICE connected throughout.",
+      "ice": [
+        [
+          1798761600000,
+          1798761660000
+        ]
+      ],
+      "name": "steady",
+      "sent": [
+        [
+          1798761600500,
+          1798761659900
+        ]
+      ]
+    },
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761631500,
+          1798761650000
+        ]
+      ],
+      "description": "ICE lost 11.5 s, nothing sent: a hole.",
+      "ice": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761631500,
+          1798761650000
+        ]
+      ],
+      "name": "outage",
+      "sent": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761631500,
+          1798761650000
+        ]
+      ]
+    },
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761625000
+        ],
+        [
+          1798761630000,
+          1798761650000
+        ]
+      ],
+      "description": "ICE lost 10 s, media sent for the first 5 s of it.",
+      "ice": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761630000,
+          1798761650000
+        ]
+      ],
+      "name": "sent-without-ice",
+      "sent": [
+        [
+          1798761600000,
+          1798761625000
+        ],
+        [
+          1798761630000,
+          1798761650000
+        ]
+      ]
+    },
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761660000
+        ]
+      ],
+      "description": "ICE up 5 s of every 20 s while media flows throughout: all connected.",
+      "ice": [
+        [
+          1798761600000,
+          1798761605000
+        ],
+        [
+          1798761620000,
+          1798761625000
+        ],
+        [
+          1798761640000,
+          1798761645000
+        ]
+      ],
+      "name": "consent-withheld",
+      "sent": [
+        [
+          1798761600000,
+          1798761660000
+        ]
+      ]
+    },
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761630000,
+          1798761650000
+        ]
+      ],
+      "description": "A publisher: ICE only.",
+      "ice": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761630000,
+          1798761650000
+        ]
+      ],
+      "name": "publisher",
+      "sent": []
+    },
+    {
+      "connected": [
+        [
+          1798761605000,
+          1798761620000
+        ]
+      ],
+      "description": "Nothing counts before ICE first connects.",
+      "ice": [
+        [
+          1798761605000,
+          1798761620000
+        ]
+      ],
+      "name": "sent-before-ice",
+      "sent": [
+        [
+          1798761600000,
+          1798761608000
+        ],
+        [
+          1798761601000,
+          1798761602000
+        ]
+      ]
+    },
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761621000,
+          1798761630000
+        ]
+      ],
+      "description": "A hole of exactly 1 s is a hole.",
+      "ice": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761621000,
+          1798761630000
+        ]
+      ],
+      "name": "hole-of-1-s",
+      "sent": []
+    },
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761630000
+        ]
+      ],
+      "description": "A shorter one is connected time.",
+      "ice": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761620999,
+          1798761630000
+        ]
+      ],
+      "name": "hole-below-1-s",
+      "sent": []
+    },
+    {
+      "connected": [
+        [
+          1798761600000,
+          1798761620000
+        ],
+        [
+          1798761630000,
+          1798761650000
+        ]
+      ],
+      "description": "In any order, one inside another.",
+      "ice": [
+        [
+          1798761630000,
+          1798761650000
+        ],
+        [
+          1798761600000,
+          1798761620000
+        ]
+      ],
+      "name": "nested-and-unsorted",
+      "sent": [
+        [
+          1798761602000,
+          1798761603000
+        ],
+        [
+          1798761601000,
+          1798761619000
+        ]
+      ]
+    },
+    {
+      "connected": [],
+      "description": "ICE never connected: not a connection.",
+      "ice": [],
+      "name": "never-connected",
+      "sent": [
+        [
+          1798761600000,
+          1798761605000
+        ]
+      ]
+    }
+  ],
+  "rtp_packets": [
+    {
+      "description": "12-byte header and 16 bytes of payload.",
+      "expect": {
+        "media_bytes": 28,
+        "overhead_bytes": 0
+      },
+      "name": "plain",
+      "packet": "800000010000000100000001000102030405060708090a0b0c0d0e0f",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "Two CSRCs count.",
+      "expect": {
+        "media_bytes": 36,
+        "overhead_bytes": 0
+      },
+      "name": "csrc",
+      "packet": "8200000100000001000000010000000200000003000102030405060708090a0b0c0d0e0f",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "A one-word header extension counts (profile and length, then 4 bytes).",
+      "expect": {
+        "media_bytes": 36,
+        "overhead_bytes": 0
+      },
+      "name": "extension",
+      "packet": "900000010000000100000001bede000110aa0000000102030405060708090a0b0c0d0e0f",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "4 bytes of padding are overhead.",
+      "expect": {
+        "media_bytes": 28,
+        "overhead_bytes": 4
+      },
+      "name": "padded",
+      "packet": "a00000010000000100000001000102030405060708090a0b0c0d0e0f00000004",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "A probe: no payload but padding is overhead whole.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 32
+      },
+      "name": "padding-only",
+      "packet": "a000000100000001000000010000000000000000000000000000000000000014",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "A packet of the RTX stream is overhead whole.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 30
+      },
+      "name": "rtx",
+      "packet": "8000000100000001000000010001000102030405060708090a0b0c0d0e0f",
+      "repeat": false,
+      "stream": "rtx"
+    },
+    {
+      "description": "At a node's ingress: an RTX packet carrying a packet not received before is that packet (28 bytes), its 2-byte sequence number overhead.",
+      "expect": {
+        "media_bytes": 28,
+        "overhead_bytes": 2
+      },
+      "name": "rtx-recovered",
+      "packet": "8000000100000001000000010001000102030405060708090a0b0c0d0e0f",
+      "repeat": false,
+      "stream": "rtx_recovered"
+    },
+    {
+      "description": "Its padding is overhead too.",
+      "expect": {
+        "media_bytes": 28,
+        "overhead_bytes": 6
+      },
+      "name": "rtx-recovered-padded",
+      "packet": "a000000100000001000000010001000102030405060708090a0b0c0d0e0f00000004",
+      "repeat": false,
+      "stream": "rtx_recovered"
+    },
+    {
+      "description": "Only the original sequence number: a probe, overhead whole.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 14
+      },
+      "name": "rtx-recovered-empty",
+      "packet": "8000000100000001000000010001",
+      "repeat": false,
+      "stream": "rtx_recovered"
+    },
+    {
+      "description": "One byte of payload.",
+      "expect": {
+        "media_bytes": 13,
+        "overhead_bytes": 2
+      },
+      "name": "rtx-recovered-one-byte",
+      "packet": "8000000100000001000000010001ff",
+      "repeat": false,
+      "stream": "rtx_recovered"
+    },
+    {
+      "description": "Received before after all.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 30
+      },
+      "name": "rtx-recovered-again",
+      "packet": "8000000100000001000000010001000102030405060708090a0b0c0d0e0f",
+      "repeat": true,
+      "stream": "rtx_recovered"
+    },
+    {
+      "description": "A packet of a FEC stream is overhead whole.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 28
+      },
+      "name": "fec",
+      "packet": "800000010000000100000001000102030405060708090a0b0c0d0e0f",
+      "repeat": false,
+      "stream": "fec"
+    },
+    {
+      "description": "The same sequence number again (no RTX stream) is overhead whole.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 28
+      },
+      "name": "repeat",
+      "packet": "800000010000000100000001000102030405060708090a0b0c0d0e0f",
+      "repeat": true,
+      "stream": "media"
+    },
+    {
+      "description": "No payload and no padding: nothing was carried.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 12
+      },
+      "name": "header-only",
+      "packet": "800000010000000100000001",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "Two CSRCs, then padding only.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 24
+      },
+      "name": "csrc-padding-only",
+      "packet": "a20000010000000100000001000000020000000300000004",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "A header extension of 256 words, then padding only.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 1044
+      },
+      "name": "long-extension-padding-only",
+      "packet": "b00000010000000100000001bede01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "An extension and nothing else.",
+      "expect": {
+        "media_bytes": 0,
+        "overhead_bytes": 16
+      },
+      "name": "extension-without-payload",
+      "packet": "900000010000000100000001bede0000",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "The extension header is cut.",
+      "expect": null,
+      "name": "extension-truncated",
+      "packet": "900000010000000100000001bede00",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "The extension is longer than the packet.",
+      "expect": null,
+      "name": "extension-body-truncated",
+      "packet": "900000010000000100000001bede000110aa00",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "Padding longer than the payload.",
+      "expect": null,
+      "name": "padding-into-the-header",
+      "packet": "a0000001000000010000000100000000000000000000000000000011",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "Not an RTP packet.",
+      "expect": null,
+      "name": "too-short",
+      "packet": "80000001000000010000",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "Not an RTP packet.",
+      "expect": null,
+      "name": "wrong-version",
+      "packet": "400000010000000100000001000102030405060708090a0b0c0d0e0f",
+      "repeat": false,
+      "stream": "media"
+    },
+    {
+      "description": "Padding longer than the packet.",
+      "expect": null,
+      "name": "padding-too-long",
+      "packet": "a00000010000000100000001000102030405060708090a0b0c0d0e0f000000ff",
+      "repeat": false,
+      "stream": "media"
+    }
+  ],
+  "schema": "media-usage-definitions/v1",
+  "second_classes": [
+    {
+      "audio": false,
+      "class": null,
+      "name": "idle",
+      "video": []
+    },
+    {
+      "audio": true,
+      "class": "audio",
+      "name": "audio-only",
+      "video": []
+    },
+    {
+      "audio": true,
+      "class": "hd",
+      "name": "camera-720",
+      "video": [
+        {
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "audio": false,
+      "class": "fhd",
+      "name": "portrait-1080",
+      "video": [
+        {
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    },
+    {
+      "audio": true,
+      "class": "fhd",
+      "name": "two-tracks",
+      "video": [
+        {
+          "width": 640,
+          "height": 360
+        },
+        {
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "audio": true,
+      "class": "sd",
+      "name": "unknown-size",
+      "video": [
+        {
+          "width": 0,
+          "height": 0
+        }
+      ]
+    }
+  ],
+  "unions": [
+    {
+      "intervals": [
+        [
+          1798761600000,
+          1798761660000
+        ]
+      ],
+      "name": "one-connection",
+      "union_ms": 60000
+    },
+    {
+      "intervals": [
+        [
+          1798761600000,
+          1798761660000
+        ],
+        [
+          1798761630000,
+          1798761690000
+        ]
+      ],
+      "name": "two-overlapping",
+      "union_ms": 90000
+    },
+    {
+      "intervals": [
+        [
+          1798761645000,
+          1798761690000
+        ],
+        [
+          1798761600000,
+          1798761630000
+        ]
+      ],
+      "name": "reconnect-gap",
+      "union_ms": 75000
+    },
+    {
+      "intervals": [
+        [
+          1798761600000,
+          1798761666000
+        ],
+        [
+          1798761661000,
+          1798761720000
+        ]
+      ],
+      "name": "edge-move",
+      "union_ms": 120000
+    },
+    {
+      "intervals": [
+        [
+          1798761600000,
+          1798761700000
+        ],
+        [
+          1798761610000,
+          1798761620000
+        ]
+      ],
+      "name": "nested",
+      "union_ms": 100000
+    },
+    {
+      "intervals": [],
+      "name": "none",
+      "union_ms": 0
+    }
+  ],
+  "video_classes": [
+    {
+      "class": "sd",
+      "height": 0,
+      "width": 0
+    },
+    {
+      "class": "sd",
+      "height": 180,
+      "width": 320
+    },
+    {
+      "class": "sd",
+      "height": 719,
+      "width": 1280
+    },
+    {
+      "class": "hd",
+      "height": 720,
+      "width": 1280
+    },
+    {
+      "class": "hd",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "class": "hd",
+      "height": 800,
+      "width": 1920
+    },
+    {
+      "class": "hd",
+      "height": 1079,
+      "width": 1919
+    },
+    {
+      "class": "fhd",
+      "height": 1080,
+      "width": 1920
+    },
+    {
+      "class": "fhd",
+      "height": 1920,
+      "width": 1080
+    },
+    {
+      "class": "fhd",
+      "height": 1080,
+      "width": 2560
+    },
+    {
+      "class": "fhd",
+      "height": 1439,
+      "width": 2560
+    },
+    {
+      "class": "uhd",
+      "height": 1440,
+      "width": 2560
+    },
+    {
+      "class": "uhd",
+      "height": 2160,
+      "width": 3840
+    },
+    {
+      "class": "uhd",
+      "height": 3840,
+      "width": 2160
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+	"contract": "member-run/v3",
+	"description": "A port's output is one artifact, or one per part with its shard (item 157), never both.",
+	"message_type": "step.result",
+	"direction": "program",
+	"payload": {
+		"type": "step.result",
+		"phase": "round",
+		"round": 3,
+		"step_id": "sparseloco",
+		"outputs": [
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights.bin"
+			},
+			{
+				"port": "weights",
+				"path": "outputs/r3/weights-1.bin",
+				"shard": 1
+			}
+		],
+		"metrics": {
+			"loss": 2.31
+		},
+		"units": 8,
+		"base_version": 0
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": [
+			"outputs.0.shard",
+			"outputs.1.shard"
+		]
+	}
+}

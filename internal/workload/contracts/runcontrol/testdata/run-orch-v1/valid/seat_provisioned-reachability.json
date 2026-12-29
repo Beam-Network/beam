@@ -1,0 +1,50 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 167: each seat carries its Worker's reachability class as its orchestrator verified it. worker-0 serves circuits on an endpoint the orchestrator dialled back (direct); worker-1 advertises an endpoint the dial-back probe could not reach, so it keeps its circuit identity but is relay_only; worker-2 serves no circuit (a home Worker behind NAT, relay_only).",
+	"message_type": "seat_provisioned",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_provisioned",
+	"payload": {
+		"type": "seat_provisioned",
+		"schema_version": "run-orch/v1",
+		"message_id": "om_3",
+		"run_id": "drun_7f3a9c",
+		"offer_id": "off_1",
+		"provisioned_at": "2026-10-31T12:00:00Z",
+		"seats": [
+			{
+				"seat_id": "seat_stage_0",
+				"attempt_id": "att_0",
+				"worker_id": "worker-0",
+				"circuit": {
+					"node_id": "node_PkJLzSAuTg27cE-AGLa_ell-DMA",
+					"node_public_key": "LFopSWjLpvmCQZFpBbhmbr5cUoCkarVMtJR5VrCTiGE=",
+					"endpoint": "203.0.113.10:7443"
+				},
+				"lane_key": "ygkiv7yG4tcLDqbLt5rn2ptZqAzcWTrhApj12EC/9B8=",
+				"reachability": "direct"
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"attempt_id": "att_1",
+				"worker_id": "worker-1",
+				"circuit": {
+					"node_id": "node_yoEyN9yP14rzL-UsWnpl1S38DPo",
+					"node_public_key": "6lL+ftTDY21urWD4y3nh6+wWi5gJWL/dna5LkbJVkmo=",
+					"endpoint": "worker-1.example.net:7443"
+				},
+				"lane_key": "bSCiieFvf5A4hB+35xyggOlgTVr8uJBPB50c0VX/VAM=",
+				"reachability": "relay_only"
+			},
+			{
+				"seat_id": "seat_stage_2",
+				"attempt_id": "att_2",
+				"worker_id": "worker-2",
+				"lane_key": "IFBobd9pZVLn+u0OLk/UsXBO1s24Nmgh0r8OZJhPwh0=",
+				"reachability": "relay_only"
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

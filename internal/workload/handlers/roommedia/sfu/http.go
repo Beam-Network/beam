@@ -24,8 +24,9 @@ import (
 )
 
 const (
-	maxSlots            = 32
-	maxChildSlots       = 1024
+	maxSlots      = 32
+	maxChildSlots = 1024
+
 	maxPublishSections  = 4
 	maxPublishResources = 4
 	maxRIDs             = 3
@@ -176,6 +177,7 @@ func (s *Session) authorize(r *http.Request, action string) (mediacontracts.Toke
 		}
 		return claims, nil
 	}
+
 	if membersOnly && mediacontracts.MembersOnlyRefused(view.Protection.Mode, view.Protection.KeyProvider, claims.Identity) {
 		return mediacontracts.TokenClaims{}, httpError(http.StatusForbidden, mediacontracts.E2EEMembersOnly, "")
 	}
@@ -398,11 +400,13 @@ func (s *Session) serveICE(w http.ResponseWriter, r *http.Request) {
 
 type resource interface {
 	peer() *webrtc.PeerConnection
+
 	patching() *sync.Mutex
 	remoteSDP() string
 	setRemoteSDP(string)
 	token() mediacontracts.TokenClaims
 	close(connectionReason, leaveReason string)
+
 	metered() *usage.Connection
 }
 
@@ -443,6 +447,7 @@ func (s *Session) requireOwner(r *http.Request, target resource) error {
 	}
 	claims, err := verifier.Verify(strings.TrimSpace(token), time.Now().Unix())
 	if err != nil {
+
 		parsed, _, _, parseErr := mediacontracts.ParseTokenUnverified(strings.TrimSpace(token))
 		if parseErr != nil || mediacontracts.TokenErrorCode(err) != mediacontracts.ErrTokenExpired || parsed.Nonce != target.token().Nonce {
 			return httpError(http.StatusUnauthorized, mediacontracts.TokenErrorCode(err), "")
@@ -463,6 +468,7 @@ func (s *Session) serveDelete(w http.ResponseWriter, r *http.Request) {
 	kind, id := resourceKind(r), r.PathValue("resource")
 	target := s.lookup(kind, id)
 	if target == nil && kind == "whip" {
+
 		if lost := s.lostWHIP(id); lost != nil {
 			if err := s.requireOwner(r, lost); err != nil {
 				WriteError(w, err)
@@ -509,6 +515,7 @@ func (s *Session) servePatch(w http.ResponseWriter, r *http.Request) {
 		WriteError(w, err)
 		return
 	}
+
 	lock := target.patching()
 	lock.Lock()
 	defer lock.Unlock()

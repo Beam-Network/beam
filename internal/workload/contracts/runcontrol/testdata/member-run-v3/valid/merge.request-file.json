@@ -1,0 +1,22 @@
+{
+	"contract": "member-run/v3",
+	"description": "Above 64 contributions, a JSON lines file.",
+	"message_type": "merge.request",
+	"direction": "host",
+	"payload": {
+		"type": "merge.request",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"object": "model",
+		"base_version": 11,
+		"closed_sequence": 418,
+		"version": 12,
+		"contributions": [],
+		"contributions_file": "contributions/sync-model/12/admitted.jsonl",
+		"output_path": "versions/model/12.bin"
+	},
+	"expect": {
+		"valid": true
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"contract": "member-host/v1",
+	"description": "The publishing seat holds the artifact already (a copy TR brought it as a reader): no transfer first (C5, D1).",
+	"message_type": "publish_held",
+	"payload": {
+		"type": "publish_held",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ph_2",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_holder",
+		"output": "final_model",
+		"artifact": {
+			"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+			"size_bytes": 1048576,
+			"media_type": "application/octet-stream"
+		},
+		"transfer_id": null,
+		"channel_id": "btr_channel_run7f3a9c",
+		"recipients": [
+			"btr_member_alice"
+		],
+		"retain_seconds": 604800,
+		"deadline_at": "2026-10-31T13:00:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

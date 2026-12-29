@@ -15,13 +15,15 @@ import (
 const ReceiptName = "receipt"
 
 const (
-	maxReceiptBody     = 2 << 10
+	maxReceiptBody = 2 << 10
+
 	receiptsPerAddress = 6000
 	receiptsPerPlayer  = 60
 )
 
 func (p *Players) ServeReceipt(response http.ResponseWriter, request *http.Request) {
 	if !p.reporter.TakesReceipts() {
+
 		WriteError(response, http.StatusBadRequest, "invalid_request", "GET only")
 		return
 	}
@@ -96,6 +98,7 @@ func (p *Players) receiptConnection(value string, grant mc.ReceiptGrant, at int6
 		connection = p.live(target, at)
 	}
 	var late *player
+
 	if unbound := viewer.find(""); connection == nil && unbound != nil && p.live(unbound, at) != nil && unbound.foreign && p.credentials(viewer) <= 1 {
 		late = unbound
 	}
@@ -107,6 +110,7 @@ func (p *Players) receiptConnection(value string, grant mc.ReceiptGrant, at int6
 	}
 	expired := false
 	if !verified || late != nil {
+
 		context := mc.ReceiptGrantContext{Session: p.node.SessionID, Nonce: grant.Nonce, Identity: identity, Role: grant.Role, Kind: grant.Kind, Now: -1}
 		if settings := p.node.Topology().Usage; settings != nil {
 			context.Keys = settings.GrantKeys
@@ -126,6 +130,7 @@ func (p *Players) receiptConnection(value string, grant mc.ReceiptGrant, at int6
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
+
 	target = viewer.player(grant.Key)
 	if connection := p.live(target, at); connection != nil {
 		return target, connection, nil
@@ -143,6 +148,7 @@ func (p *Players) receiptConnection(value string, grant mc.ReceiptGrant, at int6
 	delete(p.current, late)
 	late.connection = nil
 	p.rebase(viewer)
+
 	connection.Begin(at)
 	old.Replace(connection, at)
 	connection.Finish(p.reporter.NowMS(), 0, "", false)
@@ -187,9 +193,10 @@ type byteCheck struct {
 	running       bool
 	base          mc.ReceiptPoint
 	signed, bytes int64
-	history       []mc.ReceiptPoint
-	points        []mc.ReceiptPoint
-	disagrees     bool
+
+	history   []mc.ReceiptPoint
+	points    []mc.ReceiptPoint
+	disagrees bool
 }
 
 func (p *Players) bound(viewer *viewerNonce) []*player {
@@ -345,6 +352,7 @@ func (l *minuteLimiter) allow(key string, limit int, now time.Time) bool {
 		l.window, l.counts = now, map[string]int{}
 	}
 	if _, known := l.counts[key]; !known && len(l.counts) >= l.maxKeys() {
+
 		for other := range l.counts {
 			delete(l.counts, other)
 			break

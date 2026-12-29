@@ -15,6 +15,7 @@ func withMediaFleet(config roommediahandler.Config, fleet *mediafleet.Fleet) roo
 	certificates := fleet.Certificates()
 	config.Fleet = fleet
 	config.WatchTopology = mediaTopologyViews(fleet)
+
 	config.NodeTLS = &roommediahandler.NodeTLS{Addr: fleet.Config().HTTPSAddr,
 		GetCertificate: certificates.GetCertificate, Certificate: certificates.Certificate, WrapHTTPS: fleet.WrapHTTPS}
 	config.StateDir = fleet.Config().StateDir
@@ -28,12 +29,14 @@ func mediaTopologyViews(fleet *mediafleet.Fleet) roommediahandler.TopologyWatch 
 		go func() {
 			defer close(views)
 			for update := range updates {
+
 				if update.Wire.Epoch != epoch || update.Wire.Attempt != attempt {
 					continue
 				}
 				select {
 				case views <- update.Topology:
 				default:
+
 					select {
 					case <-views:
 					default:

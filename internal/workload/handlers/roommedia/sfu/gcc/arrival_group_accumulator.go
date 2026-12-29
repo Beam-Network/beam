@@ -33,9 +33,11 @@ func (a *arrivalGroupAccumulator) run(in <-chan []acknowledgment, agWriter func(
 				continue
 			}
 			if next.Arrival.Before(group.arrival) {
+
 				continue
 			}
 			if next.Departure.After(group.departure) {
+
 				if interDepartureTimePkt(group, next) <= a.interDepartureThreshold {
 					group.add(next)
 

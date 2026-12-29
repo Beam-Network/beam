@@ -1,0 +1,39 @@
+{
+	"contract": "action-run/v1",
+	"description": "Each rank is provisioned once.",
+	"message_type": "action_provisioned",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_provisioned",
+	"payload": {
+		"type": "action_provisioned",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_prov_1",
+		"run_id": "run_01HZY8K3QW",
+		"offer_id": "off_1",
+		"provisioned_at": "2026-10-29T13:00:05Z",
+		"members": [
+			{
+				"rank": 0,
+				"execution_id": "run_01HZY8K3QW_r0",
+				"attempt_id": "att_r0_1",
+				"worker_id": "worker-gpu-0"
+			},
+			{
+				"rank": 1,
+				"execution_id": "run_01HZY8K3QW_r1",
+				"attempt_id": "att_r1_1",
+				"worker_id": "worker-gpu-1"
+			},
+			{
+				"rank": 1,
+				"execution_id": "run_01HZY8K3QW_r2",
+				"attempt_id": "att_r2_1",
+				"worker_id": "worker-gpu-2"
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "members"
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sync/atomic"
 	"time"
 
 	"github.com/Beam-Network/beam/internal/beamlink/circuit"
@@ -29,6 +30,8 @@ type Server struct {
 	router         *routing.Orchestrator
 	tasks          *dispatch.Service
 	media          http.Handler
+	sessions       atomic.Pointer[func() any]
+	planes         atomic.Pointer[PlaneControl]
 }
 
 type ControlPlane interface {
@@ -51,11 +54,20 @@ func NewWithControl(orchestratorID string, orchestratorRegistry *registry.Regist
 	return server
 }
 
-// AttachOrchestration exposes read-only owner-local task state and an event
-// stream. Task ingress intentionally remains on the three NATS connectors.
 func (s *Server) AttachOrchestration(tasks *dispatch.Service) { s.tasks = tasks }
 
 func (s *Server) AttachMedia(handler http.Handler) { s.media = handler }
+
+func (s *Server) AttachSessions(status func() any) { s.sessions.Store(&status) }
+
+func (s *Server) sessionStatus(response http.ResponseWriter, _ *http.Request) {
+	status := s.sessions.Load()
+	if status == nil {
+		writeJSON(response, http.StatusNotImplemented, map[string]string{"error": "no NATS session is configured"})
+		return
+	}
+	writeJSON(response, http.StatusOK, (*status)())
+}
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -74,6 +86,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/orchestrator/network/links", s.observeLinks)
 	mux.HandleFunc("GET /v1/orchestrator/tasks", s.listTasks)
 	mux.HandleFunc("GET /v1/orchestrator/task-events", s.taskEvents)
+	mux.HandleFunc("GET /v1/orchestrator/sessions", s.sessionStatus)
+	mux.HandleFunc("GET /v1/orchestrator/planes", s.planeStatus)
+	mux.HandleFunc("POST /v1/orchestrator/planes/{name}/{action}", s.planeAction)
 	if s.media != nil {
 		mux.Handle("/v1/orchestrator/media/", s.media)
 	}
@@ -298,6 +313,12 @@ func (s *Server) observe(response http.ResponseWriter, request *http.Request) {
 	var observation orchestratordomain.WorkerObservation
 	if !decode(response, request, &observation) {
 		return
+	}
+	if observation.Declared != nil {
+		if err := observation.Declared.Validate(); err != nil {
+			writeJSON(response, http.StatusUnprocessableEntity, map[string]string{"error": "invalid declared capacity: " + err.Error()})
+			return
+		}
 	}
 	if err := s.registry.UpdateObservation(observation, s.now()); err != nil {
 		writeJSON(response, http.StatusUnprocessableEntity, map[string]string{"error": err.Error()})

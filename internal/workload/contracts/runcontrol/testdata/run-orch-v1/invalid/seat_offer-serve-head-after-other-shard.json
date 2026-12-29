@@ -1,0 +1,235 @@
+{
+	"contract": "run-orch/v1",
+	"description": "A Worker head rides right after shard 0's seat in its offer (§ 6.3, W3-HW1), so the orchestrator's in-order packing puts it on shard 0's Worker.",
+	"message_type": "seat_offer",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_offer",
+	"payload": {
+		"type": "seat_offer",
+		"schema_version": "run-orch/v1",
+		"message_id": "of-chain-1-m",
+		"run_id": "drun_chain_1",
+		"offer_id": "of-chain-1",
+		"group_id": "g-chain-1",
+		"role": "serve",
+		"lifetime": "session",
+		"runtime": "oci",
+		"trust_level": "external",
+		"resources": {
+			"memory_bytes": 1610612736,
+			"scratch_bytes": 2073741824
+		},
+		"slots": [
+			{
+				"slot": "serve",
+				"package": "@beam/predict-transformers",
+				"version": "0.2.6",
+				"artifact_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+			}
+		],
+		"offer_expires_at": "2026-11-14T12:00:15Z",
+		"seats": [
+			{
+				"seat_id": "seat_serve_0",
+				"execution_id": "x-seat_serve_0",
+				"attempt_id": "seat_serve_0-a1",
+				"attempt": 1,
+				"rank": 0,
+				"serve_ticket": {
+					"ticket_id": "stk_seat_serve_0_a1",
+					"sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+					"expires_at": "2026-11-15T00:00:00Z"
+				},
+				"shard": {
+					"shard": 0,
+					"range": [
+						0,
+						8
+					],
+					"bytes": 255386720,
+					"kv_bytes": 16777216
+				}
+			},
+			{
+				"seat_id": "seat_serve_1",
+				"execution_id": "x-seat_serve_1",
+				"attempt_id": "seat_serve_1-a1",
+				"attempt": 1,
+				"rank": 1,
+				"serve_ticket": {
+					"ticket_id": "stk_seat_serve_1_a1",
+					"sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+					"expires_at": "2026-11-15T00:00:00Z"
+				},
+				"shard": {
+					"shard": 1,
+					"range": [
+						8,
+						16
+					],
+					"bytes": 255386720,
+					"kv_bytes": 16777216
+				}
+			},
+			{
+				"seat_id": "seat_head_0",
+				"execution_id": "x-seat_head_0",
+				"attempt_id": "seat_head_0-a1",
+				"attempt": 1,
+				"rank": 2,
+				"serve_ticket": {
+					"ticket_id": "stk_seat_head_0_a1",
+					"sha256": "9f2e6d33a3717ee826353a404ba4618d1aeeb6879ad7936bce8ed5f46814924d",
+					"expires_at": "2026-11-15T00:00:00Z"
+				},
+				"head": true,
+				"resources": {
+					"memory_bytes": 1610612736,
+					"scratch_bytes": 1073741824
+				}
+			},
+			{
+				"seat_id": "seat_serve_2",
+				"execution_id": "x-seat_serve_2",
+				"attempt_id": "seat_serve_2-a1",
+				"attempt": 1,
+				"rank": 3,
+				"serve_ticket": {
+					"ticket_id": "stk_seat_serve_2_a1",
+					"sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+					"expires_at": "2026-11-15T00:00:00Z"
+				},
+				"shard": {
+					"shard": 2,
+					"range": [
+						16,
+						24
+					],
+					"bytes": 255386720,
+					"kv_bytes": 16777216
+				}
+			}
+		],
+		"serve": {
+			"protocol": "beam-predict-program/v2",
+			"slot": "serve",
+			"model": {
+				"source": "huggingface",
+				"repo": "Qwen/Qwen2.5-0.5B-Instruct",
+				"revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+				"format": "transformers",
+				"entry": "config.json",
+				"files": [
+					{
+						"path": "config.json",
+						"size_bytes": 659
+					},
+					{
+						"path": "generation_config.json",
+						"size_bytes": 242
+					},
+					{
+						"path": "merges.txt",
+						"size_bytes": 1671839
+					},
+					{
+						"path": "model.safetensors",
+						"size_bytes": 988097824,
+						"sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+					},
+					{
+						"path": "tokenizer.json",
+						"size_bytes": 7031645
+					},
+					{
+						"path": "tokenizer_config.json",
+						"size_bytes": 7305
+					},
+					{
+						"path": "vocab.json",
+						"size_bytes": 2776833
+					}
+				]
+			},
+			"predict_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+		},
+		"streams": {
+			"engine_key": {
+				"key_id": "engine_k1",
+				"public_key": "h1LwNCTqViwckS++82q5tII+oxeeQ5QjpQkszstCN/8="
+			},
+			"lanes": {
+				"feed": {
+					"from": "head",
+					"to": "serve",
+					"mode": "frames",
+					"pair": {
+						"shard": "first"
+					},
+					"choose": {
+						"kind": "fixed"
+					},
+					"frame_max_bytes": 4194304,
+					"window_frames": 8,
+					"resume_seconds": 10,
+					"class": "latency",
+					"relay": "refused",
+					"receipts": {
+						"every_frames": 16,
+						"every_seconds": 30
+					}
+				},
+				"fwd": {
+					"from": "serve",
+					"to": "serve",
+					"mode": "frames",
+					"pair": {
+						"shard": "next"
+					},
+					"choose": {
+						"kind": "fixed"
+					},
+					"frame_max_bytes": 16777216,
+					"window_frames": 8,
+					"resume_seconds": 10,
+					"class": "latency",
+					"relay": "refused",
+					"receipts": {
+						"every_frames": 16,
+						"every_seconds": 30
+					}
+				},
+				"out": {
+					"from": "serve",
+					"to": "head",
+					"mode": "frames",
+					"pair": {
+						"all": true,
+						"from_shard": "last"
+					},
+					"choose": {
+						"kind": "fixed"
+					},
+					"frame_max_bytes": 1048576,
+					"window_frames": 8,
+					"resume_seconds": 10,
+					"class": "latency",
+					"relay": "refused",
+					"receipts": {
+						"every_frames": 16,
+						"every_seconds": 30
+					}
+				}
+			},
+			"limits": {
+				"lanes": 3,
+				"degree": 2,
+				"retain_bytes_per_seat": 0
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "seats.2.head"
+	}
+}

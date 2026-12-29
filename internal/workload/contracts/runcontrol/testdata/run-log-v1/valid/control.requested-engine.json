@@ -1,0 +1,29 @@
+{
+	"contract": "run-log/v1",
+	"description": "Engine decision control.requested.",
+	"message_type": "control.requested",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_control_requested",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "control.requested",
+		"payload": {
+			"control_id": "ctl_1",
+			"control": {
+				"kind": "drain",
+				"seat_id": "seat_client_2"
+			},
+			"requested_by": "key:b1m_ab12cd"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

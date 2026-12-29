@@ -23,14 +23,16 @@ type mediaNodes struct {
 	dispatcher *dispatch.Service
 	now        func() time.Time
 	records    func() []mediaRecord
-	upstream   *mediaUpstream
+
+	upstream *mediaUpstream
 
 	mu        sync.RWMutex
 	policy    MediaPolicy
 	draining  map[string]bool
 	drainPath string
 	workers   MediaWorkerControl
-	offers    MediaOfferSource
+
+	offers MediaOfferSource
 
 	life          atomic.Pointer[mediaLife]
 	lifeMu        sync.Mutex
@@ -39,17 +41,22 @@ type mediaNodes struct {
 	held          bool
 	panics        []time.Time
 	restartPolicy mediaRestartPolicy
-	withheld      atomic.Bool
+
+	withheld atomic.Bool
+
+	coreLoadMetrics atomic.Bool
 }
 
 type nodeShape struct {
-	region        string
-	egressMbps    int64
-	encoders      int64
-	nodeKey       []byte
-	seenAt        time.Time
+	region     string
+	egressMbps int64
+	encoders   int64
+	nodeKey    []byte
+	seenAt     time.Time
+
 	topologyEpoch int64
-	computed      bool
+
+	computed bool
 }
 
 const mediaEndedGrace = 5 * time.Minute
@@ -265,10 +272,12 @@ func (m *Manager) MediaCapacityReport(hotkey string, now time.Time) (report medi
 		if capacity.RegionClaim != nil {
 			region = *capacity.RegionClaim
 		}
+
 		served := make([]string, 0, len(capacity.Certificates))
 		for _, certificate := range capacity.Certificates {
 			served = append(served, certificate.Hostname+":"+certificate.SHA256[:min(12, len(certificate.SHA256))])
 		}
+
 		fingerprint = append(fingerprint, capacity.WorkerID+"="+strings.Join(capacity.Roles, "+")+"@"+region+"#"+strings.Join(served, "+")+
 			"!"+strings.Join(capacity.Features, "+"))
 	}

@@ -11,10 +11,13 @@ import (
 )
 
 const (
-	pendingTopologyTTL      = 10 * time.Minute
-	pendingTopologyMax      = 4096
-	pendingTopologyBytes    = 64 << 20
-	pendingTopologyFlush    = time.Second
+	pendingTopologyTTL = 10 * time.Minute
+
+	pendingTopologyMax   = 4096
+	pendingTopologyBytes = 64 << 20
+
+	pendingTopologyFlush = time.Second
+
 	pendingTopologyLogEvery = time.Minute
 )
 

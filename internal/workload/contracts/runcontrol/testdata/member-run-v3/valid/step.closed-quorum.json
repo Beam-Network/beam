@@ -1,0 +1,16 @@
+{
+	"contract": "member-run/v3",
+	"description": "The step closed on quorum.",
+	"message_type": "step.closed",
+	"direction": "host",
+	"payload": {
+		"type": "step.closed",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"outcome": "quorum"
+	},
+	"expect": {
+		"valid": true
+	}
+}

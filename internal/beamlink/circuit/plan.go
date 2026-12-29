@@ -28,13 +28,15 @@ type Peer struct {
 }
 
 type Plan struct {
-	CircuitID   string    `json:"circuit_id"`
-	WorkloadID  string    `json:"workload_id"`
-	PlanVersion uint64    `json:"plan_version"`
-	Token       string    `json:"token"`
-	Peers       []Peer    `json:"peers"`
-	ExpiresAt   time.Time `json:"expires_at"`
-	IssuedAt    time.Time `json:"issued_at"`
+	CircuitID   string `json:"circuit_id"`
+	WorkloadID  string `json:"workload_id"`
+	PlanVersion uint64 `json:"plan_version"`
+	Token       string `json:"token"`
+	Peers       []Peer `json:"peers"`
+
+	Relays    []PlanRelay `json:"relays,omitempty"`
+	ExpiresAt time.Time   `json:"expires_at"`
+	IssuedAt  time.Time   `json:"issued_at"`
 }
 
 type Revocation struct {
@@ -65,13 +67,19 @@ func (p Plan) Validate(now time.Time) error {
 	workers := make(map[string]struct{}, len(p.Peers))
 	nodes := make(map[string]struct{}, len(p.Peers))
 	for _, peer := range p.Peers {
-		if peer.WorkerID == "" || peer.NodeID == "" || peer.Endpoint == "" {
-			return errors.New("circuit peers require worker_id, node_id, and endpoint")
+		if peer.WorkerID == "" || peer.NodeID == "" {
+			return errors.New("circuit peers require worker_id and node_id")
 		}
-		if _, _, err := net.SplitHostPort(peer.Endpoint); err != nil {
+		if peer.Endpoint == "" && len(peer.StandbyEndpoints) > 0 {
+			return fmt.Errorf("a dial_only circuit peer %s has no standby endpoint", peer.NodeID)
+		}
+		if _, _, err := net.SplitHostPort(peer.Endpoint); peer.Endpoint != "" && err != nil {
 			return fmt.Errorf("invalid circuit endpoint for %s", peer.NodeID)
 		}
-		endpoints := map[string]struct{}{peer.Endpoint: {}}
+		endpoints := map[string]struct{}{}
+		if peer.Endpoint != "" {
+			endpoints[peer.Endpoint] = struct{}{}
+		}
 		for _, endpoint := range peer.StandbyEndpoints {
 			if _, _, err := net.SplitHostPort(endpoint); err != nil {
 				return fmt.Errorf("invalid standby circuit endpoint for %s", peer.NodeID)
@@ -90,7 +98,7 @@ func (p Plan) Validate(now time.Time) error {
 		workers[peer.WorkerID] = struct{}{}
 		nodes[peer.NodeID] = struct{}{}
 	}
-	return nil
+	return p.validateRelays()
 }
 
 func (p Plan) Peer(nodeID string) (Peer, bool) {
@@ -118,4 +126,31 @@ func randomToken(size int) (string, error) {
 		return "", err
 	}
 	return base64.RawURLEncoding.EncodeToString(value), nil
+}
+
+func (p Peer) DialOnly() bool { return p.Endpoint == "" }
+
+type LinkRule int
+
+const (
+	LinkDial LinkRule = iota
+
+	LinkWait
+
+	LinkNeedsRelay
+)
+
+func DialRule(self, peer Peer) LinkRule {
+	switch {
+	case self.DialOnly() && peer.DialOnly():
+		return LinkNeedsRelay
+	case self.DialOnly():
+		return LinkDial
+	case peer.DialOnly():
+		return LinkWait
+	case self.NodeID < peer.NodeID:
+		return LinkDial
+	default:
+		return LinkWait
+	}
 }

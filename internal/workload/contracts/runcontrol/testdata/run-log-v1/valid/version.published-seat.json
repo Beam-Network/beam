@@ -1,0 +1,41 @@
+{
+	"contract": "run-log/v1",
+	"description": "Seat entry version.published by its member.",
+	"message_type": "version.published",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_version_published",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_server",
+			"holder": {
+				"kind": "room-member",
+				"member_id": "btr_member_server01",
+				"agent_id": "agent_server01"
+			},
+			"key_id": "agent_key_server01"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "version.published",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"seat_id": "seat_server",
+			"object": "model",
+			"version": 3,
+			"artifact": {
+				"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+				"size_bytes": 1048576,
+				"media_type": "application/octet-stream"
+			},
+			"closed_sequence": 312
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

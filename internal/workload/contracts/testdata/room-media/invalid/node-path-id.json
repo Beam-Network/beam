@@ -1,0 +1,126 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_offer",
+  "description": "Node path ids keep the room.media scheme.",
+  "payload": {
+    "type": "room_workload_offer",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_sfu-1",
+    "room_id": "mprj_test0000000000000000000000",
+    "channel_id": "msn_test0000000000000000000000",
+    "source_member_id": "media:mprj_test0000000000000000000000",
+    "destination_snapshot": {
+      "snapshot_version": 1,
+      "targets": []
+    },
+    "authorization_epoch": 1,
+    "plan_epoch": 3,
+    "unit_id": "mwl_sfu-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "required_capacity": {
+      "capability": "room.media.sfu.v2",
+      "units": 1
+    },
+    "path_authorizations": {
+      "source": {
+        "path_id": "mwl_sfu-1",
+        "role": "source",
+        "protocol": "beam.media.node/1",
+        "expires_at": "2027-01-01T01:00:00Z",
+        "coordinator_signature": "sig-fixture"
+      },
+      "targets": []
+    },
+    "offer_expires_at": "2027-01-01T00:01:00Z",
+    "details": {
+      "session_id": "msn_test0000000000000000000000",
+      "profile": "interactive-sfu-v2",
+      "node_id": "sfu-1",
+      "role": "sfu",
+      "topology": {
+        "delivery_profile": "interactive",
+        "epoch": 3,
+        "expires_at_ms": 1798765200000,
+        "ingest": null,
+        "issued_at_ms": 1798761600000,
+        "ladder": null,
+        "links": [],
+        "nodes": [
+          {
+            "endpoints": [
+              {
+                "kind": "whip",
+                "url": "https://worker-sfu-1.edge.example.net/v1/rtc/msn_test0000000000000000000000/whip"
+              },
+              {
+                "kind": "whep",
+                "url": "https://worker-sfu-1.edge.example.net/v1/rtc/msn_test0000000000000000000000/whep"
+              }
+            ],
+            "hostname": "worker-sfu-1.edge.example.net",
+            "node_id": "sfu-1",
+            "node_key": "okFyznCxHJl5oLRpPCLuqoohRr6hO__P75nfKN32fNE",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "interactive-sfu-v2",
+            "region": "weur",
+            "role": "sfu",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-sfu-1",
+            "workload_id": "mwl_sfu-1"
+          }
+        ],
+        "packaging": null,
+        "project_id": "mprj_test0000000000000000000000",
+        "protection": {
+          "frame_scheme": "beam-sframe-v1",
+          "key_provider": "customer",
+          "mode": "e2ee",
+          "segment_encryption": null
+        },
+        "revision": 7,
+        "room": null,
+        "schema_version": "media-topology/v1",
+        "session_id": "msn_test0000000000000000000000",
+        "tokens": {
+          "audience": "beam-media",
+          "deny": {
+            "identities": [],
+            "nonces": [
+              {
+                "exp": 1798762200,
+                "nonce": "n0nce-revoked-00009"
+              }
+            ]
+          },
+          "keys": [
+            {
+              "kid": "test-k1",
+              "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A"
+            },
+            {
+              "kid": "beam-svc-1",
+              "public_key": "StZypS2Q8j61hx_TizYHe4Xj5MaFoTcWBPY9xz4QheA"
+            }
+          ]
+        },
+        "view": {
+          "node_id": "sfu-1"
+        }
+      },
+      "service_token": null,
+      "content_keys": null,
+      "playback_secret": null,
+      "recording": null,
+      "resume_from_sequence": 0,
+      "replay": false,
+      "heartbeat_timeout_ms": 30000
+    }
+  },
+  "expect": {
+    "valid": false,
+    "path": "path_authorizations.source.path_id"
+  }
+}

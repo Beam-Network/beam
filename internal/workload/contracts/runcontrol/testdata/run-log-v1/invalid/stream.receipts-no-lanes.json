@@ -1,0 +1,41 @@
+{
+	"contract": "run-log/v1",
+	"description": "Receipts count at least one lane.",
+	"message_type": "stream.receipts",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stream_receipts",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_stage_0",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_gpu_1"
+			},
+			"key_id": "agent_key_1"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-12T12:00:00Z",
+		"kind": "stream.receipts",
+		"payload": {
+			"seat_id": "seat_stage_0",
+			"round": 12,
+			"lanes": [],
+			"batch": {
+				"merkle_root": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+				"artifact": {
+					"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+					"size_bytes": 8192,
+					"media_type": "application/octet-stream"
+				}
+			}
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.lanes"
+	}
+}

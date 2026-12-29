@@ -1,0 +1,40 @@
+{
+	"contract": "member-run/v3",
+	"description": "step.open carries the seat's shape (context.shape): a session sees a re-decision without a restart.",
+	"message_type": "step.open",
+	"direction": "host",
+	"payload": {
+		"type": "step.open",
+		"phase": "round",
+		"round": 12,
+		"step_id": "inner-train",
+		"slot": "inner",
+		"duty": "compute",
+		"inputs": [
+			{
+				"port": "model",
+				"paths": [
+					"versions/model/11.bin"
+				]
+			}
+		],
+		"deadline_at": null,
+		"config_version": 1,
+		"context": {
+			"shape": {
+				"decision": 2,
+				"kind": "scattered",
+				"seats": 7,
+				"gpus": {
+					"count": 1,
+					"offset": 3,
+					"total": 7
+				},
+				"outer": "merge"
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

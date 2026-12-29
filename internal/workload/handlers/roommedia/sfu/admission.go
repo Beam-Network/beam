@@ -11,6 +11,7 @@ import (
 type admission struct {
 	id    string
 	proof *mediacontracts.UsageProof
+
 	grant *mediacontracts.ReceiptGrant
 }
 

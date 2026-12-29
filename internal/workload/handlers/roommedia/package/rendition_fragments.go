@@ -49,6 +49,7 @@ func (r *rendition) addFragmentAt(data []byte, arrived time.Time) error {
 		}
 		data = protected
 	}
+
 	timeIndex := int64(math.Floor(start*1000/float64(r.segmentMS) + 0.25))
 	fragment := pendingFragment{data: data, base: track.BaseTime, timescale: timescale, start: start, duration: duration,
 		independent: independent, timeIndex: timeIndex, arrived: arrived}
@@ -58,6 +59,7 @@ func (r *rendition) addFragmentAt(data []byte, arrived time.Time) error {
 		r.place(fragment)
 		return nil
 	}
+
 	r.waiting = append(r.waiting, fragment)
 	r.drain(false)
 	return nil
@@ -82,6 +84,7 @@ func (r *rendition) drain(flush bool) {
 	}
 	for len(r.waiting) > 0 {
 		head := r.waiting[0]
+
 		if !flush && head.start+float64(aacHalfFrame)/float64(max(head.timescale, 1)) >= videoEnd &&
 			waited <= float64(r.targetDuration()) {
 			return
@@ -98,9 +101,11 @@ func (r *rendition) place(fragment pendingFragment) {
 	if r.resync {
 		if last := r.last(); last != nil {
 			if start < last.end-resyncGapS && last.end-start <= 2*float64(r.targetDuration()) {
+
 				return
 			}
 			if start > last.end+resyncGapS && r.follow == nil {
+
 				if open := r.current(); open != nil {
 					r.complete(open)
 				}
@@ -119,6 +124,7 @@ func (r *rendition) place(fragment pendingFragment) {
 	followed := false
 	var followedStart segmentStart
 	if r.follow != nil && current != nil {
+
 		next, known, _ := r.follow.after(current.timeIndex)
 		boundary = known && next.reachedBy(fragment.base, fragment.timescale)
 		if boundary {
@@ -132,6 +138,7 @@ func (r *rendition) place(fragment pendingFragment) {
 		}
 		if current != nil {
 			r.complete(current)
+			r.timings.published(current, time.Now())
 		}
 		if previous != nil && math.Abs(start-previous.end) > 1.0 && r.follow == nil {
 			discontinuity = true
@@ -139,6 +146,7 @@ func (r *rendition) place(fragment pendingFragment) {
 		if followed {
 			discontinuity = followedStart.discontinuity
 		}
+
 		if overTarget && !independent && r.video {
 			discontinuity = true
 		}
@@ -158,6 +166,7 @@ func (r *rendition) place(fragment pendingFragment) {
 		duration: duration, independent: independent})
 	current.duration += duration
 	current.end = start + duration
+	current.lastArrived = fragment.arrived
 	if r.starts != nil {
 		r.starts.reach(current.end)
 	}
@@ -269,6 +278,7 @@ func (r *rendition) evict() {
 			break
 		}
 	}
+
 	memoryOnly := 0
 	for i := len(r.segments) - 1; i >= cut; i-- {
 		if seg := r.segments[i]; seg.complete && seg.path == "" {

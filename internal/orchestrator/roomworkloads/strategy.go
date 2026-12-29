@@ -172,6 +172,7 @@ func (s strategyBase[T, R]) Aggregate(def genericDefinition[T], attempts map[str
 		case roomworkload.AttemptFailed:
 			detail := attempt.Error
 			terminal, code := "worker_failed", "execution_failed"
+
 			if reason := contracts.MediaStateLostReason(detail); s.kind == domain.KindRoomMedia && reason != "" {
 				terminal, code = reason, reason
 			}
@@ -213,6 +214,8 @@ func failedResultDetails[R, T any](kind domain.Kind, definition contracts.RoomWo
 		value = contracts.CommandProgressDetails{Outcomes: outcomes}
 	case domain.KindRoomStream:
 		value = contracts.StreamResultDetails{Targets: []contracts.RoomStreamTargetState{}, TerminalReason: terminal}
+	case domain.KindRoomNet:
+		value = contracts.NetResultDetails{Targets: []contracts.RoomNetTargetState{}, TerminalReason: terminal}
 	case domain.KindRoomMedia:
 		var details contracts.MediaUnitDetails
 		if typed, ok := any(definition.Details).(contracts.MediaUnitDetails); ok {
@@ -238,26 +241,40 @@ func failedResultDetails[R, T any](kind domain.Kind, definition contracts.RoomWo
 func (s strategyBase[T, R]) DispatchSource() dispatch.Source { return s.dispatchSource }
 
 func workerPayload[T, R any](definition contracts.RoomWorkloadDefinition[T], attempt genericAttempt[T, R]) (json.RawMessage, error) {
+	spec, err := workerSpec(definition, attempt)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(spec)
+}
+
+func workerSpec[T, R any](definition contracts.RoomWorkloadDefinition[T], attempt genericAttempt[T, R]) (contracts.RoomWorkerSpec[T], error) {
 	if attempt.Source.Credential == nil {
-		return nil, errors.New("room workload source path is not provisioned")
+		return contracts.RoomWorkerSpec[T]{}, errors.New("room workload source path is not provisioned")
 	}
 	targets := make([]contracts.RoomWorkerTarget, 0, len(definition.Targets))
 	for _, target := range definition.Targets {
 		path := attempt.Targets[target.MemberID]
 		if path.Credential == nil {
-			return nil, fmt.Errorf("room workload target %s is not provisioned", target.MemberID)
+			return contracts.RoomWorkerSpec[T]{}, fmt.Errorf("room workload target %s is not provisioned", target.MemberID)
 		}
 		targets = append(targets, contracts.RoomWorkerTarget{MemberID: target.MemberID, Path: *path.Credential})
 	}
 	identity := definition.Identity
 	identity.WorkerID = attempt.WorkerID
-	return json.Marshal(contracts.RoomWorkerSpec[T]{Schema: contracts.RoomWorkloadSchema, Identity: identity,
-		Source: *attempt.Source.Credential, Targets: targets, Details: definition.Details, Redelivery: attempt.Redelivered})
+	return contracts.RoomWorkerSpec[T]{Schema: contracts.RoomWorkloadSchema, Identity: identity,
+		Source: *attempt.Source.Credential, Targets: targets, Details: definition.Details, Redelivery: attempt.Redelivered}, nil
 }
 
-func mediaPayload(definition contracts.RoomWorkloadDefinition[contracts.MediaUnitDetails], attempt genericAttempt[contracts.MediaUnitDetails, contracts.MediaResultDetails]) (json.RawMessage, error) {
+func mediaPayload(definition contracts.RoomWorkloadDefinition[contracts.MediaUnitDetails],
+	attempt genericAttempt[contracts.MediaUnitDetails, contracts.MediaResultDetails], loadMetrics bool) (json.RawMessage, error) {
 	if definition.Details.Profile == contracts.RoomMediaWebRTCWorkerProfile || contracts.IsRoomMediaNodeProfile(definition.Details.Profile) {
-		return workerPayload[contracts.MediaUnitDetails, contracts.MediaResultDetails](definition, attempt)
+		spec, err := workerSpec(definition, attempt)
+		if err != nil {
+			return nil, err
+		}
+		spec.LoadMetrics = loadMetrics && contracts.IsRoomMediaNodeProfile(definition.Details.Profile)
+		return json.Marshal(spec)
 	}
 	if attempt.Source.Credential == nil {
 		return nil, errors.New("room.media source path is not provisioned")
@@ -397,6 +414,18 @@ func validateDetails(value any) error {
 			return errors.New("invalid room.stream result counters")
 		}
 		return contracts.ValidateRoomStreamTargets(current.Targets)
+	case contracts.NetProgressDetails:
+
+		if current.Runtime == nil && len(current.Targets) == 1 {
+			return contracts.ValidateRoomNetProgress(current, current.Targets[0].TargetMemberID)
+		}
+		return contracts.ValidateRoomNetProgress(current, "")
+	case contracts.NetResultDetails:
+		target := ""
+		if len(current.Targets) == 1 {
+			target = current.Targets[0].TargetMemberID
+		}
+		return contracts.ValidateRoomNetResult(current, target)
 	case contracts.MediaProgressDetails:
 		if current.Packets < 0 || current.Bytes < 0 || current.Dropped < 0 || current.Tracks == nil || len(current.Tracks) > 128 {
 			return errors.New("invalid room.media progress")

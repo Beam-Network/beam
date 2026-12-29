@@ -11,26 +11,35 @@ import (
 
 type accounting struct {
 	presence presence
+
 	media    atomic.Int64
 	overhead atomic.Int64
 	wire     *atomic.Int64
+
 	classify func(since time.Time) string
 	objects  objectLog
 
 	mediaSeen, overheadSeen, connectedSeen int64
 	sampledMS                              int64
 	lastClass                              string
-	mediaAtLoss                            int64
-	classMS                                mediacontracts.ClassAmounts
-	classBytes                             mediacontracts.ClassAmounts
-	linkBytes                              int64
-	proof                                  *mediacontracts.UsageProof
-	receipts                               *mediacontracts.ReceiptConnection
-	latest                                 *mediacontracts.UsageReceipt
-	receiptNoted                           bool
-	stopped                                bool
-	draining                               bool
-	replacedBy                             *Connection
+
+	mediaAtLoss int64
+
+	classMS    mediacontracts.ClassAmounts
+	classBytes mediacontracts.ClassAmounts
+	linkBytes  int64
+
+	proof *mediacontracts.UsageProof
+
+	receipts     *mediacontracts.ReceiptConnection
+	latest       *mediacontracts.UsageReceipt
+	receiptNoted bool
+
+	stopped bool
+
+	draining bool
+
+	replacedBy *Connection
 }
 
 func NewConnectionID() string {
@@ -150,6 +159,7 @@ func (c *Connection) Replace(next *Connection, at int64) {
 	now := c.reporter.config.Now()
 	c.mu.Lock()
 	defer c.mu.Unlock()
+
 	next.mu.Lock()
 	defer next.mu.Unlock()
 	if !c.closedAt.IsZero() || c.draining {
@@ -280,6 +290,7 @@ func (c *Connection) keepProof(proof *mediacontracts.UsageProof) {
 func (c *Connection) row(start, end int64) (row mediacontracts.UsageConnectionV2, present, over bool) {
 	connected := c.presence.cut(end)
 	over = !c.closedAt.IsZero()
+
 	ended := (over || c.stopped) && !c.presence.more()
 	over = over && ended
 	row = mediacontracts.UsageConnectionV2{ConnectionID: c.id, TokenNonce: c.info.TokenNonce, Identity: c.info.Identity,
@@ -328,6 +339,7 @@ func (c *Connection) row(start, end int64) (row mediacontracts.UsageConnectionV2
 		row.Ended = false
 		return row, row.MediaBytes > 0, over
 	case !begun:
+
 		return row, false, over
 	}
 	present = moved || len(connected) > 0 || ended

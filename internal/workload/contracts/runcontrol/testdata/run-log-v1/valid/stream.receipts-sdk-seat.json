@@ -1,0 +1,62 @@
+{
+	"contract": "run-log/v1",
+	"description": "Item 164: the SDK head's countersigned counts for round 1, signed with the key its client attached with: feed out to shard 0, out in from shard 2.",
+	"message_type": "stream.receipts",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_stream_receipts",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_head",
+			"holder": {
+				"kind": "sdk",
+				"key_prefix": "b1m_pexample01"
+			},
+			"key_id": "sdk-fe812c12f3ab4ce6ac5db69ac352f906"
+		},
+		"epoch": 3,
+		"authored_at": "2026-11-12T12:00:00Z",
+		"kind": "stream.receipts",
+		"payload": {
+			"seat_id": "seat_head",
+			"round": 1,
+			"lanes": [
+				{
+					"seat_id": "seat_head",
+					"lane": "feed",
+					"peer": "seat_stage_0",
+					"dir": "out",
+					"frames": 8,
+					"bytes": 524288,
+					"units": 8,
+					"lost": 0,
+					"chain_head": "1111111111111111111111111111111111111111111111111111111111111111"
+				},
+				{
+					"seat_id": "seat_head",
+					"lane": "out",
+					"peer": "seat_stage_2",
+					"dir": "in",
+					"frames": 8,
+					"bytes": 524288,
+					"units": 8,
+					"lost": 0,
+					"chain_head": "2222222222222222222222222222222222222222222222222222222222222222"
+				}
+			],
+			"batch": {
+				"merkle_root": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+				"artifact": {
+					"sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+					"size_bytes": 8192,
+					"media_type": "application/octet-stream"
+				}
+			}
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

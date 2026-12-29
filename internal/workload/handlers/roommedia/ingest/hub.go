@@ -20,7 +20,8 @@ const (
 	CodecH265 = "h265"
 	CodecAAC  = "aac"
 	CodecOpus = "opus"
-	CodecMP3  = "mp3"
+
+	CodecMP3 = "mp3"
 )
 
 type TrackInfo struct {
@@ -62,14 +63,17 @@ type Publisher struct {
 	StreamKeyID *string
 	TokenNonce  *string
 	Identity    *string
-	meter       *usage.Connection
-	Close       func(reason string)
+
+	meter *usage.Connection
+
+	Close func(reason string)
 
 	offset     int64
 	haveOffset bool
-	keySeen    bool
-	closeOnce  sync.Once
-	reason     string
+
+	keySeen   bool
+	closeOnce sync.Once
+	reason    string
 }
 
 func (p *Publisher) Stop(reason string) {
@@ -102,7 +106,8 @@ type Hub struct {
 	keyNeeded func()
 	grace     time.Duration
 	graceEnd  *time.Timer
-	waitKey   bool
+
+	waitKey bool
 }
 
 func NewHub(grace time.Duration) *Hub {

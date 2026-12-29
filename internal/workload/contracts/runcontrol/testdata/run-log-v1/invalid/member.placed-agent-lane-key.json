@@ -1,0 +1,36 @@
+{
+	"contract": "run-log/v1",
+	"description": "A lane key is a Worker seat's: an agent seat signs its stream receipts with its seat key (public_key).",
+	"message_type": "member.placed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_placed_agent_lane",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.placed",
+		"payload": {
+			"seat_id": "seat_stage_0",
+			"role": "stage",
+			"lifetime": "session",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_lab01"
+			},
+			"key_id": "agent_key_1",
+			"public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+			"replaces": null,
+			"lane_key": "ygkiv7yG4tcLDqbLt5rn2ptZqAzcWTrhApj12EC/9B8="
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.lane_key"
+	}
+}

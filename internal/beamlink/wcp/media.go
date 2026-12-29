@@ -38,7 +38,9 @@ func (m MediaControl) Validate(allowed []string) error {
 
 type MediaBinder interface {
 	Capacity() *mediacontracts.WorkerCapacity
+
 	Outbound() <-chan MediaControl
+
 	Deliver(MediaControl) error
 }
 

@@ -6,8 +6,6 @@ import (
 	"time"
 )
 
-// Topology keeps ephemeral directed link telemetry. Authority remains in the
-// membership registry; these observations influence cost only.
 type Topology struct {
 	mu    sync.RWMutex
 	links map[string]LinkMetric

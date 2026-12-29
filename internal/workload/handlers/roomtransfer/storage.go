@@ -3,13 +3,17 @@ package roomtransfer
 import (
 	"bytes"
 	"context"
+	"crypto/md5"
 	"crypto/sha256"
 	"crypto/tls"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"net/url"
@@ -24,8 +28,6 @@ import (
 
 const storageIdleConnectionsPerHost = 256
 
-// A redirect could forward an assignment token or a signed provider request to
-// a different authority. Errors deliberately omit URLs, headers and bodies.
 func storageHTTPClient() *http.Client {
 	client := storagehttp.NewClient(35 * time.Second)
 	transport := client.Transport.(*http.Transport)
@@ -100,8 +102,100 @@ func httpsEndpoint(endpoint contracts.HTTPEndpoint, method string) error {
 	return nil
 }
 
+const (
+	routeBusyCode = "room_storage_route_busy"
+
+	routeBusyBudget = 5 * time.Second
+
+	routeBusyRequestCap = 11 * time.Second
+
+	routeBusyBackoffMin = 500 * time.Millisecond
+	routeBusyBackoffMax = 4 * time.Second
+
+	routeBusyHintMin = 250 * time.Millisecond
+	routeBusyHintMax = 5 * time.Second
+
+	routeBusyBodyLimit = 4 << 10
+)
+
+type routeBusyPolicy struct {
+	budget     time.Duration
+	requestCap time.Duration
+	now        func() time.Time
+	sleep      func(context.Context, time.Duration) error
+	jitter     func() float64
+}
+
+var routeBusy = routeBusyPolicy{budget: routeBusyBudget, requestCap: routeBusyRequestCap, now: time.Now, sleep: sleepContext,
+	jitter: rand.Float64}
+
+func sleepContext(ctx context.Context, delay time.Duration) error {
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
+type routeWait struct {
+	started time.Time
+	busy    bool
+	retries int
+	waited  time.Duration
+}
+
+func (wait routeWait) forTarget() routeWait {
+	return routeWait{started: wait.started, busy: wait.busy}
+}
+
+func (wait *routeWait) elapsed() time.Duration {
+	if wait.started.IsZero() {
+		return 0
+	}
+	return routeBusy.now().Sub(wait.started)
+}
+
+func (wait *routeWait) next(hint time.Duration) (time.Duration, bool) {
+	delay := hint
+	if delay <= 0 {
+		delay = routeBusyBackoffMax
+		if wait.retries < 4 {
+			delay = min(routeBusyBackoffMax, routeBusyBackoffMin<<wait.retries)
+		}
+	} else {
+		delay = min(routeBusyHintMax, max(routeBusyHintMin, delay))
+	}
+	delay = time.Duration(float64(delay) * (0.75 + 0.5*routeBusy.jitter()))
+	remaining := routeBusy.budget - wait.elapsed()
+	if remaining < routeBusyHintMin {
+		return 0, false
+	}
+	return min(delay, remaining), true
+}
+
+func routeBusyHint(response *http.Response) (bool, time.Duration) {
+	var body struct {
+		Error        string `json:"error"`
+		RetryAfterMs int64  `json:"retryAfterMs"`
+	}
+	raw, _ := io.ReadAll(io.LimitReader(response.Body, routeBusyBodyLimit))
+	if json.Unmarshal(raw, &body) != nil || body.Error != routeBusyCode {
+		return false, 0
+	}
+	if body.RetryAfterMs > 0 {
+		return true, time.Duration(min(body.RetryAfterMs, int64(routeBusyHintMax/time.Millisecond))) * time.Millisecond
+	}
+	if seconds, err := strconv.ParseInt(strings.TrimSpace(response.Header.Get("Retry-After")), 10, 64); err == nil && seconds > 0 {
+		return true, time.Duration(min(seconds, int64(routeBusyHintMax/time.Second))) * time.Second
+	}
+	return true, 0
+}
+
 func resolveStorageRoute(ctx context.Context, client *http.Client, transfer contracts.RoomTransfer,
-	workerID string, lease contracts.TunnelLease, index int64, contentMD5 string, now time.Time) (contracts.StorageRoute, error) {
+	workerID string, lease contracts.TunnelLease, index int64, contentMD5 string, now time.Time, wait *routeWait) (contracts.StorageRoute, error) {
 	var route contracts.StorageRoute
 	if lease.Storage == nil || !now.Before(lease.ExpiresAt) || index < transfer.ChunkStart || index > transfer.ChunkEnd {
 		return route, storageFault("route_expired", "storage assignment is expired or outside its range")
@@ -113,26 +207,74 @@ func resolveStorageRoute(ctx context.Context, client *http.Client, transfer cont
 	payload, _ := json.Marshal(contracts.StorageRouteRequest{SchemaVersion: contracts.RoomStorageSchemaVersion,
 		LeaseID: lease.LeaseID, TransferID: transfer.TransferID, LaneID: transfer.LaneID,
 		Attempt: transfer.Attempt, WorkerID: workerID, ChunkIndex: index, ContentMD5: contentMD5})
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.URL, bytes.NewReader(payload))
-	if err != nil {
-		return route, storageFault("route_request_invalid", "invalid storage route request")
+	called := routeBusy.now()
+	if wait.started.IsZero() {
+		wait.started = called
 	}
-	for key, value := range endpoint.Headers {
-		request.Header.Set(key, value)
-	}
-	request.Header.Set("Content-Type", "application/json")
-	response, err := client.Do(request)
-	if err != nil {
-		return route, transportFault("route_transport", "storage route control unavailable", err)
-	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		return route, httpFault("route_", response.StatusCode, fmt.Sprintf("storage route control rejected assignment: HTTP %d", response.StatusCode))
-	}
-	decoder := json.NewDecoder(io.LimitReader(response.Body, 128<<10))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&route); err != nil {
-		return route, storageFault("route_response_invalid", "invalid storage route response")
+	retriesBefore := wait.retries
+	for {
+
+		requestCtx, cancel := ctx, context.CancelFunc(func() {})
+		if wait.busy {
+			requestCtx, cancel = context.WithTimeout(ctx, routeBusy.requestCap-wait.elapsed())
+		}
+		request, err := http.NewRequestWithContext(requestCtx, http.MethodPost, endpoint.URL, bytes.NewReader(payload))
+		if err != nil {
+			cancel()
+			return route, storageFault("route_request_invalid", "invalid storage route request")
+		}
+		for key, value := range endpoint.Headers {
+			request.Header.Set(key, value)
+		}
+		request.Header.Set("Content-Type", "application/json")
+		response, err := client.Do(request)
+		if err != nil {
+			cancel()
+			return route, transportFault("route_transport", "storage route control unavailable", err)
+		}
+		if response.StatusCode == http.StatusOK {
+			decoder := json.NewDecoder(io.LimitReader(response.Body, 128<<10))
+			decoder.DisallowUnknownFields()
+			err = decoder.Decode(&route)
+			_ = response.Body.Close()
+			cancel()
+			if err != nil {
+				return contracts.StorageRoute{}, storageFault("route_response_invalid", "invalid storage route response")
+			}
+			if wait.retries > retriesBefore {
+				log.Printf("room storage route granted after busy refusals: transfer_id=%s lane_id=%s attempt=%d chunk=%d busy_retries=%d busy_wait_ms=%d",
+					transfer.TransferID, transfer.LaneID, transfer.Attempt, index, wait.retries, wait.waited.Milliseconds())
+
+				now = now.Add(routeBusy.now().Sub(called))
+			}
+			break
+		}
+		busy, hint := false, time.Duration(0)
+		if response.StatusCode == http.StatusServiceUnavailable {
+			busy, hint = routeBusyHint(response)
+		}
+		_ = response.Body.Close()
+		cancel()
+		fault := httpFault("route_", response.StatusCode, fmt.Sprintf("storage route control rejected assignment: HTTP %d", response.StatusCode))
+		if !busy {
+			return route, fault
+		}
+		delay, ok := wait.next(hint)
+		if !ok {
+			log.Printf("room storage route busy beyond its budget: transfer_id=%s lane_id=%s attempt=%d chunk=%d busy_retries=%d busy_wait_ms=%d budget_ms=%d",
+				transfer.TransferID, transfer.LaneID, transfer.Attempt, index, wait.retries, wait.waited.Milliseconds(), routeBusy.budget.Milliseconds())
+			return route, fault
+		}
+		if err := routeBusy.sleep(ctx, delay); err != nil {
+			return route, transportFault("route_transport", "storage route control unavailable", err)
+		}
+		wait.busy = true
+		wait.retries++
+		wait.waited += delay
+
+		if !now.Add(routeBusy.now().Sub(called)).Before(lease.ExpiresAt) {
+			return route, storageFault("route_expired", "storage assignment is expired or outside its range")
+		}
 	}
 	method := http.MethodPut
 	if lease.Role == contracts.TunnelLeaseRoleSourceRead {
@@ -164,8 +306,8 @@ func storageRange(transfer contracts.RoomTransfer, index int64) (int64, int64) {
 }
 
 func readStorageChunk(ctx context.Context, client *http.Client, transfer contracts.RoomTransfer,
-	workerID string, index int64, now func() time.Time) ([]byte, contracts.StorageRangeResult, error) {
-	route, err := resolveStorageRoute(ctx, client, transfer, workerID, transfer.SourceLease, index, "", now())
+	workerID string, index int64, now func() time.Time, wait *routeWait) ([]byte, contracts.StorageRangeResult, error) {
+	route, err := resolveStorageRoute(ctx, client, transfer, workerID, transfer.SourceLease, index, "", now(), wait)
 	if err != nil {
 		return nil, contracts.StorageRangeResult{}, err
 	}
@@ -227,15 +369,14 @@ func readStorageRoute(ctx context.Context, client *http.Client, transfer contrac
 
 func writeStorageChunk(ctx context.Context, client *http.Client, transfer contracts.RoomTransfer,
 	workerID string, target contracts.RoomTransferDestination, index int64, payload []byte, rangeSHA256, contentMD5 string,
-	now func() time.Time) (contracts.StorageRangeResult, error) {
-	// Route refresh and HTTP retries retain this exact payload. Neither operation
-	// can invoke the source reader or alter successful destination coverage.
+	now func() time.Time, wait routeWait) (contracts.StorageRangeResult, error) {
+
 	var last error
 	for attempt := 0; attempt < 3; attempt++ {
 		if err := ctx.Err(); err != nil {
 			return contracts.StorageRangeResult{}, err
 		}
-		route, err := resolveStorageRoute(ctx, client, transfer, workerID, target.Lease, index, contentMD5, now())
+		route, err := resolveStorageRoute(ctx, client, transfer, workerID, target.Lease, index, contentMD5, now(), &wait)
 		if err != nil {
 			return contracts.StorageRangeResult{}, err
 		}
@@ -274,4 +415,59 @@ func writeStorageChunk(ctx context.Context, client *http.Client, transfer contra
 		}
 	}
 	return contracts.StorageRangeResult{}, last
+}
+
+type StorageLeg struct {
+	TransferID     string
+	LaneID         string
+	Attempt        int64
+	WorkerID       string
+	FileSizeBytes  int64
+	ChunkSizeBytes int64
+	Lease          contracts.TunnelLease
+}
+
+func (leg StorageLeg) ChunkCount() int64 {
+	if leg.FileSizeBytes <= 0 || leg.ChunkSizeBytes <= 0 {
+		return 0
+	}
+	return (leg.FileSizeBytes + leg.ChunkSizeBytes - 1) / leg.ChunkSizeBytes
+}
+
+func (leg StorageLeg) Range(index int64) (int64, int64) {
+	return contracts.ChunkRange(leg.FileSizeBytes, leg.ChunkSizeBytes, index)
+}
+
+func (leg StorageLeg) transfer() contracts.RoomTransfer {
+	transfer := contracts.RoomTransfer{SchemaVersion: contracts.RoomStorageSchemaVersion, TransferID: leg.TransferID,
+		LaneID: leg.LaneID, Attempt: leg.Attempt, FileSizeBytes: leg.FileSizeBytes, ChunkSizeBytes: leg.ChunkSizeBytes,
+		ChunkCount: leg.ChunkCount(), ChunkStart: 0, ChunkEnd: leg.ChunkCount() - 1}
+	if leg.Lease.Role == contracts.TunnelLeaseRoleSourceRead {
+		transfer.SourceLease = leg.Lease
+	}
+	return transfer
+}
+
+func NewStorageClient() *http.Client { return storageHTTPClient() }
+
+func ReadStorageRange(ctx context.Context, client *http.Client, leg StorageLeg, index int64, now func() time.Time) ([]byte, contracts.StorageRangeResult, error) {
+	if leg.Lease.Role != contracts.TunnelLeaseRoleSourceRead || leg.Lease.Storage == nil {
+		return nil, contracts.StorageRangeResult{}, storageFault("route_lease_invalid", "storage leg is not a storage source")
+	}
+	return readStorageChunk(ctx, client, leg.transfer(), leg.WorkerID, index, now, &routeWait{})
+}
+
+func WriteStorageRange(ctx context.Context, client *http.Client, leg StorageLeg, index int64, payload []byte, now func() time.Time) (contracts.StorageRangeResult, error) {
+	if leg.Lease.Role != contracts.TunnelLeaseRoleTargetWrite || leg.Lease.Storage == nil {
+		return contracts.StorageRangeResult{}, storageFault("route_lease_invalid", "storage leg is not a storage destination")
+	}
+	md5Digest := md5.Sum(payload)
+	rangeDigest := sha256.Sum256(payload)
+	target := contracts.RoomTransferDestination{MemberID: leg.Lease.Storage.MemberID, Lease: leg.Lease}
+	return writeStorageChunk(ctx, client, leg.transfer(), leg.WorkerID, target, index, payload,
+		hex.EncodeToString(rangeDigest[:]), base64.StdEncoding.EncodeToString(md5Digest[:]), now, routeWait{})
+}
+
+func StorageFailure(err error) (string, string) {
+	return storageFailureCode(err), storageFailureClass(err)
 }

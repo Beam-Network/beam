@@ -66,6 +66,7 @@ func decodeObject(data []byte) (map[string]any, error) {
 	if decoder.More() {
 		return nil, errors.New("trailing data after JSON value")
 	}
+
 	var extra any
 	if err := decoder.Decode(&extra); err == nil {
 		return nil, errors.New("trailing data after JSON value")

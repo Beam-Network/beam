@@ -7,7 +7,8 @@ import (
 )
 
 const (
-	keyWaitMS     = 1000
+	keyWaitMS = 1000
+
 	layoutDwellMS = 5000
 )
 
@@ -20,8 +21,10 @@ func (s *layoutSwitch) Error() string { return "the program's layout changed" }
 
 type pendingSwitch struct {
 	layout layout
-	since  int64
-	at     int64
+
+	since int64
+
+	at int64
 }
 
 func (c *composer) plan(run *programRun, horizon, now int64) (int64, *layoutSwitch) {

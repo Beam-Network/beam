@@ -1,0 +1,129 @@
+{
+	"contract": "member-host/v1",
+	"description": "Each TR hand-off is its own transfer.",
+	"message_type": "task_invoke",
+	"payload": {
+		"type": "task_invoke",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_5",
+		"run_id": "drun_7f3a9c",
+		"phase": "round",
+		"round": 3,
+		"step_id": "aggregate",
+		"seat_id": "seat_holder",
+		"epoch": 3,
+		"self": {
+			"kind": "seat",
+			"seat_id": "seat_holder",
+			"backend": "org-agents"
+		},
+		"invocation_id": "inv_9",
+		"attempt": 1,
+		"slot": "merge",
+		"invoked_sequence": 312,
+		"inputs": [
+			{
+				"port": "update",
+				"artifacts": [
+					{
+						"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream",
+						"location": {
+							"kind": "seat-workspace",
+							"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+							"attempt_id": "att_1",
+							"path": "outputs/update.bin"
+						}
+					},
+					{
+						"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream",
+						"location": {
+							"kind": "seat-workspace",
+							"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+							"attempt_id": "att_2",
+							"path": "outputs/update.bin"
+						}
+					}
+				]
+			}
+		],
+		"outputs": [
+			{
+				"port": "model",
+				"deliveries": [
+					{
+						"transport": "room-object",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_evaluator_1",
+								"backend": "org-agents"
+							},
+							{
+								"kind": "seat",
+								"seat_id": "seat_evaluator_2",
+								"backend": "room-members"
+							}
+						]
+					},
+					{
+						"transport": "tr-transfer",
+						"transfer_id": "tr_model_orch2",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_client_1",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							},
+							{
+								"kind": "seat",
+								"seat_id": "seat_client_2",
+								"backend": "external-workers",
+								"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+							}
+						]
+					},
+					{
+						"transport": "tr-transfer",
+						"transfer_id": "tr_model_orch2",
+						"to": [
+							{
+								"kind": "seat",
+								"seat_id": "seat_client_3",
+								"backend": "external-workers",
+								"hotkey": "5grwvaef5zxb26fz9rcqpdws57cterhpnehxcpcnohgkutqy"
+							}
+						]
+					},
+					{
+						"transport": "tr-transfer",
+						"transfer_id": "tr_model_storage",
+						"to": [
+							{
+								"kind": "storage",
+								"storage_ref": "launcher:outputs/fedavg"
+							}
+						]
+					}
+				]
+			}
+		],
+		"config": {},
+		"context": {
+			"member_index": 0,
+			"cohort_size": 1,
+			"config_version": 0
+		},
+		"deadline_at": "2026-10-31T12:01:00Z",
+		"lease_expires_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "outputs"
+	}
+}

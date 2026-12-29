@@ -208,6 +208,7 @@ func (s *FileStore) replayJournal() error {
 	if err != nil {
 		return err
 	}
+
 	if len(data) > 0 && data[len(data)-1] != '\n' {
 		end := bytes.LastIndexByte(data, '\n') + 1
 		data = data[:end]
@@ -287,6 +288,7 @@ func (s *FileStore) startCompactionLocked() {
 			return
 		}
 		defer os.Remove(temporary)
+
 		if err := replaceWorkloadSnapshot(temporary, s.path); err != nil {
 			return
 		}

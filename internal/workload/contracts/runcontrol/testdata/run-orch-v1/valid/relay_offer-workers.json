@@ -1,0 +1,40 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 167 (i), lot R3: AR offers the relay of a Worker pair no direct or reverse-dial link joins (two relay_only Workers): each end's seat, attempt, orchestrator and the SHA-256 of its relay ticket, seats in code-point order; only to an orchestrator advertising run.circuit.relay.",
+	"message_type": "relay_offer",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_offer",
+	"payload": {
+		"type": "relay_offer",
+		"schema_version": "run-orch/v1",
+		"message_id": "rm_w1",
+		"run_id": "drun_7f3a9c",
+		"relay_id": "rl_7c1e2a90d4b35f6e8a0b1c2d3e4f5a6b",
+		"offer_expires_at": "2026-11-14T12:00:50Z",
+		"expires_at": "2026-11-15T12:00:00Z",
+		"workers": [
+			{
+				"seat_id": "seat_stage_0",
+				"attempt_id": "att_0",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"ticket": {
+					"ticket_id": "rt-d88dad4d9d3bfb1fc1999e2069c5ab24",
+					"sha256": "e1859791b0ee1d8fb1407637e6cd45486e4481b06096a030ca949a91e6689411",
+					"expires_at": "2026-11-15T12:00:00Z"
+				}
+			},
+			{
+				"seat_id": "seat_stage_1",
+				"attempt_id": "att_1",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"ticket": {
+					"ticket_id": "rt-a32cd2e3b28b56ea7888b905ad3357b3",
+					"sha256": "2e818396428c8163f145467c30fada56518d81b775ff6995203aa40a3eccbc18",
+					"expires_at": "2026-11-15T12:00:00Z"
+				}
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

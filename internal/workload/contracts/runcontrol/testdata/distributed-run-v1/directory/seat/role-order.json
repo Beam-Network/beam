@@ -1,0 +1,109 @@
+{
+	"contract": "member-host/v1",
+	"description": "Seats come by role in code-point order of names (auditor before stage).",
+	"message": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_10",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_0",
+		"epoch": 3,
+		"directory": {
+			"sha256": "5727bd792312041bb62be915550472cf258f1f1cd4b2cafa8ff7f05c10f906dc",
+			"size_bytes": 947,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/5727bd792312041bb62be915550472cf258f1f1cd4b2cafa8ff7f05c10f906dc?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": []
+	},
+	"directory": {
+		"schema": "run-directory/v1",
+		"run_id": "drun_7f3a9c",
+		"epoch": 3,
+		"shards": {
+			"stage": 2
+		},
+		"seats": [
+			{
+				"seat_id": "seat_stage_0",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					2
+				],
+				"groups": {
+					"chain": "0"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_1b",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					2,
+					5
+				],
+				"groups": {
+					"chain": "0"
+				},
+				"labels": {
+					"orchestrator": "ea2f64f4d54721ed82849cad30582b72"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_2",
+				"role": "stage",
+				"shard": 0,
+				"range": [
+					0,
+					2
+				],
+				"groups": {
+					"chain": "1"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_stage_3",
+				"role": "stage",
+				"shard": 1,
+				"range": [
+					2,
+					5
+				],
+				"groups": {
+					"chain": "1"
+				},
+				"labels": {
+					"orchestrator": "606a1f742ba2a8b5ee57b1fb3a43b77b"
+				},
+				"holder": "orchestrator"
+			},
+			{
+				"seat_id": "seat_audit_0",
+				"role": "auditor",
+				"shard": null,
+				"range": null,
+				"groups": {},
+				"labels": {
+					"agent": "73c1e93b5467de8e163e406a652b85c0"
+				},
+				"holder": "org-agent"
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "directory.seats.4.role"
+	}
+}

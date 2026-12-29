@@ -1,0 +1,17 @@
+{
+	"contract": "run-orch/v1",
+	"description": "Item 162: AR took the refusal.",
+	"message_type": "relay_offer_rejected_ack",
+	"subject": "beam.orch.run.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.relay_offer_rejected_ack",
+	"payload": {
+		"type": "relay_offer_rejected_ack",
+		"schema_version": "run-orch/v1",
+		"acked_message_id": "om_r2",
+		"accepted": true,
+		"error": null,
+		"relay_id": "rl_2be0574ec30aae89b39b8267af865766"
+	},
+	"expect": {
+		"valid": true
+	}
+}

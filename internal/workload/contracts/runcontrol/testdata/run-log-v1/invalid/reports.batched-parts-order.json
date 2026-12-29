@@ -1,0 +1,80 @@
+{
+	"contract": "run-log/v1",
+	"description": "Parts in ascending shard order (item 157).",
+	"message_type": "reports.batched",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_reports_batched",
+		"author": {
+			"kind": "orchestrator",
+			"seat_id": "seat_learner_1",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"key_id": "orch_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "reports.batched",
+		"payload": {
+			"phase": "round",
+			"round": 12,
+			"step_id": "sync-model",
+			"seat_id": "seat_learner_1",
+			"items": [
+				{
+					"kind": "contribution.published",
+					"seat_id": "seat_learner_1",
+					"artifact": {
+						"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream"
+					},
+					"base_version": 11,
+					"units": 2,
+					"metrics": {
+						"loss": 2.31
+					},
+					"grant_ids": [
+						"g_401"
+					]
+				},
+				{
+					"kind": "contribution.published",
+					"seat_id": "seat_learner_2",
+					"base_version": 11,
+					"units": 2,
+					"metrics": {
+						"loss": 2.31
+					},
+					"grant_ids": [
+						"g_402"
+					],
+					"parts": [
+						{
+							"shard": 1,
+							"artifact": {
+								"sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+								"size_bytes": 1048576,
+								"media_type": "application/octet-stream"
+							}
+						},
+						{
+							"shard": 0,
+							"artifact": {
+								"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+								"size_bytes": 1048576,
+								"media_type": "application/octet-stream"
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.items.1.parts.1.shard"
+	}
+}

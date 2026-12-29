@@ -151,6 +151,7 @@ func ValidateBucketSignRequestShape(request BucketSignRequest) error {
 		return nil
 	}
 	limit, ok := BucketObjectMaxBytes(request.Key)
+
 	if !ok || request.ContentLength == nil || *request.ContentLength < 1 || *request.ContentLength > limit {
 		return ErrBucketAccess
 	}

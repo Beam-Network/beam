@@ -23,6 +23,7 @@ func (s *Session) participantLocked(claims mediacontracts.TokenClaims) (*Partici
 	if participant := s.identities[claims.Identity]; participant != nil && !participant.remote {
 		return participant, false
 	}
+
 	participant := &Participant{info: mediacontracts.Participant{ParticipantID: newID("p_"),
 		Identity: claims.Identity, Name: claims.Name, Role: claims.Role, Meta: claims.Meta, JoinedAtMS: time.Now().UnixMilli(),
 		Kind: participantKind(claims)},
@@ -63,6 +64,7 @@ func (s *Session) refreshParticipantLocked(participant *Participant) {
 	} else if roleChanged {
 		s.reportUpdatedLocked(participant)
 	}
+
 	announce := role != mediacontracts.RoleSubscribe || publishing || participant.isBot() || len(participant.info.Activities) > 0
 	switch {
 	case announce && !participant.announced:

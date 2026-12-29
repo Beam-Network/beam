@@ -41,7 +41,7 @@ type partCheckpoint struct {
 
 type Handler struct {
 	client *http.Client
-	// wait pauses between upload attempts.
+
 	wait func(context.Context, time.Duration) error
 }
 
@@ -160,8 +160,6 @@ type partResult struct {
 	providerPartID string
 }
 
-// record writes a part's evidence outputs. Authenticated destinations always report
-// their request count, and their sha1 once the range was read.
 func (r partResult) record(outputs map[string]string, prefix string, part contracts.TransferPart) {
 	if r.sha256 != "" {
 		outputs[prefix+"sha256"] = r.sha256
@@ -253,7 +251,6 @@ func (h *Handler) executePresignedPart(ctx context.Context, part contracts.Trans
 	}, nil
 }
 
-// openSource returns a successful source response; the caller closes its body.
 func (h *Handler) openSource(ctx context.Context, part contracts.TransferPart) (*http.Response, error) {
 	sourceRequest, err := http.NewRequestWithContext(ctx, http.MethodGet, part.Source.URL, nil)
 	if err != nil {

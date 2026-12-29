@@ -19,6 +19,7 @@ func (c *Connection) FollowICE(pc *webrtc.PeerConnection, also func(connected bo
 		}
 	}
 	pc.OnICEConnectionStateChange(follow)
+
 	if state := pc.ICEConnectionState(); connectedICE(state) {
 		follow(state)
 	}

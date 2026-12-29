@@ -2,6 +2,9 @@ package wcp
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -11,13 +14,32 @@ import (
 	"github.com/Beam-Network/beam/internal/beamlink/circuit"
 )
 
-// UpsertCircuit durably authorizes and distributes a direct Worker-to-Worker
-// data-plane circuit. The Orchestrator never proxies the data carried by the circuit.
-func (s *Server) UpsertCircuit(_ context.Context, plan circuit.Plan) error {
+func (s *Server) UpsertCircuit(ctx context.Context, plan circuit.Plan) error {
+	return s.upsertCircuit(ctx, plan, nil)
+}
+
+func (s *Server) UpsertCrossCircuit(ctx context.Context, plan circuit.Plan, foreign []string) error {
+	if len(foreign) == 0 || plan.Token == "" {
+		return errors.New("a cross-Orchestrator circuit names its foreign peers and carries the offer's token")
+	}
+	named := make(map[string]bool, len(foreign))
+	for _, workerID := range foreign {
+		named[workerID] = true
+	}
+	return s.upsertCircuit(ctx, plan, named)
+}
+
+func (s *Server) upsertCircuit(_ context.Context, plan circuit.Plan, foreign map[string]bool) error {
 	now := time.Now().UTC()
 	s.mu.RLock()
 	current, hasCurrent := s.circuits[plan.CircuitID]
 	s.mu.RUnlock()
+	if foreign != nil && hasCurrent && current.PlanVersion == plan.PlanVersion && current.Token == plan.Token && reflect.DeepEqual(current.Peers, plan.Peers) {
+
+		relays := plan.Relays
+		plan = current
+		plan.Relays = relays
+	}
 	if plan.IssuedAt.IsZero() {
 		if hasCurrent && current.PlanVersion == plan.PlanVersion {
 			plan.IssuedAt = current.IssuedAt
@@ -44,6 +66,14 @@ func (s *Server) UpsertCircuit(_ context.Context, plan circuit.Plan) error {
 	sessions := make(map[string]*Session, len(plan.Peers))
 	for _, peer := range plan.Peers {
 		session := s.sessions[peer.WorkerID]
+		if foreign[peer.WorkerID] {
+
+			if session != nil {
+				s.mu.RUnlock()
+				return fmt.Errorf("worker %s is connected to this Orchestrator, not a foreign peer", peer.WorkerID)
+			}
+			continue
+		}
 		if session == nil {
 			s.mu.RUnlock()
 			return fmt.Errorf("worker %s has no active WCP session", peer.WorkerID)
@@ -51,7 +81,13 @@ func (s *Server) UpsertCircuit(_ context.Context, plan circuit.Plan) error {
 		sessions[peer.WorkerID] = session
 	}
 	s.mu.RUnlock()
+	if len(sessions) == 0 {
+		return errors.New("no peer of the circuit is a Worker of this Orchestrator")
+	}
 	for _, peer := range plan.Peers {
+		if foreign[peer.WorkerID] {
+			continue
+		}
 		if err := s.validateCircuitPeer(peer, now); err != nil {
 			return err
 		}
@@ -67,13 +103,20 @@ func (s *Server) UpsertCircuit(_ context.Context, plan circuit.Plan) error {
 			s.mu.Unlock()
 			return errors.New("circuit plan version rolled back")
 		}
-		if plan.PlanVersion == current.PlanVersion && !reflect.DeepEqual(plan, current) {
+		if plan.PlanVersion == current.PlanVersion && !reflect.DeepEqual(plan, current) && !circuit.RelaysRefresh(current, plan) {
 			s.mu.Unlock()
 			return errors.New("circuit plan version conflicts with current state")
 		}
 	}
+	eventID := fmt.Sprintf("circuit:%s:%d:upsert", plan.CircuitID, plan.PlanVersion)
+	if current, ok := s.circuits[plan.CircuitID]; ok && current.PlanVersion == plan.PlanVersion && !reflect.DeepEqual(plan, current) {
+
+		encoded, _ := json.Marshal(plan.Relays)
+		sum := sha256.Sum256(encoded)
+		eventID += fmt.Sprintf(":relays:%s:%d", hex.EncodeToString(sum[:8]), now.UnixNano())
+	}
 	if _, err := s.journal.Append(JournalEvent{
-		EventID: fmt.Sprintf("circuit:%s:%d:upsert", plan.CircuitID, plan.PlanVersion),
+		EventID: eventID,
 		Type:    TypeCircuitUpsert, WorkloadID: plan.WorkloadID, CircuitPlan: &plan,
 	}); err != nil {
 		s.mu.Unlock()
@@ -84,15 +127,15 @@ func (s *Server) UpsertCircuit(_ context.Context, plan circuit.Plan) error {
 	s.mu.Unlock()
 
 	for _, peer := range plan.Peers {
-		if _, err := sessions[peer.WorkerID].send(TypeCircuitUpsert, "", plan); err != nil {
-			return fmt.Errorf("distribute circuit to %s: %w", peer.WorkerID, err)
+		if session := sessions[peer.WorkerID]; session != nil {
+			if _, err := session.send(TypeCircuitUpsert, "", plan); err != nil {
+				return fmt.Errorf("distribute circuit to %s: %w", peer.WorkerID, err)
+			}
 		}
 	}
 	return nil
 }
 
-// RevokeCircuit records a monotonic tombstone before notifying connected
-// peers. A disconnected peer receives the same tombstone when it reconnects.
 func (s *Server) RevokeCircuit(_ context.Context, revocation circuit.Revocation) error {
 	if revocation.CircuitID == "" || revocation.PlanVersion == 0 {
 		return errors.New("circuit revocation requires id and positive plan version")
@@ -166,7 +209,8 @@ func (s *Server) validateCircuitPeer(peer circuit.Peer, now time.Time) error {
 	if !ok || observation.Status != "active" || now.Sub(observation.ObservedAt) > 30*time.Second {
 		return fmt.Errorf("worker %s has no fresh active observation", peer.WorkerID)
 	}
-	if observation.NodeID != peer.NodeID || observation.CircuitEndpoint != peer.Endpoint {
+
+	if observation.NodeID != peer.NodeID || (peer.Endpoint != "" && observation.CircuitEndpoint != peer.Endpoint) {
 		return fmt.Errorf("worker %s circuit identity or endpoint does not match its observation", peer.WorkerID)
 	}
 	return nil

@@ -1,0 +1,80 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "all within a group: pairs inside one instance only; a seat outside the group pairs with none.",
+	"directory": {
+		"seats": [
+			{
+				"seat_id": "a/0",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "x"
+				}
+			},
+			{
+				"seat_id": "a/1",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "x"
+				}
+			},
+			{
+				"seat_id": "a/2",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "y"
+				}
+			},
+			{
+				"seat_id": "a/3",
+				"role": "a",
+				"shard": null,
+				"groups": {
+					"g": "y"
+				}
+			},
+			{
+				"seat_id": "a/4",
+				"role": "a",
+				"shard": null,
+				"groups": {}
+			}
+		],
+		"shards": {}
+	},
+	"streams": {
+		"mesh": {
+			"from": "a",
+			"to": "a",
+			"pair": {
+				"all": true,
+				"within": "g"
+			}
+		}
+	},
+	"expect": {
+		"pairs": {
+			"mesh": [
+				[
+					"a/0",
+					"a/1"
+				],
+				[
+					"a/1",
+					"a/0"
+				],
+				[
+					"a/2",
+					"a/3"
+				],
+				[
+					"a/3",
+					"a/2"
+				]
+			]
+		},
+		"max_degree": 1
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"sync"
 
 	workload "github.com/Beam-Network/beam/internal/workload/domain"
@@ -71,6 +72,35 @@ func (g *Governor) Reserve(key string, required workload.Resources) error {
 		return fmt.Errorf("%w: available=%+v required=%+v", ErrInsufficientCapacity, available, required)
 	}
 	g.reservations[key] = Reservation{Key: key, Resources: required, State: ReservationPending}
+	return nil
+}
+
+func (g *Governor) Resize(key string, cpuMillis, memoryBytes int64) error {
+	if cpuMillis < 0 || memoryBytes < 0 {
+		return errors.New("resource requirements cannot be negative")
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	reservation, ok := g.reservations[key]
+	if !ok {
+		return ErrReservationNotFound
+	}
+	available := g.capacity.SubFloor(g.reservedLocked())
+	var refused []string
+	if growth := cpuMillis - reservation.Resources.CPUMillis; growth <= 0 || available.CPUMillis >= growth {
+		reservation.Resources.CPUMillis = cpuMillis
+	} else {
+		refused = append(refused, fmt.Sprintf("cpu_millis +%d (available %d)", growth, available.CPUMillis))
+	}
+	if growth := memoryBytes - reservation.Resources.MemoryBytes; growth <= 0 || available.MemoryBytes >= growth {
+		reservation.Resources.MemoryBytes = memoryBytes
+	} else {
+		refused = append(refused, fmt.Sprintf("memory_bytes +%d (available %d)", growth, available.MemoryBytes))
+	}
+	g.reservations[key] = reservation
+	if len(refused) > 0 {
+		return fmt.Errorf("%w: cannot grow the reservation by %s", ErrInsufficientCapacity, strings.Join(refused, ", "))
+	}
 	return nil
 }
 

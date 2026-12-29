@@ -1,0 +1,60 @@
+{
+	"contract": "action-run/v1",
+	"description": "An offer pins the artifact sha256.",
+	"message_type": "action_offer",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_offer",
+	"payload": {
+		"type": "action_offer",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_off_1",
+		"run_id": "run_01HZY8K3QW",
+		"offer_id": "off_1",
+		"shape": "group",
+		"group_size": 3,
+		"placement": "external_workers",
+		"runtime": "oci",
+		"trust_level": "external",
+		"action_package_name": "@beam/synthetic-trainer",
+		"action_version": "1.4.0",
+		"resources": {
+			"cpu_millis": 8000,
+			"memory_bytes": 34359738368,
+			"scratch_bytes": 107374182400,
+			"shm_bytes": 8589934592,
+			"gpu": {
+				"count": 1,
+				"models": [
+					"NVIDIA A100 80GB",
+					"NVIDIA H100 80GB"
+				],
+				"min_vram_bytes": 85899345920
+			}
+		},
+		"offer_expires_at": "2026-10-29T13:00:15Z",
+		"executions": [
+			{
+				"rank": 0,
+				"execution_id": "run_01HZY8K3QW_r0",
+				"attempt_id": "att_r0_1",
+				"attempt": 1
+			},
+			{
+				"rank": 1,
+				"execution_id": "run_01HZY8K3QW_r1",
+				"attempt_id": "att_r1_1",
+				"attempt": 1
+			},
+			{
+				"rank": 2,
+				"execution_id": "run_01HZY8K3QW_r2",
+				"attempt_id": "att_r2_1",
+				"attempt": 1
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "missing_field",
+		"path": "artifact_sha256"
+	}
+}

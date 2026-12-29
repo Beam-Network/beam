@@ -11,8 +11,6 @@ import (
 
 const progressWorkerCount = 16
 
-// Progress for one attempt stays ordered, while slow upstream calls for another
-// attempt cannot hold up time-limited room message runtime announcements.
 func consumeWorkerProgress(ctx context.Context, events <-chan wcp.ProgressEvent,
 	handle func(context.Context, wcp.ProgressEvent) error) {
 	var queues [progressWorkerCount]chan wcp.ProgressEvent

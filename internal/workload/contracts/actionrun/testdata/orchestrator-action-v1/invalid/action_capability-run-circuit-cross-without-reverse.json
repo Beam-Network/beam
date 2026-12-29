@@ -1,0 +1,70 @@
+{
+	"contract": "action-run/v1",
+	"description": "Item 167 (k): run.circuit.cross carries reverse dial across orchestrators, so it comes with run.circuit.reverse.",
+	"message_type": "action_capability",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_capability",
+	"payload": {
+		"type": "action_capability",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_cap_cross",
+		"sequence": 8,
+		"reported_at": "2026-10-29T12:59:00Z",
+		"runtimes": [
+			"oci",
+			"wasi"
+		],
+		"features": [
+			"run.seat",
+			"run.streams",
+			"run.relay",
+			"run.circuit.cross"
+		],
+		"accepted_trust_levels": [
+			"builtin",
+			"verified",
+			"external"
+		],
+		"max_concurrent_actions": 4,
+		"workers": [
+			{
+				"worker_id": "worker-cpu-0",
+				"features": [
+					"run.seat",
+					"run.streams"
+				],
+				"runtimes": [
+					"oci",
+					"wasi"
+				],
+				"cpu_millis": 16000,
+				"memory_bytes": 68719476736,
+				"scratch_bytes": 524288000000,
+				"site": "eu-west-1a",
+				"region": "eu-west",
+				"reachability": "direct"
+			},
+			{
+				"worker_id": "worker-cpu-1",
+				"features": [
+					"run.seat",
+					"run.streams"
+				],
+				"runtimes": [
+					"oci"
+				],
+				"cpu_millis": 4000,
+				"memory_bytes": 8589934592,
+				"scratch_bytes": 21474836480,
+				"lane_seats": true,
+				"site": "eu-west-1b",
+				"region": "eu-west",
+				"reachability": "relay_only"
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "features"
+	}
+}

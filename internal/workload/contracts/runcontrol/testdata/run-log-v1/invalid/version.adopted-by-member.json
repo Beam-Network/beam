@@ -1,0 +1,42 @@
+{
+	"contract": "run-log/v1",
+	"description": "Only the engine adopts a version.",
+	"message_type": "version.adopted",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_version_adopted",
+		"author": {
+			"kind": "member",
+			"seat_id": "seat_client_0",
+			"holder": {
+				"kind": "org-agent",
+				"agent_id": "agent_gpu01"
+			},
+			"key_id": "agentkey_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "version.adopted",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "aggregate",
+			"object": "model",
+			"version": 4,
+			"artifact": {
+				"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+				"size_bytes": 497758208,
+				"media_type": "application/octet-stream"
+			},
+			"from_seat": "seat_client_0",
+			"closed_sequence": 412
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "author_not_permitted",
+		"path": "author.kind"
+	}
+}

@@ -34,11 +34,13 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 		return fmt.Errorf("recording bucket: %w", env.BucketErr)
 	}
 	defer w.finish()
+
 	env.Announce(nil)
 	go env.RunLoad(ctx, 2*time.Second, nil)
 	node := env.Node
 	backoff := time.Second
 	for ctx.Err() == nil {
+		changed := node.Changed()
 		if _, present := node.Self(); !present {
 			return nil
 		}
@@ -49,7 +51,7 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 			select {
 			case <-ctx.Done():
 				return nil
-			case <-node.Changed():
+			case <-changed:
 			case <-time.After(10 * time.Second):
 			}
 			continue
@@ -78,22 +80,10 @@ func Run(ctx context.Context, env *broadcast.Env) error {
 }
 
 func watchParent(ctx context.Context, node *broadcast.Node, parent mc.TopologyNode) (context.Context, context.CancelFunc) {
-	runCtx, cancel := context.WithCancel(ctx)
 	whep := broadcast.Endpoint(parent, "whep")
-	go func() {
-		for {
-			select {
-			case <-runCtx.Done():
-				return
-			case <-node.Changed():
-				_, present := node.Self()
-				current, ok := node.Parent()
-				if !present || !ok || current.NodeID != parent.NodeID || broadcast.Endpoint(current, "whep") != whep {
-					cancel()
-					return
-				}
-			}
-		}
-	}()
-	return runCtx, cancel
+	return node.WatchView(ctx, func() bool {
+		_, present := node.Self()
+		current, ok := node.Parent()
+		return present && ok && current.NodeID == parent.NodeID && broadcast.Endpoint(current, "whep") == whep
+	})
 }

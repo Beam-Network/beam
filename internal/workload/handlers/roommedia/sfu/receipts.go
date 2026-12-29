@@ -175,6 +175,7 @@ func (c *publisherConn) receiptsRefused(reason string) {
 	func() {
 		s.mu.RLock()
 		defer s.mu.RUnlock()
+
 		if c.participant != nil && c.participant.whep != nil && c.participant.whep.usage.ReceiptBound() {
 			events = c.participant.whep.ev()
 		}

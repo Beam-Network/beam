@@ -1,0 +1,35 @@
+{
+	"contract": "run-log/v1",
+	"description": "A seat of a reshapeable role holds its shape's GPUs (member.placed.gpus).",
+	"message_type": "member.placed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_member_placed",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "member.placed",
+		"payload": {
+			"seat_id": "seat_client_1",
+			"role": "client",
+			"lifetime": "task",
+			"holder": {
+				"kind": "orchestrator",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+				"attempt_id": "att_1"
+			},
+			"key_id": "orch_key_1",
+			"public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+			"replaces": null,
+			"gpus": 4
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

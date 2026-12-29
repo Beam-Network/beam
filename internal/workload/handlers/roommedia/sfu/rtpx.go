@@ -89,6 +89,7 @@ func parseVP8(payload []byte) (vp8Descriptor, error) {
 		}
 	}
 	d.headerBytes = index
+
 	if d.start && len(payload) > index {
 		frame := payload[index:]
 		if frame[0]&0x01 == 0 && len(frame) >= 10 && frame[3] == 0x9d && frame[4] == 0x01 && frame[5] == 0x2a {
@@ -170,6 +171,7 @@ func parseDD(data []byte) (ddFrame, error) {
 	if err != nil {
 		return frame, err
 	}
+
 	if _, err := reader.read(4); err != nil {
 		return frame, err
 	}

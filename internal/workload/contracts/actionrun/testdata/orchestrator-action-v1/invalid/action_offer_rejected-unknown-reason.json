@@ -1,0 +1,23 @@
+{
+	"contract": "action-run/v1",
+	"description": "Rejection reasons are closed.",
+	"message_type": "action_offer_rejected",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_offer_rejected",
+	"payload": {
+		"type": "action_offer_rejected",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_rej_2",
+		"run_id": "run_01HZY8K3QW",
+		"offer_id": "off_1",
+		"attempt_ids": [
+			"att_r0_1"
+		],
+		"reason": "too_busy",
+		"detail": null
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "reason"
+	}
+}

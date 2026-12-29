@@ -1,0 +1,54 @@
+{
+	"contract": "run-log/v1",
+	"description": "A task result is a seat entry, never an engine one.",
+	"message_type": "task.completed",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_task_completed",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "task.completed",
+		"payload": {
+			"phase": "round",
+			"round": 3,
+			"step_id": "train",
+			"invocation_id": "inv_1",
+			"seat_id": "seat_client_1",
+			"outputs": [
+				{
+					"port": "update",
+					"artifact": {
+						"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+						"size_bytes": 1048576,
+						"media_type": "application/octet-stream"
+					}
+				},
+				{
+					"port": "report",
+					"artifact": {
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"size_bytes": 1048576,
+						"media_type": "application/json"
+					}
+				}
+			],
+			"metrics": {
+				"report.loss": 0.42,
+				"loss": 0.42
+			},
+			"units": 2048,
+			"wall_seconds": 38.5
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "author_not_permitted",
+		"path": "author.kind"
+	}
+}

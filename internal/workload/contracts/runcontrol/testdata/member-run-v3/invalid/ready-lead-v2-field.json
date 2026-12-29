@@ -1,0 +1,16 @@
+{
+	"contract": "member-run/v3",
+	"description": "member-run/v2 fields are gone: the engine leads.",
+	"message_type": "ready",
+	"direction": "program",
+	"payload": {
+		"type": "ready",
+		"protocol": "member-run/v3",
+		"lead": true
+	},
+	"expect": {
+		"valid": false,
+		"error": "unknown_field",
+		"path": "lead"
+	}
+}

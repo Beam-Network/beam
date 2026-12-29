@@ -1,0 +1,34 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "An agent seat sends on a copy TR brought it (agent-held) as the source of a later transfer (C5, D1).",
+	"message_type": "transfer_request",
+	"payload": {
+		"transfer_request_id": "trq_1",
+		"run_id": "drun_7f3a9c",
+		"artifact": {
+			"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"size_bytes": 1048576,
+			"media_type": "application/octet-stream",
+			"location": {
+				"kind": "agent-held",
+				"seat_id": "seat_server"
+			}
+		},
+		"from": {
+			"kind": "seat",
+			"seat_id": "seat_server",
+			"backend": "room-members"
+		},
+		"to": [
+			{
+				"kind": "storage",
+				"storage_ref": "launcher:checkpoints/run7f3a9c"
+			}
+		],
+		"transport": "tr-transfer",
+		"deadline_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": true
+	}
+}

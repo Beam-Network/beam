@@ -1,0 +1,16 @@
+{
+	"contract": "action-run/v1",
+	"description": "AR restarted and asks for every attempt.",
+	"message_type": "action_reconcile",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_reconcile",
+	"payload": {
+		"type": "action_reconcile",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_rec_1",
+		"requested_at": "2026-10-29T14:10:00Z",
+		"reason": "runtime_restart"
+	},
+	"expect": {
+		"valid": true
+	}
+}

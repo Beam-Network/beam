@@ -1,0 +1,42 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "A part names a scatter part of a session occurrence only.",
+	"message_type": "delivery_request",
+	"payload": {
+		"transfer_request_id": "trq_d1",
+		"run_id": "drun_7f3a9c",
+		"source": {
+			"from": {
+				"kind": "seat",
+				"seat_id": "seat_client_1",
+				"backend": "external-workers",
+				"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty"
+			},
+			"invocation_id": "r12-train-p1-a1",
+			"port": "update",
+			"part": {
+				"index": 1,
+				"count": 4
+			}
+		},
+		"to": [
+			{
+				"kind": "seat",
+				"seat_id": "seat_eval_1",
+				"backend": "org-agents"
+			},
+			{
+				"kind": "seat",
+				"seat_id": "seat_server",
+				"backend": "room-members"
+			}
+		],
+		"transport": "tr-transfer",
+		"deadline_at": "2026-10-31T12:01:00Z"
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "source.part"
+	}
+}

@@ -9,10 +9,13 @@ import (
 )
 
 const (
-	Rate          = 10.0
-	Burst         = 30.0
-	MaxKeys       = 65_536
-	refillTime    = time.Duration(Burst / Rate * float64(time.Second))
+	Rate  = 10.0
+	Burst = 30.0
+
+	MaxKeys = 65_536
+
+	refillTime = time.Duration(Burst / Rate * float64(time.Second))
+
 	sweepInterval = time.Second
 )
 

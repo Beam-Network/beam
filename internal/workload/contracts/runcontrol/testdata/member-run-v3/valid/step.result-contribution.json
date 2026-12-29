@@ -1,0 +1,26 @@
+{
+	"contract": "member-run/v3",
+	"description": "A contribution computed from version 11.",
+	"message_type": "step.result",
+	"direction": "program",
+	"payload": {
+		"type": "step.result",
+		"phase": "round",
+		"round": 12,
+		"step_id": "inner-train",
+		"outputs": [
+			{
+				"port": "delta",
+				"path": "out/delta-12.bin"
+			}
+		],
+		"metrics": {
+			"loss": 2.31
+		},
+		"units": 2,
+		"base_version": 11
+	},
+	"expect": {
+		"valid": true
+	}
+}

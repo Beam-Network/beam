@@ -1,0 +1,1141 @@
+{
+  "admission": [
+    {
+      "name": "mls-member",
+      "protection": {
+        "key_provider": "mls",
+        "mode": "e2ee"
+      },
+      "identity": "member:m_0123456789",
+      "expect": "ok"
+    },
+    {
+      "name": "mls-member-client",
+      "protection": {
+        "key_provider": "mls",
+        "mode": "e2ee"
+      },
+      "identity": "member:m_0123456789/b-laptop",
+      "expect": "ok"
+    },
+    {
+      "name": "mls-node",
+      "protection": {
+        "key_provider": "mls",
+        "mode": "e2ee"
+      },
+      "identity": "node:relay-weur-1",
+      "expect": "ok"
+    },
+    {
+      "name": "mls-user",
+      "protection": {
+        "key_provider": "mls",
+        "mode": "e2ee"
+      },
+      "identity": "user-42",
+      "expect": "e2ee_members_only"
+    },
+    {
+      "name": "mls-audit-probe",
+      "protection": {
+        "key_provider": "mls",
+        "mode": "e2ee"
+      },
+      "identity": "audit:probe-weur-1",
+      "expect": "e2ee_members_only"
+    },
+    {
+      "name": "mls-auditor-user-like",
+      "protection": {
+        "key_provider": "mls",
+        "mode": "e2ee"
+      },
+      "identity": "u-AAAAAAAAAAAAAAAAAAAAAA",
+      "expect": "e2ee_members_only"
+    },
+    {
+      "name": "customer-user",
+      "protection": {
+        "key_provider": "customer",
+        "mode": "e2ee"
+      },
+      "identity": "user-42",
+      "expect": "ok"
+    },
+    {
+      "name": "customer-audit-probe",
+      "protection": {
+        "key_provider": "customer",
+        "mode": "e2ee"
+      },
+      "identity": "audit:probe-weur-1",
+      "expect": "ok"
+    },
+    {
+      "name": "public-user",
+      "protection": {
+        "key_provider": null,
+        "mode": "public"
+      },
+      "identity": "user-42",
+      "expect": "ok"
+    }
+  ],
+  "context": {
+    "audience": "beam-media",
+    "deny": {
+      "identities": [],
+      "nonces": []
+    },
+    "keys": [
+      "test-k1",
+      "test-k2",
+      "beam-svc-1",
+      "mk-0123456789abcdefghijklmnop",
+      "room-listeners"
+    ],
+    "now": 1798761600,
+    "project": "mprj_test0000000000000000000000",
+    "session": "msn_test0000000000000000000000"
+  },
+  "description": "Token vectors. Keys: Ed25519 seeds (hex), public keys (base64url) and an optional max_role carried into the context. Each case runs against the default context, with the fields of its context replaced. Valid cases: verify returns claims equal to `claims`; when `mint` is true, minting `claims` with the key `signing_kid` returns `token` exactly; then each `authorize` entry (role, track source or null) returns `ok` or the error code. Invalid cases: verify returns the error code `expect`. Claims include the optional `kind` (S63: `human` or `bot`, absent = human, canonical place after `meta`) and the track source `music` (S64). admission: members-only admission of a verified identity in a session with `protection` (e2ee with key_provider mls admits member:* and node:* only) gives `ok` or `e2ee_members_only`. ingest_grant (section 9.4, S60): verify `token` against the context as an ingest grant (TokenVerifier.verifyIngestGrant / VerifyIngestGrant) for the ingest node `node_id` of a topology listing `stream_key_ids`, with a nonce memory of `nonces_max` (absent: 4,096) already holding `used_nonces`: the token steps (a stream_key:* identity needs a managed key, token_claims_invalid), then a managed (mk-*) key, role exactly publish, no tracks, exp - iat at most 60 s, identity stream_key:<id> naming a listed key, meta = node_id (else grant_invalid), and the nonce spent atomically (grant_used when remembered, rate_limited when the memory is full); `ok` returns the key id `stream_key_id`. When `mint` is present, the grant claims built from it (role publish, identity stream_key:<stream_key_id>, meta node_id, exp = iat + 30) and the context's audience, project and session, minted with the key `kid`, give `token` exactly. Every other verification (verify) refuses a valid stream_key:* token with token_grant_only (invalid case grant-as-bearer). ingest_grant_nonces: an ingest node's single-use memory of `max` nonces, each kept until its exp + 60 s; each step uses `nonce` (exp, now) and gets `ok` (recorded), `used` (still remembered) or `full` (every remembered nonce is live: refuse, never evict).",
+  "ingest_grant": [
+    {
+      "name": "core-grant",
+      "description": "A grant as Core mints it (30 s, managed key, meta = the ingest node): accepted for the stream key it names.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "mint": {
+        "kid": "mk-0123456789abcdefghijklmnop",
+        "stream_key_id": "msk_0123456789abcdefghijklmnop",
+        "node_id": "ingest-1",
+        "iat": 1798761595,
+        "nonce": "ig-grant-nonce-000000001"
+      },
+      "expect": "ok",
+      "stream_key_id": "msk_0123456789abcdefghijklmnop"
+    },
+    {
+      "name": "lifetime-60",
+      "description": "exp - iat = 60 s, the longest lifetime a node accepts.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTY1NSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.uVP2PO3gEh1oCS5k9X_VuclkLBOqQwErCu8CoyLu8sxKNRk940_QJ1kApOClzywOH9-nW_Ja2AZ0QmFNgTnUCg",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "ok",
+      "stream_key_id": "msk_0123456789abcdefghijklmnop"
+    },
+    {
+      "name": "lifetime-61",
+      "description": "exp - iat = 61 s: a valid token, not a grant.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTY1Niwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.0H5ODmfWGvsfQev_240EXNPFPXiP_wwnRzceOVsJmlLcLHfmFAwwEfV_0mCoZAlBTTQxRnIsneuV3c-6pz70Dw",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "customer-key",
+      "description": "The same claims signed by a customer key: stream_key:* identities need a managed key (token rule).",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJwdWJsaXNoIiwiaWRlbnRpdHkiOiJzdHJlYW1fa2V5Om1za18wMTIzNDU2Nzg5YWJjZGVmZ2hpamtsbW5vcCIsIm1ldGEiOiJpbmdlc3QtMSIsImlhdCI6MTc5ODc2MTU5NSwiZXhwIjoxNzk4NzYxNjI1LCJub25jZSI6ImlnLWdyYW50LW5vbmNlLTAwMDAwMDAwMSJ9._rkf7Hs_JsDkvCw3HvlC7d6DNxNHV3Ke9jUvH0cbXlHzH4S4qSc-XUBNGovxIGkZxSAKIVvOqJgTXrw3H4mXBA",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "role-admin",
+      "description": "A grant's role is exactly publish.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoiYWRtaW4iLCJpZGVudGl0eSI6InN0cmVhbV9rZXk6bXNrXzAxMjM0NTY3ODlhYmNkZWZnaGlqa2xtbm9wIiwibWV0YSI6ImluZ2VzdC0xIiwiaWF0IjoxNzk4NzYxNTk1LCJleHAiOjE3OTg3NjE2MjUsIm5vbmNlIjoiaWctZ3JhbnQtbm9uY2UtMDAwMDAwMDAxIn0.HtN8tNWc8BGFbgfeTS6RSCBLGrmJ3SOixzXdKpGBG700zURpaAuD1j9_hYucQwXrF-wQdfiLLM4AIjf_urcMBg",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "tracks",
+      "description": "A grant carries no tracks claim.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJ0cmFja3MiOlsiY2FtZXJhIl0sIm1ldGEiOiJpbmdlc3QtMSIsImlhdCI6MTc5ODc2MTU5NSwiZXhwIjoxNzk4NzYxNjI1LCJub25jZSI6ImlnLWdyYW50LW5vbmNlLTAwMDAwMDAwMSJ9.iKlXaKmo6ssrtpfaMgLV_nSFfPnVuSLhGd7bpgokjIgu6TYwXMHgwHi6_UrBvIv54gQdF28o7KPkbBWFTyyWAg",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "user-identity",
+      "description": "A managed-key publish token for a user is not a grant.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5IjoidXNlci00MiIsIm1ldGEiOiJpbmdlc3QtMSIsImlhdCI6MTc5ODc2MTU5NSwiZXhwIjoxNzk4NzYxNjI1LCJub25jZSI6ImlnLWdyYW50LW5vbmNlLTAwMDAwMDAwMSJ9.1ZhEs9ogX_dEAEvQKip0EjVG-CFRvkOOmyTPleMX7eJvN7CM2s7Ao-bFHB-87FYkBYkKkqyOulXBY6SGqTn8Ag",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "key-id-format",
+      "description": "stream_key: followed by something other than a msk_ id.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTpza18xIiwibWV0YSI6ImluZ2VzdC0xIiwiaWF0IjoxNzk4NzYxNTk1LCJleHAiOjE3OTg3NjE2MjUsIm5vbmNlIjoiaWctZ3JhbnQtbm9uY2UtMDAwMDAwMDAxIn0.gogCdUh0BAgxStcgEsGfj6lFuXZcaKPe7q3n2KK9J-IdtGNbd5RqGCNGpwR9hB5PrAPB_WWN1-69nOdMmpzSBA",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "key-not-in-topology",
+      "description": "The key was revoked: the topology no longer lists it.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "stream_key_ids": [
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "other-node",
+      "description": "A grant minted for another ingest node of the session (meta names it).",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-2",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "meta-missing",
+      "description": "A grant without meta binds no node.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzYxNjI1LCJpYXQiOjE3OTg3NjE1OTUsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJraWQiOiJtay0wMTIzNDU2Nzg5YWJjZGVmZ2hpamtsbW5vcCIsIm5vbmNlIjoiaWctZ3JhbnQtbm9uY2UtMDAwMDAwMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.YMhWJQ-nMcrHSVtqwxrT40KI6QJsw2eOMHqdQQseRmmFIfFZ_wO18w-dWytiWbF1NtHUVjLQsh4N79CtduyYAw",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "grant_invalid"
+    },
+    {
+      "name": "used",
+      "description": "This node spent the grant before: one use only.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [
+        "ig-grant-nonce-000000001"
+      ],
+      "expect": "grant_used"
+    },
+    {
+      "name": "memory-full",
+      "description": "The node's nonce memory (here 1) holds another live nonce: refused, nothing evicted.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [
+        "ig-grant-nonce-other0001"
+      ],
+      "nonces_max": 1,
+      "expect": "rate_limited"
+    },
+    {
+      "name": "expired",
+      "description": "now = exp + 60: the token check refuses it first.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "context": {
+        "now": 1798761685
+      },
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "token_expired"
+    },
+    {
+      "name": "other-session",
+      "description": "A grant for another session of the channel.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "context": {
+        "session": "msn_test1111111111111111111111"
+      },
+      "stream_key_ids": [
+        "msk_0123456789abcdefghijklmnop",
+        "msk_zyxwvutsrqponmlkjihgfedcba"
+      ],
+      "node_id": "ingest-1",
+      "used_nonces": [],
+      "expect": "token_session_mismatch"
+    }
+  ],
+  "ingest_grant_nonces": {
+    "max": 2,
+    "steps": [
+      {
+        "exp": 1798761630,
+        "expect": "ok",
+        "nonce": "ig-grant-nonce-00000000a",
+        "now": 1798761600
+      },
+      {
+        "exp": 1798761630,
+        "expect": "used",
+        "nonce": "ig-grant-nonce-00000000a",
+        "now": 1798761610
+      },
+      {
+        "exp": 1798761630,
+        "expect": "ok",
+        "nonce": "ig-grant-nonce-00000000b",
+        "now": 1798761610
+      },
+      {
+        "exp": 1798761630,
+        "expect": "full",
+        "nonce": "ig-grant-nonce-00000000c",
+        "now": 1798761610
+      },
+      {
+        "exp": 1798761630,
+        "expect": "used",
+        "nonce": "ig-grant-nonce-00000000a",
+        "now": 1798761689
+      },
+      {
+        "exp": 1798761720,
+        "expect": "ok",
+        "nonce": "ig-grant-nonce-00000000c",
+        "now": 1798761690
+      },
+      {
+        "exp": 1798761720,
+        "expect": "ok",
+        "nonce": "ig-grant-nonce-00000000d",
+        "now": 1798761690
+      }
+    ]
+  },
+  "invalid": [
+    {
+      "name": "no-prefix",
+      "description": "Not a token.",
+      "token": "eyJhbGciOiJFZERTQSJ9.e30.c2ln",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "future-version",
+      "description": "A later token version.",
+      "token": "bmt2.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "expect": "token_unsupported_version"
+    },
+    {
+      "name": "three-parts",
+      "description": "An extra dot-separated part.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA.x",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "padded-base64",
+      "description": "Base64url padding is refused.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9=.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "non-canonical-base64",
+      "description": "Signature text with non-zero trailing bits (decodes to the same bytes).",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAB",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "payload-not-json",
+      "description": "Payload is not JSON.",
+      "token": "bmt1.bm90IGpzb24.lOr-EZnpzCdWBRJYpvlEFQyLv0_HT0DgZYBwtFHosDbxAbelLv8ZAZ8OX5viW5MnJW9nuUehIlHL8w3uXI7HAQ",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "payload-array",
+      "description": "Payload is a JSON array.",
+      "token": "bmt1.WyJraWQiLCJ0ZXN0LWsxIl0.vCtafF-LXbe8roVgJYNOK1h1yVVjyd8TZJX7fBGLLl04NJl3x2SFhSeD6d87bepC9jqJIJeQujxFvLpnx7dhCA",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "signature-short",
+      "description": "Signature of 63 bytes.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sV",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "too-long",
+      "description": "Longer than 4096 characters.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "kid-missing",
+      "description": "No kid: refused before any key lookup.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsIm5vbmNlIjoibjBuY2Utc3Vic2NyaWJlLTAwMDEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.VRxED2NW-07BpfpKSD9SZ3xJ1CKDy1XUPIe_UcXGUVX-I8OJmH0fci7n6cLnhSl987UW92zaaBA-kdoVpYQGDg",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "kid-unknown",
+      "description": "Signed by a key the topology does not carry.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rOSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.DjhQE24FvNLSI_4rYrA4FZqj1Ckrv82wV0DsYRnLQ_egAnClK2cKqACzWlgM0O65YrO5odtjt0_PfuXTAdBsBQ",
+      "expect": "token_key_unknown"
+    },
+    {
+      "name": "kid-unknown-and-expired",
+      "description": "Key lookup comes before time checks.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rOSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.DjhQE24FvNLSI_4rYrA4FZqj1Ckrv82wV0DsYRnLQ_egAnClK2cKqACzWlgM0O65YrO5odtjt0_PfuXTAdBsBQ",
+      "context": {
+        "now": 1798768500
+      },
+      "expect": "token_key_unknown"
+    },
+    {
+      "name": "payload-tampered",
+      "description": "identity changed after signing.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDMiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "expect": "token_signature_invalid"
+    },
+    {
+      "name": "signature-tampered",
+      "description": "One signature bit flipped.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QeSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "expect": "token_signature_invalid"
+    },
+    {
+      "name": "signed-by-other-key",
+      "description": "kid test-k1 but signed with test-k2.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.lGJucgDzuSF4PCL9oIx4O6O7dKpjRWo8b5KVPlv5SYYKf4UKI56caY4w39g2PuxFFzcZAV4dMCSnQxcjqVYNAw",
+      "expect": "token_signature_invalid"
+    },
+    {
+      "name": "unknown-claim",
+      "description": "Claims outside the list are refused.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2NvcGUiOiJhbGwiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.lD7rR-iPLlEuZXENJbPmSbjowE5Q46rGnCnw37uVQ83nzlwYjM63YXmn-qsUxtTIA2PHTxcgJazOC9OPcnpXAg",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "role-unknown",
+      "description": "role owner.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoib3duZXIiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.b-pOMjdLfhOZ_dJjsYeCr5iu53Vr34t69AChpWw9FU1bSE_CV7Lp9lfue_oqr6BavL8CmiRzhzpG_rmsaL66Dw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "tracks-on-subscribe",
+      "description": "A subscribe token cannot list tracks.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInRyYWNrcyI6WyJjYW1lcmEiXX0.4xinXIi33ECZb-Zvy-HPXTgjSUHdwP_m2oeviZsaNg9WdZEY-jqgORntu0p8sM2hsP5LDOoRH1iTLkh15sKkAg",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "tracks-duplicate",
+      "description": "Duplicate track source.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJ0cmFja3MiOlsiY2FtZXJhIiwiY2FtZXJhIl19.YaYMktGWoJ7gJUK7gUyIW6Ikih_R2m0xvoj61TrAM8qHmBbBn9fAg9sxxWjO2XNKrK2LTGo9Ry5Fko6qovzSCA",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "lifetime-too-long",
+      "description": "exp - iat above 86400 s.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4ODQ3NzAxLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.xn9eFTOaXDYwIfHAup7MdNbhNCUlx_bcKKfxkFXLKQF2qfVRFQA0RHnj5Jqbqek56AbojExLDn4bM0z5_HMJDw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "exp-before-iat",
+      "description": "exp not after iat.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzYxMzAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.4MAAE2idlCP1m6JUoBgS0o_hnQd9fuDvOgxEhYrIkvTPAxqCpv_XnYCRL8fp1gi05LMjE-hBEeRK3Js4E8W4Aw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "nbf-after-exp",
+      "description": "nbf not before exp.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJuYmYiOjE3OTg3NjQ5MDAsIm5vbmNlIjoibjBuY2Utc3Vic2NyaWJlLTAwMDEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.EHsJRuhszaErBCBYycVMVJmNo8n-WRDBh0iVYTPl8DrqPtpCU5FLMBi-ZwgU1n0G7vUkDrFpWSvbZccV9g8jDw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "iat-string",
+      "description": "iat must be a number.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOiIxNzk4NzYxMzAwIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwia2lkIjoidGVzdC1rMSIsIm5vbmNlIjoibjBuY2Utc3Vic2NyaWJlLTAwMDEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.CO4g8QwT9zYzfvqR9tDuvoHfSx37qUZANToeLqXS5nQZOvESo_FivUu9c54afcoTWM4i3Lp_btDdNj9eAS-jAw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "iat-fraction",
+      "description": "iat must be an integer.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAuNSwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwia2lkIjoidGVzdC1rMSIsIm5vbmNlIjoibjBuY2Utc3Vic2NyaWJlLTAwMDEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.oSAS48kyO8FqjXagD_st1FQN3HGRun7Dt_yWN0z65ykwtd6NbBhmaw-NL2sM3J_d7UX3IDZ9F1hMk8uBTgh7BA",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "nonce-short",
+      "description": "nonce of 15 characters.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6ImFiY2RlZmdoaWprbG1ubyIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9sZSI6InN1YnNjcmliZSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.DUpSJrFD8Aaj0Hny5ZfJ1WqzebieRNPPYAdI5bf4KWZqTaWYVL8xFTWMDFqWoMDYKpt4KxusQlqL56e0uM4eDw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "identity-space",
+      "description": "identity is printable ASCII without spaces.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlciA0MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.Aw71OVMH_mynfwaKVorLzUFGV22O6dK9vT50flTDhprC2Fzisu55zddXvtlYdtyIyuo8wko15IDRiB81m1mwCg",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "name-control",
+      "description": "name with a newline.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJuYW1lIjoidHdvXG5saW5lcyIsIm5vbmNlIjoibjBuY2Utc3Vic2NyaWJlLTAwMDEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.9pFSj48sTo-ZYN6uU8OJaRoE1nSfBqWXaYkBPKdN-kD3KDAO30qoG3ZJv1Vvl3lpq-dISKItgxtP4KD39PlKBA",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "name-line-separator",
+      "description": "name with U+2028.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJuYW1lIjoiYVx1MjAyOGIiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.k2I2zn2u83xWuUYfFQ2b7My3i5__DGU56URmGhP_sLcmQ9VtaP3QkITcPBKty8l-NwbhxmYq2YfL9D76w8sbDQ",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "name-too-long",
+      "description": "name of 65 code points.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJuYW1lIjoiw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqSIsIm5vbmNlIjoibjBuY2Utc3Vic2NyaWJlLTAwMDEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.-R2P7ftlCsKQy83ag4oB4GPoymAz22uUmga3epUYHCV0zhLGEL5oCwuXZNTQSK1gQSLO5JkUMjM-85zJMz5qCA",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "kind-unknown",
+      "description": "S63: kind is human or bot.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJraW5kIjoiYWdlbnQiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.csdBmjyyd7WokhqB5nyDBjT6GPzJic-j3Egya-pJC6VXlp7YiFCSj7Bbp9JLGLXNoCpDqidNAnKFqZ8BaX5EDA",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "kind-not-string",
+      "description": "S63: kind is a string.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJraW5kIjp0cnVlLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.DuxuPGbBYtHNnEDpGcSrwDeHECnFYC4e4d3wD8jso_hjL7IMAH9HvMjn_xBBvLaNvjlIuh3V9kqItwQanc4gDQ",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "kind-wrong-case",
+      "description": "S63: kind values are lowercase.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJraW5kIjoiQm90Iiwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9sZSI6InN1YnNjcmliZSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.i4bpfBG05PYxXwdiceHFPWjHk8i0BxyuFBINqoHmYq5MSznaxOxw8IZSuZXxlIcucWVbviG8ZUKO5yVYDG5pBQ",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "tracks-music-on-subscribe",
+      "description": "S64: music is a publish source like the others; a subscribe token lists no tracks.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInRyYWNrcyI6WyJtdXNpYyJdfQ.j18KfK609HGGPJKVhjxAtN09II8oioojhxDwcfcCFjRMJ00EsVJPC11lxIqP7S4URmw3VxQTzFwMBttJLzxRDw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "region-unknown",
+      "description": "region outside the broad regions.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyZWdpb24iOiJtYXJzIiwicm9sZSI6InN1YnNjcmliZSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.LmNL_QprfdrdILZKUGiMy6ZnC9Tc-oyaEI53e4bBzfuviDpvyPZuAiLWfPtPBJD0hBUGrr0weYJjJGgOX9tGCQ",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "duplicate-claim",
+      "description": "identity written twice: parsers would keep different values, so duplicates are malformed.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpZGVudGl0eSI6InVzZXItNDMiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.B6RF-SqVMT2-p0N4CphAP4tasL2R6iz8hue-fdZLZ4yrQDgeJtdevcHaGWIN2LQ26fsitS-3_fTaSMBBxlZNAA",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "duplicate-claim-lone-surrogates",
+      "description": "Two keys with different lone surrogates: both decode to U+FFFD, so the payload repeats a key.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSIsIlx1ZDgwMHgiOjEsIlx1ZGJmZngiOjJ9.RNyDSjHB1kw9G5NL2W2djkkUWYFWfn9Uv9oRMhwGdZRDVrJMngYqNYBm2L4KuAt4CNmuKGSu1kDhYlUJz0pqCA",
+      "expect": "token_malformed"
+    },
+    {
+      "name": "nbf-before-iat",
+      "description": "nbf earlier than iat would stretch the usable lifetime past 24 h.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6InRlc3QtazEiLCJuYmYiOjAsIm5vbmNlIjoibjBuY2Utc3Vic2NyaWJlLTAwMDEiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0.8PjJYPNfxt2WHNkX3NBbaKJPSzwLEOdLgJgdJ1tOK8-_qcL-9w0c4DnBfgu4t4O17HScq1dIYX0xPqha2qyqCw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "iat-in-future",
+      "description": "iat 120 s ahead without nbf: not yet valid (now + 60 < iat).",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjE3MjAsImV4cCI6MTc5ODc2NTIwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.L2Gmb-e5rRtyvs2YNDLFcQOw_KAC1tnoE_wEIzpkZrW9NXgmVywWNLUmWiAPjRcRgSXy-22KvPmrUSlgNRqUCg",
+      "expect": "token_not_yet_valid"
+    },
+    {
+      "name": "node-identity-customer-key",
+      "description": "node:* identities need a beam-svc-* key.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5Ijoibm9kZTpyZWxheS13ZXVyLTEiLCJraWQiOiJ0ZXN0LWsxIiwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9sZSI6InN1YnNjcmliZSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.hHIQ4HysrFN7K3GHp9wKukOTS-GiO9rasNLOk3l_rsXONC3H8dpRSQNuLa9Kgw1bivUVlAq0jLdCpOUDskM5BA",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "audit-identity-customer-key",
+      "description": "audit:* identities need a beam-svc-* key.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoiYXVkaXQ6cHJvYmUtMSIsImtpZCI6InRlc3QtazEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.c7lGd3xWQ_YpTLvNARb9SKmoACglFa1qqYKMyOjRM4G5yl8nWKcf6UjHQHEH6qRdeATC0SsBbP4-ChjWB-EBAQ",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "service-key-user-identity",
+      "description": "beam-svc-* keys sign node:* and audit:* identities only.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6ImJlYW0tc3ZjLTEiLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9.eQ7HSUXbSAvuav3RtnKVQkvBjPcTBfiH2mH6mknjZdkDwPHysAqCCTPGNa2OuM_v36gJylk5iVezQaBS--jcDg",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "member-identity-customer-key",
+      "description": "member:* identities need a managed mk-* key.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoibWVtYmVyOmFnZW50LTdmM2EiLCJraWQiOiJ0ZXN0LWsxIiwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9sZSI6InN1YnNjcmliZSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.UrGyRJjM7NRX7nD8Yzz1H1IrgKtz43kpFe3IcCPmjAIUrcp17i1aYR-TtCZsnODEiClJSCm4hqs6y7ZGh4LqAQ",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "managed-kid-format",
+      "description": "mk-* key ids are mk- and 26 [0-9a-z].",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5IjoidXNlci00MiIsImtpZCI6Im1rLXNob3J0Iiwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9sZSI6InN1YnNjcmliZSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.xrzw-p2I4Bhojnkhe9mVflWKXQ_zvt20DVrkDrhur8rCtK7K6LhciKY0RFoQgFzFZALXlpSC-40U6qqairCMDA",
+      "context": {
+        "keys": [
+          "test-k1",
+          "mk-short"
+        ]
+      },
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "above-key-max-role",
+      "description": "A publish token signed by a key whose max_role is subscribe.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoicm9vbS1saXN0ZW5lcnMiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5IjoidXNlci00MiIsImlhdCI6MTc5ODc2MTMwMCwiZXhwIjoxNzk4NzY0OTAwLCJub25jZSI6Im4wbmNlLWxpc3RlbmVyLTAwMDA3In0.5C-t4OSaOSvSyz5oVg1h4N2FLQB5PMmAAroO2rtgbflYxXPtbZi1xjQzQi4t5IEcabslDLgmsYbwbzFULqaSDw",
+      "expect": "token_role_forbidden"
+    },
+    {
+      "name": "audience-mismatch",
+      "description": "Token for another audience.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhLXN0YWdpbmciLCJraWQiOiJ0ZXN0LWsxIiwicHJvamVjdCI6Im1wcmpfdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJzZXNzaW9uIjoibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9sZSI6InN1YnNjcmliZSIsImlkZW50aXR5IjoidXNlci00MiIsImlhdCI6MTc5ODc2MTMwMCwiZXhwIjoxNzk4NzY0OTAwLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIn0.GUoZuK5o6V0KzYqcoGQ72FXb8bDdQycYOlfOW9SLWuTQJ7YEhzSle-ZKVaJOKwagYMG9KqExyORjFmloq713AQ",
+      "expect": "token_audience_mismatch"
+    },
+    {
+      "name": "project-mismatch",
+      "description": "Token for another project.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX290aGVyMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QcmpDncGrryOD-GrwzF-a-e0VyRvqGCGE5Z96rPwMJLY3_7YKzWEWj9oKybSPDH734wDgcFO4Or5nhDkkIdOBQ",
+      "expect": "token_project_mismatch"
+    },
+    {
+      "name": "session-mismatch-before-expiry",
+      "description": "Wrong session and expired: the session check comes first.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl9vdGhlcjAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.XhjQFl38Aou61jcYC_mS1Ps8fkjwa2XF9RlNSV1v71tZJbCpdku5kTHzo9PsznO4YL_F9A8sRpLvX5CywSCOAw",
+      "context": {
+        "now": 1798768500
+      },
+      "expect": "token_session_mismatch"
+    },
+    {
+      "name": "not-yet-valid",
+      "description": "nbf 61 s in the future.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsIm5iZiI6MTc5ODc2MTY2MSwiZXhwIjoxNzk4NzY0OTAwLCJub25jZSI6Im4wbmNlLXN1YnNjcmliZS0wMDAxIn0.RhD99YDgxAoV2cTAT0zR0xfcLBjFJ3noo2PII4Cx5rPGdkSM1I0rl1P5sfJx4NQrHfu7r2Apjv4xKgetk3eyDA",
+      "expect": "token_not_yet_valid"
+    },
+    {
+      "name": "expired",
+      "description": "now is exactly exp + 60.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "context": {
+        "now": 1798764960
+      },
+      "expect": "token_expired"
+    },
+    {
+      "name": "nonce-denied",
+      "description": "The nonce is on the deny list.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "context": {
+        "deny": {
+          "identities": [],
+          "nonces": [
+            {
+              "exp": 1798764900,
+              "nonce": "n0nce-subscribe-0001"
+            }
+          ]
+        }
+      },
+      "expect": "token_revoked"
+    },
+    {
+      "name": "identity-denied",
+      "description": "The identity is denied until after now.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "context": {
+        "deny": {
+          "identities": [
+            {
+              "identity": "user-42",
+              "until": 1798761601
+            }
+          ],
+          "nonces": []
+        }
+      },
+      "expect": "token_revoked"
+    },
+    {
+      "name": "stream-key-identity-customer-key",
+      "description": "stream_key:* identities (ingest grants) need a managed mk-* key.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwiZXhwIjoxNzk4NzY0OTAwLCJpYXQiOjE3OTg3NjEzMDAsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJraWQiOiJ0ZXN0LWsxIiwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwicm9sZSI6InN1YnNjcmliZSIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifQ.I3wfHj-3l9NJ4XBl5FxHGYqnzk2ZW2IEL-q6neYl2oAOHix-XjKGNw565rd8JFmBFbq0_rv1vCdDonodO5kqBw",
+      "expect": "token_claims_invalid"
+    },
+    {
+      "name": "grant-as-bearer",
+      "description": "An ingest grant presented as an ordinary token (Bearer, directory, WHEP, HLS, beacons, content keys): only the ingest WHIP grant check accepts it.",
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5Ijoic3RyZWFtX2tleTptc2tfMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJtZXRhIjoiaW5nZXN0LTEiLCJpYXQiOjE3OTg3NjE1OTUsImV4cCI6MTc5ODc2MTYyNSwibm9uY2UiOiJpZy1ncmFudC1ub25jZS0wMDAwMDAwMDEifQ.QjY59fC4wndE6bNBZxUWTFTOFPH6cUXO87tBlINHPo5c-QCHHIgsOV-ka07e-RpbvhoTBjySs1kwj1qORbvmDg",
+      "expect": "token_grant_only"
+    }
+  ],
+  "keys": [
+    {
+      "kid": "test-k1",
+      "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A",
+      "seed": "475243225086ac52dd0ddbf750ef20c5b72f399c82bad6d6bb83dde0fc9de43e"
+    },
+    {
+      "kid": "test-k2",
+      "public_key": "ruAmI-pc5Eu8vjZlahcgFlM7nqz5LJIuNtYlz5VnRJk",
+      "seed": "04a214cb98d2b90e1677c89ab592a200889a343397c582feec115c0b0c7c5a9b"
+    },
+    {
+      "kid": "beam-svc-1",
+      "public_key": "StZypS2Q8j61hx_TizYHe4Xj5MaFoTcWBPY9xz4QheA",
+      "seed": "9948707172f4b47153f302d7d408aa47eddebfdcd37792495593278eabd219ae"
+    },
+    {
+      "kid": "mk-0123456789abcdefghijklmnop",
+      "public_key": "cITuq2TfWkpylxdwmqUllwaqshRVxdS4pWvCHq1JnQ0",
+      "seed": "a29b133e2c8d2bb73319598da10b1c29ac4ff9c84e9afa7a9e1ac5ad4ee966d4"
+    },
+    {
+      "kid": "mk-short",
+      "public_key": "cITuq2TfWkpylxdwmqUllwaqshRVxdS4pWvCHq1JnQ0",
+      "seed": "a29b133e2c8d2bb73319598da10b1c29ac4ff9c84e9afa7a9e1ac5ad4ee966d4"
+    },
+    {
+      "kid": "room-listeners",
+      "max_role": "subscribe",
+      "public_key": "A0chiYNYVXJHc5f1W6HcPy1IWQtnwPjSFzzXO019hB0",
+      "seed": "1d7a7b26e489e670a8416aad040283a7cad07d93eee1d0ca2eeab2d0a98f0bd7"
+    }
+  ],
+  "schema": "beam-media-token/v1",
+  "valid": [
+    {
+      "name": "subscribe-minimal",
+      "description": "Only the required claims.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "user-42",
+        "kid": "test-k1",
+        "nonce": "n0nce-subscribe-0001",
+        "project": "mprj_test0000000000000000000000",
+        "role": "subscribe",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        },
+        {
+          "role": "publish",
+          "track": null,
+          "expect": "token_role_forbidden"
+        },
+        {
+          "role": "publish",
+          "track": "microphone",
+          "expect": "token_role_forbidden"
+        }
+      ]
+    },
+    {
+      "name": "publish-all-optional",
+      "description": "Every optional claim; name and meta need JSON escaping of quotes and non-ASCII text, and stay unescaped for <, > and &.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "speaker:7",
+        "kid": "test-k1",
+        "meta": "{\"seat\":3,\"badge\":\"<mod> & \\\"co\\\"\"}",
+        "name": "Zoë « host » 🎙",
+        "nbf": 1798761360,
+        "nonce": "n0nce-publish-00002",
+        "project": "mprj_test0000000000000000000000",
+        "region": "weur",
+        "role": "publish",
+        "session": "msn_test0000000000000000000000",
+        "tracks": [
+          "microphone",
+          "camera"
+        ]
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJwdWJsaXNoIiwiaWRlbnRpdHkiOiJzcGVha2VyOjciLCJuYW1lIjoiWm_DqyDCqyBob3N0IMK7IPCfjpkiLCJ0cmFja3MiOlsibWljcm9waG9uZSIsImNhbWVyYSJdLCJyZWdpb24iOiJ3ZXVyIiwibWV0YSI6IntcInNlYXRcIjozLFwiYmFkZ2VcIjpcIjxtb2Q-ICYgXFxcImNvXFxcIlwifSIsImlhdCI6MTc5ODc2MTMwMCwibmJmIjoxNzk4NzYxMzYwLCJleHAiOjE3OTg3NjQ5MDAsIm5vbmNlIjoibjBuY2UtcHVibGlzaC0wMDAwMiJ9.lYkUdxi6Sn2ZEYVM_cIMNRkHdBAzg1-CpqR3Gxff-CF6IhOkkbf91d0UmBT-LMy6AhpitDbbVQeNXWTZ2hW6AQ",
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        },
+        {
+          "role": "publish",
+          "track": "camera",
+          "expect": "ok"
+        },
+        {
+          "role": "publish",
+          "track": "screen",
+          "expect": "token_track_forbidden"
+        },
+        {
+          "role": "admin",
+          "track": null,
+          "expect": "token_role_forbidden"
+        },
+        {
+          "role": "publish",
+          "track": "music",
+          "expect": "token_track_forbidden"
+        }
+      ]
+    },
+    {
+      "name": "admin-second-key",
+      "description": "Signed with the second key of the topology.",
+      "signing_kid": "test-k2",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "moderator@example.com",
+        "kid": "test-k2",
+        "nonce": "n0nce-admin-0000003",
+        "project": "mprj_test0000000000000000000000",
+        "role": "admin",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMiIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJhZG1pbiIsImlkZW50aXR5IjoibW9kZXJhdG9yQGV4YW1wbGUuY29tIiwiaWF0IjoxNzk4NzYxMzAwLCJleHAiOjE3OTg3NjQ5MDAsIm5vbmNlIjoibjBuY2UtYWRtaW4tMDAwMDAwMyJ9.u6PHlxzdvt7ntGhZZKNRoTMV5CAlE2ucotiEZ-o0VA5xXQXXCaHOayEqlMGkHBdhn0rMuUWO82t47-31sRDwCg",
+      "authorize": [
+        {
+          "role": "admin",
+          "track": null,
+          "expect": "ok"
+        },
+        {
+          "role": "publish",
+          "track": "custom",
+          "expect": "ok"
+        },
+        {
+          "role": "publish",
+          "track": "hologram",
+          "expect": "token_track_forbidden"
+        },
+        {
+          "role": "publish",
+          "track": "music",
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "service-token",
+      "description": "A Core service token: beam-svc-* key, node:* identity.",
+      "signing_kid": "beam-svc-1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "node:relay-enam-1",
+        "kid": "beam-svc-1",
+        "nonce": "svc-relay-enam-1-0000000000",
+        "project": "mprj_test0000000000000000000000",
+        "role": "subscribe",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoiYmVhbS1zdmMtMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6Im5vZGU6cmVsYXktZW5hbS0xIiwiaWF0IjoxNzk4NzYxMzAwLCJleHAiOjE3OTg3NjQ5MDAsIm5vbmNlIjoic3ZjLXJlbGF5LWVuYW0tMS0wMDAwMDAwMDAwIn0.wcxiqXacrnQ75zNuf-mb-cZVEq75W682RIccbdU7DTioVxkO77FtKjqIhvgWu0dGcVSakARp47iPaoHzOIjODg",
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "member-token",
+      "description": "A Core-issued room member token: managed key mk-*, member:* identity.",
+      "signing_kid": "mk-0123456789abcdefghijklmnop",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "member:agent-7f3a",
+        "kid": "mk-0123456789abcdefghijklmnop",
+        "nonce": "n0nce-member-000005",
+        "project": "mprj_test0000000000000000000000",
+        "role": "publish",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoibWstMDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3AiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoicHVibGlzaCIsImlkZW50aXR5IjoibWVtYmVyOmFnZW50LTdmM2EiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1tZW1iZXItMDAwMDA1In0.qgyYbQCeln5dw-6Gz2Ssr05bwrxEoMcnddz5fZRNS7edM0FjSDW48JB8znf188pBQYcCH-YRMe3kIYHAj1xdAw",
+      "authorize": [
+        {
+          "role": "publish",
+          "track": "screen",
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "key-max-role",
+      "description": "A subscribe token signed by a key capped at subscribe.",
+      "signing_kid": "room-listeners",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "user-42",
+        "kid": "room-listeners",
+        "nonce": "n0nce-listener-00006",
+        "project": "mprj_test0000000000000000000000",
+        "role": "subscribe",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoicm9vbS1saXN0ZW5lcnMiLCJwcm9qZWN0IjoibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInNlc3Npb24iOiJtc25fdGVzdDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJyb2xlIjoic3Vic2NyaWJlIiwiaWRlbnRpdHkiOiJ1c2VyLTQyIiwiaWF0IjoxNzk4NzYxMzAwLCJleHAiOjE3OTg3NjQ5MDAsIm5vbmNlIjoibjBuY2UtbGlzdGVuZXItMDAwMDYifQ.IEXiurEOF9qtCfHvNZ9KSJZfWtZZ_zaaKsy9Lw3pdRNrTrx4u0MHvw6fWw1wsL4YcOKUiTKHHQpZ7W2Ll3a7BQ",
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "verify-only-loose-json",
+      "description": "Claims in another order with spaces, exp written 1798764900.0 and iat with an exponent: verifiers read the signed bytes, not a canonical form.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "user-42",
+        "kid": "test-k1",
+        "nonce": "n0nce-loose-0000004",
+        "project": "mprj_test0000000000000000000000",
+        "role": "subscribe",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": false,
+      "token": "bmt1.eyAibm9uY2UiOiAibjBuY2UtbG9vc2UtMDAwMDAwNCIsICJleHAiOiAxNzk4NzY0OTAwLjAsICJpYXQiOiAxNzk4NzYxMzAwZTAsICJpZGVudGl0eSI6ICJ1c2VyLTQyIiwgInJvbGUiOiAic3Vic2NyaWJlIiwgInNlc3Npb24iOiAibXNuX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwgInByb2plY3QiOiAibXByal90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsICJraWQiOiAidGVzdC1rMSIsICJhdWQiOiAiYmVhbS1tZWRpYSIgfQ.zLi9c_qvh__d6A7J77WqxQBJwhacNqGCzJ5BMFJixPpQxdA_WkdiImy2qSJI1LvTar52DGNsRjl_b4acKho9AQ",
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "expired-within-skew",
+      "description": "now is 59 s past exp: still valid within the 60 s skew.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "user-42",
+        "kid": "test-k1",
+        "nonce": "n0nce-subscribe-0001",
+        "project": "mprj_test0000000000000000000000",
+        "role": "subscribe",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "context": {
+        "now": 1798764959
+      },
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "not-before-within-skew",
+      "description": "nbf is 60 s in the future: valid within the skew.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "speaker:7",
+        "kid": "test-k1",
+        "meta": "{\"seat\":3,\"badge\":\"<mod> & \\\"co\\\"\"}",
+        "name": "Zoë « host » 🎙",
+        "nbf": 1798761360,
+        "nonce": "n0nce-publish-00002",
+        "project": "mprj_test0000000000000000000000",
+        "region": "weur",
+        "role": "publish",
+        "session": "msn_test0000000000000000000000",
+        "tracks": [
+          "microphone",
+          "camera"
+        ]
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJwdWJsaXNoIiwiaWRlbnRpdHkiOiJzcGVha2VyOjciLCJuYW1lIjoiWm_DqyDCqyBob3N0IMK7IPCfjpkiLCJ0cmFja3MiOlsibWljcm9waG9uZSIsImNhbWVyYSJdLCJyZWdpb24iOiJ3ZXVyIiwibWV0YSI6IntcInNlYXRcIjozLFwiYmFkZ2VcIjpcIjxtb2Q-ICYgXFxcImNvXFxcIlwifSIsImlhdCI6MTc5ODc2MTMwMCwibmJmIjoxNzk4NzYxMzYwLCJleHAiOjE3OTg3NjQ5MDAsIm5vbmNlIjoibjBuY2UtcHVibGlzaC0wMDAwMiJ9.lYkUdxi6Sn2ZEYVM_cIMNRkHdBAzg1-CpqR3Gxff-CF6IhOkkbf91d0UmBT-LMy6AhpitDbbVQeNXWTZ2hW6AQ",
+      "context": {
+        "now": 1798761300
+      },
+      "authorize": [
+        {
+          "role": "publish",
+          "track": "microphone",
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "bot-music",
+      "description": "S63, S64: kind bot with region and meta, so the canonical order region, meta, kind, iat is pinned; the music source in tracks.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "bot-lobby-dj",
+        "kid": "test-k1",
+        "kind": "bot",
+        "meta": "{\"room\":\"lobby\"}",
+        "name": "Lobby DJ",
+        "nonce": "n0nce-bot-music-0008",
+        "project": "mprj_test0000000000000000000000",
+        "region": "weur",
+        "role": "publish",
+        "session": "msn_test0000000000000000000000",
+        "tracks": [
+          "microphone",
+          "music"
+        ]
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJwdWJsaXNoIiwiaWRlbnRpdHkiOiJib3QtbG9iYnktZGoiLCJuYW1lIjoiTG9iYnkgREoiLCJ0cmFja3MiOlsibWljcm9waG9uZSIsIm11c2ljIl0sInJlZ2lvbiI6IndldXIiLCJtZXRhIjoie1wicm9vbVwiOlwibG9iYnlcIn0iLCJraW5kIjoiYm90IiwiaWF0IjoxNzk4NzYxMzAwLCJleHAiOjE3OTg3NjQ5MDAsIm5vbmNlIjoibjBuY2UtYm90LW11c2ljLTAwMDgifQ.dYHNK-3N4izh1Bc933XqSILOVdsQ0tjDbHesCaHnEEUd-_hfu1UwPbHoex97iYsbwWwqVgLx_2AplMyq4Ow5DQ",
+      "authorize": [
+        {
+          "role": "publish",
+          "track": "music",
+          "expect": "ok"
+        },
+        {
+          "role": "publish",
+          "track": "microphone",
+          "expect": "ok"
+        },
+        {
+          "role": "publish",
+          "track": "camera",
+          "expect": "token_track_forbidden"
+        }
+      ]
+    },
+    {
+      "name": "kind-human-explicit",
+      "description": "S63: kind human written explicitly; the same participant kind as a token without kind.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "user-42",
+        "kid": "test-k1",
+        "kind": "human",
+        "nonce": "n0nce-human-explicit-9",
+        "project": "mprj_test0000000000000000000000",
+        "role": "subscribe",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJraW5kIjoiaHVtYW4iLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1odW1hbi1leHBsaWNpdC05In0.Yu7F7w2BzReG7fIO_olM_3hMsirxVogn6JgrEK5gJI0jN-ND1e76uMexJlB1DmoA_n0_DqEAkHqapQizvJ_wCw",
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "identity-deny-elapsed",
+      "description": "The identity was denied until now: from now on it is accepted again.",
+      "signing_kid": "test-k1",
+      "claims": {
+        "aud": "beam-media",
+        "exp": 1798764900,
+        "iat": 1798761300,
+        "identity": "user-42",
+        "kid": "test-k1",
+        "nonce": "n0nce-subscribe-0001",
+        "project": "mprj_test0000000000000000000000",
+        "role": "subscribe",
+        "session": "msn_test0000000000000000000000"
+      },
+      "mint": true,
+      "token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoidGVzdC1rMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6InVzZXItNDIiLCJpYXQiOjE3OTg3NjEzMDAsImV4cCI6MTc5ODc2NDkwMCwibm9uY2UiOiJuMG5jZS1zdWJzY3JpYmUtMDAwMSJ9.QOSDN7bbVSM91iYHF4GLM3R4ZuRq-H4AQQYhrePPtzcuCTPT-VSR4XJXfv77pdvwpmTbYqT1BS6opc3LL6sVAA",
+      "context": {
+        "deny": {
+          "identities": [
+            {
+              "identity": "user-42",
+              "until": 1798761600
+            }
+          ],
+          "nonces": []
+        }
+      },
+      "authorize": [
+        {
+          "role": "subscribe",
+          "track": null,
+          "expect": "ok"
+        }
+      ]
+    }
+  ]
+}

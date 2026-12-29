@@ -76,6 +76,7 @@ func (u *upstream) httpClient() *http.Client {
 	config := &tls.Config{MinVersion: tls.VersionTLS12}
 	if u.parent.pin != "" {
 		pin := strings.ToLower(u.parent.pin)
+
 		config.ServerName = workertls.ServerName(pin)
 		config.InsecureSkipVerify = true
 		config.VerifyPeerCertificate = func(raw [][]byte, _ [][]*x509.Certificate) error {
@@ -303,6 +304,7 @@ func (u *upstream) handleEvent(data []byte) {
 			}
 		}
 	case "track_state":
+
 		var value mediacontracts.TrackStateEvent
 		if json.Unmarshal(data, &value) == nil && value.Validate() == nil {
 			session.SetTrackState(value.TrackID, value.State, value.GraceUntilMS)
@@ -365,6 +367,7 @@ func (u *upstream) welcome() {
 	})
 	if first {
 		close(u.welcomed)
+
 		if u.isActive() {
 			u.reconcile()
 		}
@@ -618,6 +621,7 @@ func (u *upstream) subscribe(layer wantedLayer, mid string) error {
 		u.bindings[mid] = value
 		u.bound[layer.trackID+"/"+layer.rid] = mid
 	})
+
 	var rid any
 	if layer.rid != "" {
 		rid = layer.rid
@@ -685,6 +689,7 @@ func (u *upstream) onTrack(remote *webrtc.TrackRemote, receiver *webrtc.RTPRecei
 	rid := remote.RID()
 	go func() {
 		defer u.guard("upstream rtcp")
+
 		buffer := make([]byte, 1500)
 		for {
 			var err error
@@ -707,6 +712,7 @@ func (u *upstream) onTrack(remote *webrtc.TrackRemote, receiver *webrtc.RTPRecei
 			return
 		}
 		if u.usage.Received(&stream, packet, attributes) {
+
 			continue
 		}
 		var value *binding

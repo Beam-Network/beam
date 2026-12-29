@@ -17,7 +17,8 @@ const (
 	UsageReportSchema     = "beam-media-usage/v1"
 	UsageReportV2Schema   = "beam-media-usage/v2"
 	SegmentManifestSchema = "beam-segment-manifest/v1"
-	RecordIndexSchema     = "beam-media-record-index/v1"
+
+	RecordIndexSchema = "beam-media-record-index/v1"
 )
 
 var ErrEnvelope = errors.New("mediacontracts: invalid signed envelope")
@@ -266,6 +267,7 @@ var (
 )
 
 func webhookKey(secret string) ([]byte, error) {
+
 	if !strings.HasPrefix(secret, WebhookSecretPrefix) || strings.ContainsAny(secret, "\r\n") {
 		return nil, ErrWebhookSecret
 	}
@@ -430,6 +432,7 @@ func VerifyPlaybackCredential(value string, secret []byte, sessionID string, now
 		!tokenNoncePattern.MatchString(credential.Nonce) {
 		return PlaybackCredential{}, ErrCredentialMalformed
 	}
+
 	if canonical, err := MarshalWire(credential); err != nil || string(canonical) != string(payload) {
 		return PlaybackCredential{}, ErrCredentialMalformed
 	}

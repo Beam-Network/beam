@@ -1,0 +1,224 @@
+{
+  "schema": "room.media",
+  "message": "room_workload_offer",
+  "description": "A source-ladder transcoder (S52): copies the publisher's H.264 video as rendition source and converts the audio to AAC on the CPU; any transcode Worker takes it, no NVENC.",
+  "payload": {
+    "type": "room_workload_offer",
+    "schema_version": "room-workload/v1",
+    "kind": "room.media",
+    "workload_id": "mwl_transcode-1",
+    "room_id": "mprj_test0000000000000000000000",
+    "channel_id": "msn_test0000000000000000000000",
+    "source_member_id": "media:mprj_test0000000000000000000000",
+    "destination_snapshot": {
+      "snapshot_version": 1,
+      "targets": []
+    },
+    "authorization_epoch": 1,
+    "plan_epoch": 3,
+    "unit_id": "mwl_transcode-1:unit",
+    "epoch": 1,
+    "attempt": 1,
+    "required_capacity": {
+      "capability": "room.media.transcode.v1",
+      "units": 1
+    },
+    "path_authorizations": {
+      "source": {
+        "path_id": "mwl_transcode-1:unit/epoch-1/attempt-1/source",
+        "role": "source",
+        "protocol": "beam.media.node/1",
+        "expires_at": "2027-01-01T01:00:00Z",
+        "coordinator_signature": "sig-fixture"
+      },
+      "targets": []
+    },
+    "offer_expires_at": "2027-01-01T00:01:00Z",
+    "details": {
+      "session_id": "msn_test0000000000000000000000",
+      "profile": "transcode-v1",
+      "node_id": "transcode-1",
+      "role": "transcode",
+      "topology": {
+        "delivery_profile": "broadcast",
+        "epoch": 3,
+        "expires_at_ms": 1798765200000,
+        "ingest": {
+          "protocols": [
+            "whip",
+            "rtmp",
+            "rtmps",
+            "srt"
+          ],
+          "stream_keys": [
+            {
+              "key_id": "msk_0123456789abcdefghijklmnop",
+              "sha256": "91efca2fd6c86ff3b43adcc3fddcfac7b6939661773b20f3f3443689f8ed267d"
+            }
+          ]
+        },
+        "issued_at_ms": 1798761600000,
+        "ladder": {
+          "audio": [
+            {
+              "bitrate_bps": 128000,
+              "channels": 2,
+              "codec": "aac",
+              "rendition_id": "audio",
+              "sample_rate": 48000
+            }
+          ],
+          "gop_ms": 2000,
+          "video": [
+            {
+              "bitrate_bps": 8000000,
+              "codec": "h264",
+              "fps_max": 60,
+              "height": 1080,
+              "passthrough": true,
+              "rendition_id": "source",
+              "width": 1920
+            }
+          ]
+        },
+        "links": [
+          {
+            "child": "transcode-1",
+            "parent": "ingest-1"
+          },
+          {
+            "child": "package-1",
+            "parent": "transcode-1"
+          }
+        ],
+        "nodes": [
+          {
+            "endpoints": [
+              {
+                "kind": "whip",
+                "url": "https://worker-ingest-1.edge.example.net/v1/ingest/msn_test0000000000000000000000/whip"
+              },
+              {
+                "kind": "rtmp",
+                "url": "rtmp://worker-ingest-1.edge.example.net:1935/live"
+              },
+              {
+                "kind": "rtmps",
+                "url": "rtmps://worker-ingest-1.edge.example.net:1936/live"
+              },
+              {
+                "kind": "srt",
+                "url": "srt://worker-ingest-1.edge.example.net:9000"
+              },
+              {
+                "kind": "pull",
+                "url": "https://worker-ingest-1.edge.example.net/v1/pull/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-ingest-1.edge.example.net",
+            "node_id": "ingest-1",
+            "node_key": "AZPypgvOJnloclY4Gc4tGjTb1G9OQ_Fteoo2IqxT4kM",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "ingest-v1",
+            "region": "enam",
+            "role": "ingest",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-ingest-1",
+            "workload_id": "mwl_ingest-1"
+          },
+          {
+            "endpoints": [
+              {
+                "kind": "pull",
+                "url": "https://worker-transcode-1.edge.example.net/v1/pull/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-transcode-1.edge.example.net",
+            "node_id": "transcode-1",
+            "node_key": "ELcVFT8Yb9D41auu_etfKhXGPWMpp-qEMR6r39Jx82Y",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "transcode-v1",
+            "region": "enam",
+            "role": "transcode",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-transcode-1",
+            "workload_id": "mwl_transcode-1"
+          },
+          {
+            "endpoints": [
+              {
+                "kind": "hls",
+                "url": "https://worker-package-1.edge.example.net/v1/hls/msn_test0000000000000000000000"
+              }
+            ],
+            "hostname": "worker-package-1.edge.example.net",
+            "node_id": "package-1",
+            "node_key": "MMsOZpF_QBdgLnDCnHGnbtxKTDypdnpXyHLrOulBiTM",
+            "orchestrator_hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+            "profile": "package-llhls-v1",
+            "region": "enam",
+            "role": "package",
+            "state": "active",
+            "tls_certificate_sha256": null,
+            "worker_id": "worker-package-1",
+            "workload_id": "mwl_package-1"
+          }
+        ],
+        "packaging": {
+          "dvr_window_s": 7200,
+          "part_ms": 500,
+          "recording": false,
+          "segment_ms": 2000
+        },
+        "project_id": "mprj_test0000000000000000000000",
+        "protection": {
+          "frame_scheme": null,
+          "key_provider": null,
+          "mode": "public",
+          "segment_encryption": null
+        },
+        "revision": 7,
+        "room": null,
+        "schema_version": "media-topology/v1",
+        "session_id": "msn_test0000000000000000000000",
+        "tokens": {
+          "audience": "beam-media",
+          "deny": {
+            "identities": [],
+            "nonces": [
+              {
+                "exp": 1798762200,
+                "nonce": "n0nce-revoked-00009"
+              }
+            ]
+          },
+          "keys": [
+            {
+              "kid": "test-k1",
+              "public_key": "5I5RMJLIWtNAC1-RzR4T7BcXGHbfAYr5C2TdMiy_S9A"
+            },
+            {
+              "kid": "beam-svc-1",
+              "public_key": "StZypS2Q8j61hx_TizYHe4Xj5MaFoTcWBPY9xz4QheA"
+            }
+          ]
+        },
+        "view": {
+          "node_id": "transcode-1"
+        }
+      },
+      "service_token": "bmt1.eyJhdWQiOiJiZWFtLW1lZGlhIiwia2lkIjoiYmVhbS1zdmMtMSIsInByb2plY3QiOiJtcHJqX3Rlc3QwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwic2Vzc2lvbiI6Im1zbl90ZXN0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInJvbGUiOiJzdWJzY3JpYmUiLCJpZGVudGl0eSI6Im5vZGU6dHJhbnNjb2RlLTEiLCJpYXQiOjE3OTg3NjE1NDAsImV4cCI6MTc5ODc2NTE0MCwibm9uY2UiOiJzdmMtdHJhbnNjb2RlLTEtMDAwMDAwMDAwMCJ9.MQX6ofN9sL7ImMkKNAcYDRhzEbnHPK3DsuhSc5emWROcHAgBgDmjM5DZqkXyNawS-BgzoIUZIasmLC_MDPTpDg",
+      "content_keys": null,
+      "playback_secret": null,
+      "recording": null,
+      "resume_from_sequence": 0,
+      "replay": false,
+      "heartbeat_timeout_ms": 30000
+    }
+  },
+  "expect": {
+    "valid": true
+  }
+}

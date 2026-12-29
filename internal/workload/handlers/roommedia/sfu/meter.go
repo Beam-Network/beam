@@ -69,6 +69,7 @@ func (c *subscriberConn) followOutage(connected bool) {
 	timer = time.AfterFunc(outageSendLimit, func() {
 		c.mu.Lock()
 		defer c.mu.Unlock()
+
 		if c.outage == timer {
 			c.suspended.Store(true)
 		}
@@ -172,6 +173,7 @@ func (d *DownTrack) forwarded(since int64) string {
 		layer = track.layerAt(spatial)
 	}
 	if layer == nil {
+
 		return mediacontracts.ClassSD
 	}
 	return mediacontracts.VideoClass(track.size(layer))

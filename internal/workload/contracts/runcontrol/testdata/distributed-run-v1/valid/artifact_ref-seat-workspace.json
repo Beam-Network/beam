@@ -1,0 +1,19 @@
+{
+	"contract": "distributed-run/v1",
+	"description": "A file in a Worker seat's workspace, named by orchestrator and attempt.",
+	"message_type": "artifact_ref",
+	"payload": {
+		"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+		"size_bytes": 1048576,
+		"media_type": "application/octet-stream",
+		"location": {
+			"kind": "seat-workspace",
+			"hotkey": "5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty",
+			"attempt_id": "att_1",
+			"path": "outputs/update.bin"
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

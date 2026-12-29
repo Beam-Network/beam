@@ -11,13 +11,15 @@ import (
 const (
 	maxTiles   = 9
 	stripTiles = 4
-	guestName  = "Guest"
+
+	guestName = "Guest"
 )
 
 type tile struct {
 	participant string
 	name        string
-	camera      string
+
+	camera string
 }
 
 type layout struct {
@@ -146,6 +148,7 @@ func (c *composer) desiredLayout() layout {
 		case "screen":
 			screens = append(screens, track)
 		case "camera", "custom":
+
 			current, ok := cameras[track.ParticipantID]
 			if !ok || track.Source == "camera" && (c.tracks[current].Source != "camera" || track.TrackID < current) ||
 				track.Source == "custom" && c.tracks[current].Source == "custom" && track.TrackID < current {

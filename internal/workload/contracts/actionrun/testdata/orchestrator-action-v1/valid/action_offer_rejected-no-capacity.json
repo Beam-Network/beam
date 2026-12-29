@@ -1,0 +1,23 @@
+{
+	"contract": "action-run/v1",
+	"description": "The orchestrator cannot hold the whole group.",
+	"message_type": "action_offer_rejected",
+	"subject": "beam.orch.action.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_offer_rejected",
+	"payload": {
+		"type": "action_offer_rejected",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_rej_1",
+		"run_id": "run_01HZY8K3QW",
+		"offer_id": "off_1",
+		"attempt_ids": [
+			"att_r0_1",
+			"att_r1_1",
+			"att_r2_1"
+		],
+		"reason": "no_capacity",
+		"detail": "2 free A100 Workers, 3 requested"
+	},
+	"expect": {
+		"valid": true
+	}
+}

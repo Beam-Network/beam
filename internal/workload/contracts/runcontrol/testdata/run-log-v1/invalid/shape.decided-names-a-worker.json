@@ -1,0 +1,76 @@
+{
+	"contract": "run-log/v1",
+	"description": "Core never names a Worker: a source is an orchestrator, an org agent or a room member.",
+	"message_type": "shape.decided",
+	"payload": {
+		"schema_version": "run-log/v1",
+		"run_id": "drun_7f3a9c",
+		"plan_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"entry_id": "e_shape_decided",
+		"author": {
+			"kind": "engine",
+			"key_id": "ar_key_1"
+		},
+		"epoch": 1,
+		"authored_at": "2026-10-31T12:00:00Z",
+		"kind": "shape.decided",
+		"payload": {
+			"decision": 1,
+			"role": "client",
+			"cause": "launch",
+			"rule": "shape/v1",
+			"supply": {
+				"observed_at": "2026-11-24T05:00:00Z",
+				"groups": [
+					{
+						"source": {
+							"kind": "worker",
+							"worker_id": "w_1"
+						},
+						"model": "RTX A6000",
+						"vram_bytes": 51539607552,
+						"free": 8,
+						"workers": 1
+					},
+					{
+						"source": {
+							"kind": "orchestrator",
+							"hotkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"
+						},
+						"model": "RTX A6000",
+						"vram_bytes": 51539607552,
+						"free": 1,
+						"workers": 6
+					}
+				],
+				"truncated": 0
+			},
+			"kind": "single",
+			"seats": [
+				{
+					"ordinal": 0,
+					"gpus": 7,
+					"offset": 0,
+					"group": 0
+				}
+			],
+			"total_gpus": 7,
+			"when_single": "inner-only",
+			"alternatives": [
+				{
+					"kind": "scattered",
+					"seats": 7,
+					"total_gpus": 7,
+					"why": "7 single GPUs are below min_gain x 7"
+				}
+			],
+			"from_round": 1,
+			"reason": "one host has 8 free RTX A6000; 7 GPUs in one seat beat 7 scattered GPUs (min_gain 2)"
+		}
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "payload.supply.groups.0.source.kind"
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"contract": "member-run/v3",
+	"description": "An observer receives a contribution.",
+	"message_type": "contribution.observed",
+	"direction": "host",
+	"payload": {
+		"type": "contribution.observed",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"contribution_sequence": 501,
+		"seat_id": "seat_learner_1",
+		"path": "observed/501.bin",
+		"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	},
+	"expect": {
+		"valid": true
+	}
+}

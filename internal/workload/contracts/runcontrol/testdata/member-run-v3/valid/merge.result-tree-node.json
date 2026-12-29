@@ -1,0 +1,21 @@
+{
+	"contract": "member-run/v3",
+	"description": "The result of an intermediate merge node (the host appends merge.completed).",
+	"message_type": "merge.result",
+	"direction": "program",
+	"payload": {
+		"type": "merge.result",
+		"phase": "round",
+		"round": 12,
+		"step_id": "sync-model",
+		"object": "model",
+		"node_id": "node_l1_0",
+		"path": "merges/model/12/node_l1_0.bin",
+		"metrics": {
+			"mergeSeconds": 4.2
+		}
+	},
+	"expect": {
+		"valid": true
+	}
+}

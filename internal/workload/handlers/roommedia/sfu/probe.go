@@ -10,24 +10,35 @@ import (
 )
 
 const (
-	probeTick          = 20 * time.Millisecond
-	probeMaxDuration   = 20 * time.Second
-	probeBackoffMin    = 2 * time.Second
-	probeBackoffMax    = 120 * time.Second
-	probeSameGoal      = 0.1
-	probeProgress      = 5 * time.Second
-	probeGrowth        = 1.05
-	probeLoss          = 0.1
-	probeRecovered     = 1.2
-	probeHeadroom      = 1.25
-	probeDrop          = 0.85
+	probeTick        = 20 * time.Millisecond
+	probeMaxDuration = 20 * time.Second
+	probeBackoffMin  = 2 * time.Second
+	probeBackoffMax  = 120 * time.Second
+
+	probeSameGoal = 0.1
+
+	probeProgress = 5 * time.Second
+	probeGrowth   = 1.05
+
+	probeLoss = 0.1
+
+	probeRecovered = 1.2
+
+	probeHeadroom = 1.25
+
+	probeDrop = 0.85
+
 	paddingPacketBytes = 255
-	maxPaddingBurst    = 8
-	maxPaddingBPS      = maxPaddingBurst * paddingPacketBytes * 8 * int64(time.Second/probeTick)
-	nodePaddingBPS     = 20_000_000
-	nodePaddingBurst   = 100 * time.Millisecond
-	probeStartCPU      = 0.6
-	probeStopCPU       = 0.75
+
+	maxPaddingBurst = 8
+
+	maxPaddingBPS = maxPaddingBurst * paddingPacketBytes * 8 * int64(time.Second/probeTick)
+
+	nodePaddingBPS   = 20_000_000
+	nodePaddingBurst = 100 * time.Millisecond
+
+	probeStartCPU = 0.6
+	probeStopCPU  = 0.75
 )
 
 var paddingPayload = func() []byte {
@@ -91,11 +102,13 @@ func (p *prober) update(c *subscriberConn, now time.Time, estimate int64, loss f
 		return ""
 	}
 	if now.Before(p.notBefore) {
+
 		changed := !sameGoal(goal, p.failedFor) || float64(estimate) >= float64(p.failedAt)*probeRecovered
 		if !changed || now.Before(p.notBefore.Add(probeBackoffMin-p.backoff)) {
 			return ""
 		}
 	}
+
 	if c != nil && c.api != nil {
 		p.budget = c.api.padding
 	}
@@ -142,12 +155,14 @@ func sameGoal(a, b int64) bool {
 }
 
 type paddingBudget struct {
-	mu       sync.Mutex
-	bps      int64
-	tokens   float64
-	last     time.Time
+	mu     sync.Mutex
+	bps    int64
+	tokens float64
+	last   time.Time
+
 	reserved int64
-	cpu      func() float64
+
+	cpu func() float64
 }
 
 func newPaddingBudget(bps int64, cpu func() float64) *paddingBudget {
@@ -235,6 +250,7 @@ func (p *prober) snapshot() (int64, bool) {
 
 func (c *subscriberConn) runProbe() {
 	defer c.session.guard("whep probe", c.abort)
+
 	defer func() {
 		c.probe.mu.Lock()
 		defer c.probe.mu.Unlock()
@@ -254,6 +270,7 @@ func (c *subscriberConn) runProbe() {
 		if !active {
 			return
 		}
+
 		debt = min(debt+float64(rate)*probeTick.Seconds()/8, float64(rate)*4*probeTick.Seconds()/8)
 		if debt < paddingPacketBytes {
 			continue

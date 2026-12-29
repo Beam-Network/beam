@@ -1,0 +1,22 @@
+{
+	"contract": "action-run/v1",
+	"description": "The grace period is bounded.",
+	"message_type": "action_cancel",
+	"subject": "beam.orch.action.v1.testnet.runtime.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.action_cancel",
+	"payload": {
+		"type": "action_cancel",
+		"schema_version": "action-run/v1",
+		"message_id": "msg_cancel_2",
+		"run_id": "run_01HZY8K3QW",
+		"attempt_ids": [
+			"att_r0_1"
+		],
+		"reason": "run_deadline_expired",
+		"grace_seconds": 3600
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "grace_seconds"
+	}
+}

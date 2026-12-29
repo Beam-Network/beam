@@ -16,11 +16,15 @@ const (
 
 	ReceiptGrantMaxLength = 1024
 	ReceiptMaxLength      = 1024
-	ReceiptPeerMaxLength  = 253
 
-	ReceiptIntervalMS          = 20_000
-	ReceiptMinIntervalMS       = 5_000
-	ReceiptMissingAfterMS      = 120_000
+	ReceiptPeerMaxLength = 253
+
+	ReceiptIntervalMS = 20_000
+
+	ReceiptMinIntervalMS = 5_000
+
+	ReceiptMissingAfterMS = 120_000
+
 	ReceiptMismatchWindowMS    = 60_000
 	ReceiptMismatchBytes       = 2_000_000
 	ReceiptMismatchConnectedMS = 10_000
@@ -55,8 +59,9 @@ func ReceiptWireError(err error) string {
 }
 
 var (
-	receiptGrantTextPattern  = regexp.MustCompile(`^brg1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$`)
-	receiptTextPattern       = regexp.MustCompile(`^bmr1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$`)
+	receiptGrantTextPattern = regexp.MustCompile(`^brg1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$`)
+	receiptTextPattern      = regexp.MustCompile(`^bmr1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$`)
+
 	UsageConnectionIDPattern = regexp.MustCompile(`^c_[A-Za-z0-9_-]{16,40}$`)
 )
 
@@ -163,6 +168,7 @@ func ParseReceiptGrant(value string) (ReceiptGrant, error) {
 	if !ok || UnmarshalStrict(payload, &grant) != nil || !validReceiptGrant(grant) {
 		return ReceiptGrant{}, ErrReceiptGrantMalformed
 	}
+
 	if canonical, err := MarshalWire(grant); err != nil || string(canonical) != string(payload) {
 		return ReceiptGrant{}, ErrReceiptGrantMalformed
 	}
@@ -215,7 +221,8 @@ type Receipt struct {
 	Sequence    int64  `json:"sequence"`
 	ConnectedMS int64  `json:"connected_ms"`
 	MediaBytes  int64  `json:"media_bytes"`
-	Peer        string `json:"peer,omitempty"`
+
+	Peer string `json:"peer,omitempty"`
 }
 
 func validReceipt(receipt Receipt) bool {
@@ -347,6 +354,7 @@ type ReceiptConnection struct {
 	atMS      int64
 	points    []ReceiptPoint
 	disagrees bool
+
 	renewedMS int64
 }
 
@@ -383,12 +391,15 @@ func (c *ReceiptConnection) Accept(value string, nowMS, nodeConnectedMS, nodeMed
 	c.value, c.receipt, c.atMS = value, receipt, nowMS
 	point := ReceiptPoint{AtMS: nowMS, ReceiptConnectedMS: receipt.ConnectedMS, ReceiptBytes: receipt.MediaBytes,
 		NodeConnectedMS: nodeConnectedMS, NodeBytes: nodeMediaBytes}
+
 	if !ReceiptDisagrees(ReceiptPoint{AtMS: c.startMS}, point) {
 		c.renewedMS = nowMS
 	}
+
 	for len(c.points) > 1 && c.points[1].AtMS <= nowMS-ReceiptMismatchWindowMS {
 		c.points = c.points[1:]
 	}
+
 	c.disagrees = c.points[0].AtMS <= nowMS-ReceiptMismatchWindowMS &&
 		(ReceiptDisagrees(c.points[0], point) || ReceiptDisagrees(ReceiptPoint{AtMS: c.startMS}, point))
 	c.points = append(c.points, point)

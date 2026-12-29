@@ -1,0 +1,29 @@
+{
+	"contract": "member-host/v1",
+	"description": "An orchestrator renews its Worker seats' leases in one batch.",
+	"message_type": "seat_heartbeat",
+	"subject": "beam.orch.run.v1.testnet.orch.5fhnew46xgxgs5muiveu4sbtygbzmstuspzc92uhjjm694ty.seat_heartbeat",
+	"payload": {
+		"type": "seat_heartbeat",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_hb1",
+		"sent_at": "2026-10-31T12:00:00Z",
+		"seats": [
+			{
+				"run_id": "drun_7f3a9c",
+				"seat_id": "seat_client_1",
+				"status": "busy",
+				"running": "inv_1"
+			},
+			{
+				"run_id": "drun_7f3a9c",
+				"seat_id": "seat_client_2",
+				"status": "idle",
+				"running": null
+			}
+		]
+	},
+	"expect": {
+		"valid": true
+	}
+}

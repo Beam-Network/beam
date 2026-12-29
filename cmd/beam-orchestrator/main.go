@@ -18,13 +18,17 @@ import (
 
 	"github.com/Beam-Network/beam/internal/beamlink/wcp"
 	"github.com/Beam-Network/beam/internal/localauth"
-	"github.com/Beam-Network/beam/internal/orchestrator/connectors"
+	"github.com/Beam-Network/beam/internal/modelserve"
 	"github.com/Beam-Network/beam/internal/orchestrator/dispatch"
 	orchestratordomain "github.com/Beam-Network/beam/internal/orchestrator/domain"
+	roomsplane "github.com/Beam-Network/beam/internal/orchestrator/planes/rooms"
+	"github.com/Beam-Network/beam/internal/orchestrator/planes/runs"
+	"github.com/Beam-Network/beam/internal/orchestrator/reachability"
 	"github.com/Beam-Network/beam/internal/orchestrator/registry"
 	"github.com/Beam-Network/beam/internal/orchestrator/roomtransfer"
 	"github.com/Beam-Network/beam/internal/orchestrator/roomworkloads"
 	orchestratorserver "github.com/Beam-Network/beam/internal/orchestrator/server"
+	"github.com/Beam-Network/beam/internal/orchestrator/session"
 	versioninfo "github.com/Beam-Network/beam/internal/version"
 )
 
@@ -40,6 +44,8 @@ func main() {
 		fmt.Println(version)
 	case "serve":
 		serve(os.Args[2:])
+	case "plane":
+		os.Exit(planeCommand(os.Args[2:], os.Stdout, os.Stderr))
 	case "human-verify":
 		os.Exit(humanVerifyCommand(os.Args[2:], os.Stdout, os.Stderr))
 	default:
@@ -65,17 +71,32 @@ func serve(arguments []string) {
 	roomWorkloadState := flags.String("room-workload-state", "data/orchestrator/room-workloads", "durable generic room workload state directory")
 	ensureStreams := flags.Bool("nats-ensure-streams", false, "create missing JetStream task streams (development only)")
 	beamCoreNATS := natsFlags(flags, "beamcore", "BEAMCORE", "", "", "", "")
-	flags.StringVar(&beamCoreNATS.Environment, "beamcore-environment", envOrDefault("BEAM_ENV", "prod"), "BeamCore control environment")
-	flags.StringVar(&beamCoreNATS.ControlPrefix, "beamcore-control-prefix", envOrDefault("BEAMCORE_CONTROL_PREFIX", connectors.DefaultControlPrefix), "BeamCore orchestrator control subject prefix")
+	flags.StringVar(&beamCoreNATS.Environment, "beamcore-environment", envOrDefault("BEAM_ENV", "dev"), "BeamCore control environment")
+	flags.StringVar(&beamCoreNATS.ControlPrefix, "beamcore-control-prefix", envOrDefault("BEAMCORE_CONTROL_PREFIX", session.DefaultControlPrefix), "BeamCore orchestrator control subject prefix")
 	flags.StringVar(&beamCoreNATS.GatewayURL, "beamcore-gateway-url", os.Getenv("BEAMCORE_GATEWAY_URL"), "public orchestrator URL registered with BeamCore")
 	flags.StringVar(&beamCoreNATS.PublicAPIURL, "beamcore-public-api-url", os.Getenv("BEAM_PUBLIC_API_URL"), "BeamCore Public API URL used to classify duplicate control-session denials")
 	beamCoreNATS.SoftwareVersion = version
 	roomTunnelCoordinatorURL := flags.String("room-tunnel-coordinator-url", os.Getenv("BEAM_ROOM_TUNNEL_COORDINATOR_URL"), "room tunnel coordinator HTTPS URL")
-	studioNATS := natsFlags(flags, "studio", "BEAM_STUDIO", "BEAM_WORKFLOW_TASKS", "beam.workloads.studio.tasks",
-		"beam.workloads.studio.results", "beam-orchestrator-studio")
 	tunnelNATS := natsFlags(flags, "tunnel", "BEAM_TUNNEL", "TUNNEL_WORKLOADS", "beam.workloads.tunnel.tasks",
 		"beam.workloads.tunnel.results", "beam-orchestrator-tunnel")
 	flags.StringVar(&tunnelNATS.ProvisionSubject, "tunnel-nats-provision-subject", "beam.workloads.tunnel.provision", "Tunnel coordinator room lease request/reply subject")
+	actionRuntime := flags.Bool("action-runtime", os.Getenv("BEAM_ACTION_RUNTIME") == "true", "open the action runtime session (beam.orch.action.v1) with the BeamCore credentials; off by default")
+	actionTrustLevels := flags.String("action-trust-levels", envOrDefault("BEAM_ACTION_TRUST_LEVELS", "builtin,verified"), "action trust levels accepted (builtin, verified, external)")
+	actionRuntimes := flags.String("action-runtimes", envOrDefault("BEAM_ACTION_RUNTIMES", "oci,wasi"), "action sandbox runtimes offered (oci, wasi)")
+	actionImagePull := flags.String("action-image-pull", envOrDefault("BEAM_ACTION_IMAGE_PULL", defaultActionImagePull), "registry hosts (docker.io, ghcr.io, …; * any) whose pinned OCI action images Workers pull by digest when missing (private ones with their operator's --action-registry-auth-file); "+actionImagePullNone+": Workers run only pre-pulled images")
+	actionMaxConcurrent := flags.Int64("action-max-concurrent", 0, "actions run at once; 0 is one per Worker that runs actions")
+	runSeats := runSeatsFlag(flags)
+	runServe := flags.Bool("run-serve", os.Getenv("BEAM_RUN_SERVE") == "true", "host serve seats (Playground sessions, run.serve) on the Workers listing run.serve; needs --run-seats; off by default")
+	serveHubOrigins := flags.String("serve-hub-origins", os.Getenv("BEAM_SERVE_HUB_ORIGINS"), "Beam Hub origins (https://hub.example.com, comma-separated) whose models serve seats and the bound models of run seats may fetch (source beam-hub); empty: no Beam Hub model")
+	site := flags.String("site", os.Getenv("BEAM_ORCHESTRATOR_SITE"), "the site of this orchestrator's Workers, a run seat's site locality label (1..64 of [A-Za-z0-9._:-]); empty: none")
+	capacityCeiling := flags.String("capacity-ceiling", os.Getenv("BEAM_CAPACITY_CEILING"), "the share of each Worker's declared capacity budgeted for shareable seats (serve and lane seats), per resource: memory=0.8,vram=0.8,scratch=0.9,cpu=0.8 (memory, vram, scratch 0.5..1; cpu 0.5..2); an entry left out keeps its default")
+	workerReachability := flags.Bool("worker-reachability", os.Getenv("BEAM_WORKER_REACHABILITY") != "false", "verify each Worker's reachability class by dialling its advertised circuit endpoint back and report it to AR once AR accepts it; false: report no class")
+	reachabilityPeriod := flags.Duration("worker-reachability-period", reachability.DefaultPeriod, "how often a direct Worker's circuit endpoint is probed again; a Worker whose endpoint stops answering is relay_only within one period")
+	serveHeads := flags.Bool("serve-heads", os.Getenv("BEAM_SERVE_HEADS") != "false", "run split serves' heads on Workers (run.serve.head, IA W3-HW2) when --run-serve is on; false: never advertise run.serve.head and refuse head offers")
+	capacityTuning := flags.String("capacity-tuning", os.Getenv("BEAM_CAPACITY_TUNING"), "the numbers of right-sizing, Worker health and reclaim of shared Workers (W3), key=value entries, each optional: warmup_minutes=10, warmup_calls=50, memory_request=1.15, vram_request=1.1, memory_limit=1.5, cpu_burst=2, health_incident=0.75, health_floor=0.25, health_recovery=0.05, health_stable_minutes=60, pressure_memory=10, pressure_cpu=40, pressure_minutes=2, pressure_cooldown_minutes=10, heartbeat_gap_seconds=30, seat_failures=2, seat_failure_minutes=60, reclaim_gap_minutes=10, relocate_minutes=10, critical_memory_full=5, critical_gap_seconds=60")
+	capacityReport := flags.String("capacity-report", envOrDefault("BEAM_CAPACITY_REPORT", runs.CapacityReportAuto), "the capability report: auto (the capacity summary, run.seat.shared; the legacy per-Worker capability to an AR that cannot read it), summary (the summary, never falling back), workers (the legacy capability and no shared Workers, as before W3)")
+	runLogKey := flags.String("run-log-key", envOrDefault("BEAM_RUN_LOG_KEY", "data/orchestrator/run-log-key"), "Ed25519 key signing the run log entries of this orchestrator's seats (created if missing)")
+	runPlaneState := flags.String("run-plane-state", "data/orchestrator/run-plane.json", "durable run plane state: a restarted run plane adopts the seats its Workers still run (empty: it cancels them)")
 	media := registerMediaFlags(flags)
 	_ = flags.Parse(arguments)
 	beamCoreNATS.Hotkey = *hotkey
@@ -149,6 +170,7 @@ func serve(arguments []string) {
 	httpServer := &http.Server{Addr: *addr, Handler: localauth.Require(controlToken, server.Handler()), ReadHeaderTimeout: 5 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
 	failures := make(chan error, 1)
 	fail := func(err error) {
 		select {
@@ -157,12 +179,18 @@ func serve(arguments []string) {
 		}
 		stop()
 	}
-	if tasks == nil && (beamCoreNATS.Enabled() || studioNATS.Enabled() || tunnelNATS.Enabled()) {
+	if tasks == nil && (beamCoreNATS.Enabled() || tunnelNATS.Enabled()) {
 		log.Fatal("WCP must be enabled when a NATS workload connector is configured")
+	}
+	if *actionRuntime && (tasks == nil || !beamCoreNATS.Enabled()) {
+		log.Fatal("--action-runtime needs WCP and the BeamCore NATS connector")
+	}
+	if *runSeats && !*actionRuntime && runSeatsExplicit(flags) {
+		log.Fatal("--run-seats needs --action-runtime (the run plane shares the action session)")
 	}
 	if tasks != nil {
 		if *roomTunnelCoordinatorURL != "" {
-			provisioner, provisionerErr := connectors.NewRoomTunnelHTTPProvisioner(*roomTunnelCoordinatorURL, nil)
+			provisioner, provisionerErr := roomsplane.NewRoomTunnelHTTPProvisioner(*roomTunnelCoordinatorURL, nil)
 			if provisionerErr != nil {
 				log.Fatal(provisionerErr)
 			}
@@ -170,11 +198,100 @@ func serve(arguments []string) {
 			roomWorkloads.RegisterProvisioner(provisioner)
 		}
 		beamCoreNATS.EnsureStream = *ensureStreams
-		studioNATS.EnsureStream = *ensureStreams
 		tunnelNATS.EnsureStream = *ensureStreams
-		startConnectors(ctx, fail, tasks, rooms, roomWorkloads, wcpServer, *beamCoreNATS, *studioNATS, *tunnelNATS)
+		var actionConnector *runs.ActionConnector
+		var runConnector *runs.RunConnector
+		ceiling, ceilingErr := runs.ParseCapacityCeiling(*capacityCeiling)
+		if ceilingErr != nil {
+			log.Fatalf("--capacity-ceiling: %v", ceilingErr)
+		}
+		reportMode, reportErr := runs.ParseCapacityReport(*capacityReport)
+		if reportErr != nil {
+			log.Fatalf("--capacity-report: %v", reportErr)
+		}
+		tuning, tuningErr := runs.ParseCapacityTuning(*capacityTuning)
+		if tuningErr != nil {
+			log.Fatalf("--capacity-tuning: %v", tuningErr)
+		}
+		if *actionRuntime {
+			var actionErr error
+			actionConnector, actionErr = runs.NewActionConnector(*beamCoreNATS, runs.ActionPolicy{
+				Runtimes: strings.Split(*actionRuntimes, ","), TrustLevels: strings.Split(*actionTrustLevels, ","),
+				MaxConcurrentActions: *actionMaxConcurrent, ImagePullRegistries: actionImagePullRegistries(*actionImagePull),
+				Serve: *runSeats && *runServe, Site: *site, CapacityCeiling: ceiling, CapacityReport: reportMode, NoServeHeads: !*serveHeads,
+				CapacityTuning: tuning},
+				tasks, orchestratorRegistry)
+			if actionErr != nil {
+				log.Fatal(actionErr)
+			}
+			if *runSeats {
+				key, keyErr := runs.LoadOrCreateRunLogKey(*runLogKey)
+				if keyErr != nil {
+					log.Fatal(keyErr)
+				}
+				var runErr error
+				runConnector, runErr = runs.NewRunConnector(*beamCoreNATS, runs.ActionPolicy{
+					Runtimes: strings.Split(*actionRuntimes, ","), TrustLevels: strings.Split(*actionTrustLevels, ","),
+					ImagePullRegistries: actionImagePullRegistries(*actionImagePull), Serve: *runServe, Site: *site,
+					ServeHubOrigins: serveHubOriginList(*serveHubOrigins), CapacityCeiling: ceiling, CapacityReport: reportMode,
+					NoServeHeads: !*serveHeads, CapacityTuning: tuning},
+					tasks, orchestratorRegistry, wcpServer, key)
+				if runErr != nil {
+					log.Fatal(runErr)
+				}
+				if stateErr := runConnector.OpenState(*runPlaneState); stateErr != nil {
+					log.Fatalf("--run-plane-state: %v", stateErr)
+				}
+				actionConnector.AttachRunConnector(runConnector)
+				if *workerReachability {
+					prober := reachability.NewProber(orchestratorRegistry.Observations, nil, *reachabilityPeriod, 0)
+					runConnector.AttachReachability(prober)
+					go prober.Run(ctx)
+					log.Printf("Worker reachability: circuit endpoints dialled back every %s; classes reported once AR accepts them", *reachabilityPeriod)
+				}
+				if rooms != nil {
+
+					runConnector.AttachLaneRedeemer(rooms)
+				}
+				log.Printf("run seats enabled: run.seat advertised, run descriptors from seat_start")
+				if reportMode != runs.CapacityReportWorkers {
+					log.Printf("shared Workers: serve and lane seats share a Worker within its budget once AR accepts run.seat.shared (ceiling memory=%v vram=%v scratch=%v cpu=%v); capacity report %s",
+						ceiling.Memory, ceiling.VRAM, ceiling.Scratch, ceiling.CPU, reportMode)
+				}
+				if *runServe {
+					log.Printf("serve seats enabled: run.serve advertised for the Workers listing it")
+				}
+			}
+		}
+		planes, planesErr := controlPlanes(tasks, rooms, roomWorkloads, wcpServer, runConnector)
+		if planesErr != nil {
+			log.Fatal(planesErr)
+		}
+		natsConnectors, connectorsErr := newConnectors(tasks, rooms, roomWorkloads, planes.list(), *beamCoreNATS, *tunnelNATS)
+		if connectorsErr != nil {
+			log.Fatal(connectorsErr)
+		}
+		server.AttachSessions(natsConnectors.status)
+		if natsConnectors.control != nil {
+			supervised, supervisionErr := supervisePlanes(ctx, natsConnectors, planes, tasks, roomWorkloads, actionConnector)
+			if supervisionErr != nil {
+				log.Fatal(supervisionErr)
+			}
+			server.AttachPlanes(supervised)
+		}
+		natsConnectors.start(ctx, fail)
 		if beamCoreNATS.Enabled() && beamCoreNATS.User == beamCoreNATS.Hotkey {
+
 			go logHumanVerification(ctx, beamCoreNATS.PublicAPIURL, beamCoreNATS.Hotkey, beamCoreNATS.Password, log.Printf)
+		}
+		if actionConnector != nil {
+
+			go func() {
+				log.Printf("starting action runtime connector")
+				if err := actionConnector.Run(ctx); err != nil {
+					log.Printf("action runtime connector stopped: %v", err)
+				}
+			}()
 		}
 		go replayDurable(ctx, tasks, rooms, roomWorkloads)
 	}
@@ -199,7 +316,7 @@ func serve(arguments []string) {
 		go func() {
 			for event := range wcpServer.Results() {
 				if tasks != nil {
-					if err := tasks.HandleResult(ctx, event.Result); err != nil {
+					if err := tasks.HandleWorkerResult(ctx, event.Result, event.ReceivedAt); err != nil {
 						log.Printf("persist/deliver Worker result: %v", err)
 					}
 				}
@@ -260,73 +377,8 @@ func removeRetiredPaymentState(stateDir string) {
 	}
 }
 
-type connectorRunner interface {
-	Run(context.Context) error
-}
-
-func startConnectors(ctx context.Context, fail func(error), tasks *dispatch.Service, rooms *roomtransfer.Service,
-	roomWorkloads *roomworkloads.Manager, relays connectors.StorageProbeRelayLink,
-	configs ...connectors.NATSConfig) {
-	for index, config := range configs {
-		if !config.Enabled() {
-			continue
-		}
-		var runner connectorRunner
-		var err error
-		switch index {
-		case 0:
-			var connector *connectors.BeamCoreConnector
-			connector, err = connectors.NewBeamCoreConnector(config, tasks)
-			if connector != nil {
-				connector.AttachRoomTransfers(rooms)
-				connector.AttachRoomWorkloads(roomWorkloads)
-				connector.AttachStorageProbeRelays(relays)
-			}
-			runner = connector
-		case 1:
-			runner, err = connectors.NewStudioConnector(config, tasks)
-		case 2:
-			var connector *connectors.TunnelConnector
-			connector, err = connectors.NewTunnelConnector(config, tasks, rooms)
-			if connector != nil {
-				connector.AttachRoomWorkloads(roomWorkloads)
-			}
-			runner = connector
-		}
-		if err != nil {
-			log.Fatal(err)
-		}
-		go func(name string, current connectorRunner) {
-			log.Printf("starting %s NATS connector", name)
-			if err := current.Run(ctx); err != nil && ctx.Err() == nil {
-				log.Printf("%s NATS connector stopped: %v", name, err)
-				fail(fmt.Errorf("%s NATS connector stopped: %w", name, err))
-			}
-		}(config.Name, runner)
-	}
-}
-
-func replayDurable(ctx context.Context, tasks *dispatch.Service, rooms *roomtransfer.Service, roomWorkloads *roomworkloads.Manager) {
-	ticker := time.NewTicker(5 * time.Second)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-			tasks.ReplayResults(ctx)
-			if rooms != nil {
-				rooms.Replay(ctx)
-			}
-			if roomWorkloads != nil {
-				roomWorkloads.Replay(ctx)
-			}
-		}
-	}
-}
-
-func natsFlags(flags *flag.FlagSet, prefix, environmentPrefix, stream, task, result, durable string) *connectors.NATSConfig {
-	config := &connectors.NATSConfig{}
+func natsFlags(flags *flag.FlagSet, prefix, environmentPrefix, stream, task, result, durable string) *session.NATSConfig {
+	config := &session.NATSConfig{}
 	flags.StringVar(&config.URL, prefix+"-nats-url", os.Getenv(environmentPrefix+"_NATS_URL"), prefix+" NATS URL; empty disables this connector")
 	flags.StringVar(&config.CredentialsFile, prefix+"-nats-creds", os.Getenv(environmentPrefix+"_NATS_CREDS"), prefix+" NATS credentials file")
 	flags.StringVar(&config.Token, prefix+"-nats-token", os.Getenv(environmentPrefix+"_NATS_TOKEN"), prefix+" NATS token")
@@ -340,8 +392,24 @@ func natsFlags(flags *flag.FlagSet, prefix, environmentPrefix, stream, task, res
 	return config
 }
 
+func runSeatsFlag(flags *flag.FlagSet) *bool {
+	setting := strings.ToLower(strings.TrimSpace(os.Getenv("BEAM_RUN_SEATS")))
+	enabled := setting == "" || setting == "1" || setting == "true" || setting == "on"
+	return flags.Bool("run-seats", enabled, "host distributed run seats on the action session (default on); --run-seats=false or BEAM_RUN_SEATS=false opts out for one release; needs --action-runtime")
+}
+
+func runSeatsExplicit(flags *flag.FlagSet) bool {
+	explicit := strings.TrimSpace(os.Getenv("BEAM_RUN_SEATS")) != ""
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "run-seats" {
+			explicit = true
+		}
+	})
+	return explicit
+}
+
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: beam-orchestrator <serve|human-verify|version> [options]")
+	fmt.Fprintln(os.Stderr, "usage: beam-orchestrator <serve|plane|human-verify|version> [options]")
 }
 
 func envOrDefault(key, fallback string) string {
@@ -349,4 +417,34 @@ func envOrDefault(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+const defaultActionImagePull = "ghcr.io,docker.io"
+
+const actionImagePullNone = "none"
+
+func actionImagePullRegistries(value string) []string {
+	if strings.EqualFold(strings.TrimSpace(value), actionImagePullNone) {
+		return nil
+	}
+	return imagePullRegistries(value)
+}
+
+func serveHubOriginList(value string) []string {
+	entries := imagePullRegistries(value)
+	origins := modelserve.HubOriginsFrom(value)
+	if len(origins) != len(entries) {
+		log.Fatalf("--serve-hub-origins: every entry must be an https origin such as https://hub.example.com (got %q)", value)
+	}
+	return origins
+}
+
+func imagePullRegistries(value string) []string {
+	var registries []string
+	for _, registry := range strings.Split(value, ",") {
+		if registry = strings.TrimSpace(registry); registry != "" {
+			registries = append(registries, registry)
+		}
+	}
+	return registries
 }

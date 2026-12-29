@@ -21,6 +21,8 @@ var offerDecisionTimeout = 30 * time.Second
 type ResultEvent struct {
 	WorkerID string
 	Result   domain.Result
+
+	ReceivedAt time.Time
 }
 
 type ProgressEvent struct {

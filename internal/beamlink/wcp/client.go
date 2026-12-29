@@ -40,16 +40,24 @@ type ClientConfig struct {
 	CircuitEndpoint        string
 	Circuits               circuit.Controller
 	Receipts               *evidence.Recorder
-	// StorageProbeRelays serves storage.probe.relay.v2; nil refuses relays.
+
 	StorageProbeRelays StorageProbeRelayBinder
-	Media              MediaBinder
+
+	Declared *domain.DeclaredCapacity
+	Usage    func() *domain.Usage
+
+	Media MediaBinder
+
+	CapabilitiesFunc    func() []string
+	CapabilitiesChanged <-chan struct{}
 }
 
 type Client struct {
-	config       ClientConfig
-	planVersion  atomic.Uint64
-	eventCursor  atomic.Uint64
-	draining     atomic.Bool
+	config      ClientConfig
+	planVersion atomic.Uint64
+	eventCursor atomic.Uint64
+	draining    atomic.Bool
+
 	mediaPending *MediaControl
 
 	failedAttempts int
@@ -210,6 +218,7 @@ func (c *Client) runSession(ctx context.Context, established *bool) error {
 			case <-sessionContext.Done():
 				return
 			case <-ticker.C:
+			case <-c.config.CapabilitiesChanged:
 			}
 		}
 	}()
@@ -473,6 +482,10 @@ func (c *Client) sendHeartbeat(framed *framedConn) error {
 		status = "draining"
 	}
 	capabilityManifest := c.capabilityManifest(c.config.TotalResources, snapshot.Available)
+	var usage *domain.Usage
+	if c.config.Usage != nil {
+		usage = c.config.Usage()
+	}
 	var media *mediacontracts.WorkerCapacity
 	if c.config.Media != nil {
 		media = c.config.Media.Capacity()
@@ -481,7 +494,7 @@ func (c *Client) sendHeartbeat(framed *framedConn) error {
 		Identity: c.config.Identity, Status: status, Region: c.config.Region,
 		Capabilities: capabilityManifest.Capabilities, CapabilityManifest: &capabilityManifest, Total: c.config.TotalResources,
 		Available: snapshot.Available, PlanVersion: c.planVersion.Load(), EventCursor: c.eventCursor.Load(),
-		CircuitEndpoint: c.config.CircuitEndpoint, Media: media,
+		CircuitEndpoint: c.config.CircuitEndpoint, Declared: c.config.Declared, Usage: usage, Media: media,
 	}, c.eventCursor.Load())
 	return err
 }
@@ -489,13 +502,17 @@ func (c *Client) sendHeartbeat(framed *framedConn) error {
 func (c *Client) capabilityManifest(total, available domain.Resources) contracts.CapabilityManifest {
 	maxConnections := total.Connections
 	availableConnections := available.Connections
-	if maxConnections <= 0 && len(c.config.Capabilities) > 0 {
+	capabilities := c.config.Capabilities
+	if c.config.CapabilitiesFunc != nil {
+		capabilities = c.config.CapabilitiesFunc()
+	}
+	if maxConnections <= 0 && len(capabilities) > 0 {
 		maxConnections = 1
 	}
 	return contracts.NewWorkerCapabilityManifest(
 		c.config.Identity.WorkerID,
 		c.config.SoftwareVersion,
-		c.config.Capabilities,
+		capabilities,
 		maxConnections,
 		availableConnections,
 		time.Now().UTC(),
@@ -503,11 +520,13 @@ func (c *Client) capabilityManifest(total, available domain.Resources) contracts
 }
 
 func (c *Client) replayResults(framed *framedConn, records []runtime.Record, sent map[string]struct{}) error {
+
 	if err := c.flushMedia(framed); err != nil {
 		return err
 	}
 	replayed := 0
 	for _, record := range records {
+
 		if record.Result == nil || record.State == domain.StateReceiptCommitted {
 			continue
 		}
@@ -539,6 +558,7 @@ func newestWorkloadRecords(records []runtime.Record) []runtime.Record {
 }
 
 func terminalWorkloadRecord(record runtime.Record) bool {
+
 	return record.State == domain.StateReceiptCommitted
 }
 
@@ -567,6 +587,7 @@ func (c *Client) replayReceipts(framed *framedConn, sent map[string]time.Time) e
 		return nil
 	}
 	for _, receipt := range pending {
+
 		if _, exists := sent[receipt.ReceiptID]; exists {
 			continue
 		}

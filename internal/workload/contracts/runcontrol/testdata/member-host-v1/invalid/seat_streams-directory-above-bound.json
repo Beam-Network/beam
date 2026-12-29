@@ -1,0 +1,74 @@
+{
+	"contract": "member-host/v1",
+	"description": "Item 160: a directory is at most 32 MiB of JCS (RUN_MAX_DIRECTORY_BYTES), what 10,000 seats with every field at its bound take; a host fetches no more.",
+	"message_type": "seat_streams",
+	"payload": {
+		"type": "seat_streams",
+		"schema_version": "member-host/v1",
+		"message_id": "msg_ss_1",
+		"run_id": "drun_7f3a9c",
+		"seat_id": "seat_stage_1",
+		"epoch": 1,
+		"directory": {
+			"sha256": "97e148702c7c6cd49bb5830ee415ff3f9508dcf7e89d3e931eec2c40605644f3",
+			"size_bytes": 33554433,
+			"media_type": "application/vnd.beam.run-directory.v1+json",
+			"url": "https://coordinator.beam.test/runs/drun_7f3a9c/directories/97e148702c7c6cd49bb5830ee415ff3f9508dcf7e89d3e931eec2c40605644f3?token=dGhlLWNvb3JkaW5hdG9yLXRva2VuLW9mLWl0ZW0tMTY"
+		},
+		"grants": [
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "act",
+				"from_seat": "seat_stage_0",
+				"to_seat": "seat_stage_1",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "yQHHoacP1jhkbU6L59mOxfFi/4OF1SFCkMnkEtmD79w/iDATUdq3XxwNAT5L2t7QUXCAybaJzHGVsiMCRyALAQ=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "act",
+				"from_seat": "seat_stage_1",
+				"to_seat": "seat_stage_2",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "vP4Cmr2aK6Q1E+nAT8zCzyPVRnzYLa4lhQmyO3Xkw66svlangxJG6cIqORWr/ZKmX4Yz0nFIc/raywvMZwu7Ag=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "grad",
+				"from_seat": "seat_stage_1",
+				"to_seat": "seat_stage_0",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "1W7AoHEI3GLv8IDAER9H4iCNuELL3yTHG0EaSZ5GRokTz18AwWVNILx058kKzH/+UY0F+P6X9qQmDoLAS2ghAw=="
+			},
+			{
+				"type": "pair_grant",
+				"run_id": "drun_7f3a9c",
+				"epoch": 1,
+				"lane": "grad",
+				"from_seat": "seat_stage_2",
+				"to_seat": "seat_stage_1",
+				"carrier": "in-host",
+				"not_after": "2026-11-15T12:00:00Z",
+				"engine_key_id": "engine_k1",
+				"signature": "DiRuw7yJ/WV7b4Vgr9DrhldTNRkIsPs/pQ24/Q+1vOaoaTibCReKoMGKN97zurv7QdOI4dWWgnnTxnSv5t9pAQ=="
+			}
+		]
+	},
+	"expect": {
+		"valid": false,
+		"error": "invalid_value",
+		"path": "directory.size_bytes"
+	}
+}
