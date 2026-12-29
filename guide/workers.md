@@ -132,6 +132,49 @@ Workers with a public IP can also serve calls, stages and broadcasts: SFU,
 relay, ingest, transcode, packager, shield and edge roles, enabled with
 `--media-roles`. See [Media Roles](./media-roles).
 
+## GPU Workers
+
+Workers with an NVIDIA GPU can host run seats: Beamify trainings and the model servers behind Try it and deployments. The orchestrator places a seat on a worker whose free GPUs, VRAM, CPU, memory and scratch fit it, and the worker runs the program in a Docker sandbox.
+
+| Host requirement | Notes |
+| --- | --- |
+| GPU | NVIDIA, with its driver and `nvidia-smi`. A seat takes whole GPUs, and Beamify's GPU classes start at 16 GB of VRAM. |
+| Docker | Docker with the NVIDIA Container Toolkit, so that `docker run --rm --gpus all ubuntu nvidia-smi` lists the GPU. |
+| Linux | cgroup v2 with PSI (`/sys/fs/cgroup/cpu.pressure`): the worker then detects its CPUs, memory and scratch. Elsewhere, set `--cpu-millis` and `--memory-bytes`, or the worker declares one CPU and 512 MiB and no seat fits. |
+| Disk | Room for the program images (a trainer image is about 6 GB) and the models of its seats under `--action-scratch`; 100 GB or more. |
+| Network | An inbound TCP port for the compute listener (`--run-addr`, `--run-advertise-url`). Without one, serve seats answer through a relay on another worker of the orchestrator. |
+
+The program images are public. The worker pulls each one by digest the first time a seat needs it, with no registry login.
+
+```text
+./bin/beam-worker serve --node-key data/worker/node.key \
+  --capabilities run.seat,run.workspace,run.serve \
+  --gpu-count auto \
+  --action-oci-runtime docker \
+  --action-max-timeout 6h \
+  --action-registry-hosts 'api.b1m.ai,beamify.io,*.r2.cloudflarestorage.com' \
+  --action-cache data/worker/action-cache \
+  --action-scratch data/worker/action-scratch \
+  --run-addr 0.0.0.0:9490 \
+  --run-advertise-url https://worker.example.com:9490
+```
+
+- `--action-max-timeout` bounds one seat task. Without it a task stops after 5 minutes, and trainings fail.
+- `--action-registry-hosts` lists the hosts seats download from: the Registry and run coordinator, Beamify's models and datasets, and object storage.
+- `--gpu-count auto` declares the GPUs `nvidia-smi` lists. `--gpu-model` and `--gpu-vram-bytes` fill in from it.
+- Open the `--run-addr` port inbound. Clients pin the worker's own certificate, so nothing may terminate TLS in front of it.
+
+The orchestrator offers GPU workers to BeamCore once its action runtime and serve seats are on:
+
+| Flag (environment) | Value |
+| --- | --- |
+| `--action-runtime` (`BEAM_ACTION_RUNTIME`) | `true` |
+| `--run-serve` (`BEAM_RUN_SERVE`) | `true` (run seats are on by default) |
+| `--action-trust-levels` (`BEAM_ACTION_TRUST_LEVELS`) | `builtin,verified,external`: Beamify's programs are published as `external` |
+| `--serve-hub-origins` (`BEAM_SERVE_HUB_ORIGINS`) | `https://beamify.io`, whose models serve seats and trainings load |
+
+Update the orchestrator and its workers together.
+
 ## Human Verification
 
 A worker can prove that a live person operates it with the YanezYID app. One YanezYID identity verifies one worker at a time: verifying the same person on another worker moves the verification to that worker. A verification lasts 90 days, and verifying again renews it.
@@ -158,6 +201,7 @@ ssh -D 1080 -N <user>@<worker host>
 | Bittensor hotkey     | Used for worker identity and authentication                                |
 | Capability            | Default public worker advertises `transfer.multipart` and `room.transfer`  |
 | Room streams (optional) | `room.stream` + `room.stream.direct.v1` and a directly reachable TLS port; see [Room Streams](#room-streams) |
+| GPU seats (optional) | An NVIDIA GPU, Docker with the NVIDIA Container Toolkit and `run.seat,run.workspace,run.serve`; see [GPU Workers](#gpu-workers) |
 
 ## Session Displacement
 
